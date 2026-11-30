@@ -4,6 +4,7 @@
 
 ### Fixed
 - Streamed answers now yield complete SSE event data across arbitrary network chunks. Preserve UTF-8 text, handle LF/CRLF/CR, optional spaces, multiline and empty data, and discard incomplete events at EOF. Streaming requests remain non-retrying.
+- `vastu_job_result_items` detects non-consecutive cursor cycles and raises `ValueError` before requesting a previously visited cursor again. Empty pages with a fresh `nextCursor` continue normally.
 
 ## [3.2.2] - 2026-10-29
 
