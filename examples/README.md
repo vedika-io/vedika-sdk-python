@@ -47,19 +47,27 @@ VEDIKA_API_KEY=vk_live_...
   - Best for: Identifying astrological doshas
 
 - **`streaming_example.py`** - Real-time streaming responses
+- **`ask_user.py`** - Agent mode: answer the model's question and continue the conversation
   - Stream AI responses as they're generated
   - Better user experience
   - Best for: Interactive applications
 
 ### Vastu Examples
 
-- **`vastu_audit.py`** - Vastu compliance audit (98 operations)
+- **`vastu_audit.py`** - Vastu compliance audit (148 operations)
   - Mandala projection, entrance classification, room placement, scoring
   - Vastu takes a BUILDING (plot polygon, rooms, compass zone), never a birth chart
   - Best for: Architectural / construction Vastu review
 - **`room_scan.py`** - Upload a finished room scan and show the floor merge rule (a dry run unless you pass `--live`)
   - Room-capture upload and two-floor merge; the dry run sends nothing
   - Best for: Mobile and AR scan integrations
+
+### Palm Reading
+
+- **`palmistry.py`** - Read a palm photo, ask in Hinglish, save the PDF report and delete the reading
+  - Takes the path of a photo; every paid call is charged once
+  - Set `VEDIKA_SANDBOX_KEY` instead of `VEDIKA_API_KEY` to run it free against the sandbox
+  - Best for: Apps that read palms and keep a follow-up conversation
 
 ## Running Examples
 

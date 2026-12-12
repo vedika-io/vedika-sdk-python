@@ -1,0 +1,305 @@
+"""Typed events for the Vedika answer stream (``POST /api/v1/astrology/query/stream``).
+
+The stream names every frame. ``ask_user`` is the model asking the person a
+question: show it, then send the pick as the next question on the same
+``conversation_id`` (there is no resume token).
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass, field
+from typing import Any, Dict, Iterator, List, Optional, Union
+
+from ._sse import iter_sse_events
+import requests
+
+from .exceptions import NetworkError, TimeoutError, VedikaAPIError
+
+_KNOWN = frozenset(
+    {
+        "started", "stage_completed", "progress", "clause", "ask_user",
+        "completed", "billing_completed", "billing_error", "data_sources", "error",
+    }
+)
+
+
+@dataclass
+class AskOption:
+    """One option of an ``ask_user`` question."""
+
+    label: str = ""
+    description: Optional[str] = None
+    recommended: bool = False
+    preview: Optional[str] = None
+
+
+@dataclass
+class AskQuestion:
+    """One question of an ask: 2 to 4 options."""
+
+    id: str = ""
+    header: str = ""
+    question: str = ""
+    multi_select: bool = False
+    options: List[AskOption] = field(default_factory=list)
+
+
+@dataclass
+class AskUser:
+    """The model's question to the user: 1 to 4 questions."""
+
+    call_id: str = ""
+    questions: List[AskQuestion] = field(default_factory=list)
+
+    @classmethod
+    def from_dict(cls, data: Any) -> Optional["AskUser"]:
+        """Build from the event data, or ``None`` when it is not a well-formed ask."""
+        if not isinstance(data, dict) or not isinstance(data.get("questions"), list):
+            return None
+        questions: List[AskQuestion] = []
+        for q in data["questions"]:
+            if not isinstance(q, dict) or not isinstance(q.get("options"), list):
+                return None
+            options = [
+                AskOption(
+                    label=str(o.get("label", "")),
+                    description=o.get("description"),
+                    recommended=bool(o.get("recommended", False)),
+                    preview=o.get("preview"),
+                )
+                for o in q["options"]
+                if isinstance(o, dict)
+            ]
+            questions.append(
+                AskQuestion(
+                    id=str(q.get("id", "")),
+                    header=str(q.get("header", "")),
+                    question=str(q.get("question", "")),
+                    multi_select=bool(q.get("multi_select", False)),
+                    options=options,
+                )
+            )
+        return cls(call_id=str(data.get("call_id", "")), questions=questions)
+
+
+@dataclass
+class StreamEvent:
+    """One frame of the answer stream.
+
+    ``type`` is the event name (``started``, ``stage_completed``, ``progress``,
+    ``clause``, ``ask_user``, ``completed``, ``billing_completed``,
+    ``billing_error``, ``data_sources``, ``error``) or ``"unknown"`` for a frame this SDK version
+    does not know; an unknown frame is never an error. ``data`` is the parsed
+    JSON (an :class:`AskUser` for ``ask_user``), or the raw text when the frame
+    was not JSON. ``event`` keeps the original name.
+    """
+
+    type: str
+    data: Any = None
+    event: str = ""
+
+
+@dataclass
+class RateLimitInfo:
+    """Rate-limit headers of the response that opened the stream."""
+
+    limit: Optional[int] = None
+    remaining: Optional[int] = None
+    reset: Optional[int] = None
+    policy: Optional[str] = None
+
+
+@dataclass
+class FinalAnswer:
+    """What a finished stream amounts to."""
+
+    answer: str = ""
+    conversation_id: Optional[str] = None
+    #: Set when the model asked the user a question instead of finishing.
+    ask_user: Optional[AskUser] = None
+    completed: Optional[Dict[str, Any]] = None
+    billing: Optional[Dict[str, Any]] = None
+    request_id: Optional[str] = None
+
+
+def parse_stream_event(event: str, data: str) -> StreamEvent:
+    """Turn one SSE frame into a typed event."""
+    try:
+        parsed = json.loads(data)
+    except ValueError:
+        return StreamEvent(type="unknown", data=data, event=event)
+    if event not in _KNOWN:
+        return StreamEvent(type="unknown", data=parsed, event=event)
+    if event == "ask_user":
+        ask = AskUser.from_dict(parsed)
+        if ask is None:
+            return StreamEvent(type="unknown", data=parsed, event=event)
+        return StreamEvent(type="ask_user", data=ask, event=event)
+    return StreamEvent(type=event, data=parsed, event=event)
+
+
+def _int_header(headers: Any, name: str) -> Optional[int]:
+    try:
+        return int(float(headers.get(name)))
+    except (TypeError, ValueError):
+        return None
+
+
+def read_response_meta(headers: Any):
+    """``(request_id, RateLimitInfo or None)`` from a response header mapping."""
+    if headers is None:
+        return None, None
+    request_id = headers.get("x-request-id")
+    info = RateLimitInfo(
+        limit=_int_header(headers, "x-ratelimit-limit"),
+        remaining=_int_header(headers, "x-ratelimit-remaining"),
+        reset=_int_header(headers, "x-ratelimit-reset"),
+        policy=headers.get("x-ratelimit-policy"),
+    )
+    has_any = any(v is not None for v in (info.limit, info.remaining, info.reset, info.policy))
+    return (request_id if isinstance(request_id, str) else None), (info if has_any else None)
+
+
+class QuestionStream:
+    """An open answer stream: iterate it for typed events, or call
+    :meth:`final_answer` to read it to the end. Use it as a context manager (or
+    call :meth:`close`) to release the connection early; leaving the ``with``
+    block, or breaking out of the loop and closing, cancels the request.
+
+    Attributes:
+        request_id: the server's ``x-request-id``; quote it to support.
+        rate_limit: the rate-limit headers of this call, when sent.
+        conversation_id: known once the ``completed`` event has been read.
+    """
+
+    def __init__(self, frames: Iterator[tuple], *, response: Any = None, request_id: Optional[str] = None,
+                 rate_limit: Optional[RateLimitInfo] = None) -> None:
+        self._frames = frames
+        self._response = response
+        self.request_id = request_id
+        self.rate_limit = rate_limit
+        self.conversation_id: Optional[str] = None
+        self._used = False
+        self._clauses: List[str] = []
+        self._completed: Optional[Dict[str, Any]] = None
+        self._ask: Optional[AskUser] = None
+        self._billing: Optional[Dict[str, Any]] = None
+
+    def __iter__(self) -> Iterator[StreamEvent]:
+        if self._used:
+            raise RuntimeError("A QuestionStream can be read once")
+        self._used = True
+        try:
+            for event_name, data, _event_id in self._frames:
+                event = parse_stream_event(event_name, data)
+                self._note(event)
+                yield event
+        finally:
+            self.close()
+
+    def _note(self, event: StreamEvent) -> None:
+        if event.type == "clause" and isinstance(event.data, dict) and isinstance(event.data.get("text"), str):
+            self._clauses.append(event.data["text"])
+        elif event.type == "ask_user":
+            self._ask = event.data
+        elif event.type == "billing_completed" and isinstance(event.data, dict):
+            self._billing = event.data
+        elif event.type == "completed" and isinstance(event.data, dict):
+            self._completed = event.data
+            cid = event.data.get("conversationId")
+            if isinstance(cid, str):
+                self.conversation_id = cid
+
+    def final_answer(self) -> FinalAnswer:
+        """Read the stream to the end and return the answer. Raises
+        :class:`VedikaAPIError` when the server sent an ``error`` event, and
+        :class:`NetworkError` when the stream ended without a ``completed``
+        event (the answer is not complete and the call may have been charged;
+        the text so far is on ``partial_answer``)."""
+        for event in self:
+            if event.type == "error":
+                d: Dict[str, Any] = event.data if isinstance(event.data, dict) else {}
+                message = d.get("message") if isinstance(d.get("message"), str) else (
+                    d.get("error") if isinstance(d.get("error"), str) else "The stream ended with an error"
+                )
+                # The server names the HTTP status it would have sent `statusCode`.
+                status = d.get("statusCode") if isinstance(d.get("statusCode"), int) else (
+                    d.get("status") if isinstance(d.get("status"), int) else None
+                )
+                error = VedikaAPIError(
+                    message,
+                    status_code=status,
+                    code=d.get("code") if isinstance(d.get("code"), str) else None,
+                )
+                error.request_id = self.request_id
+                error.rate_limit = self.rate_limit
+                raise error
+        if self._completed is None:
+            cut = NetworkError("The stream ended before the answer was complete.")
+            cut.request_id = self.request_id
+            cut.rate_limit = self.rate_limit
+            cut.partial_answer = "".join(self._clauses)
+            raise cut
+        response = self._completed.get("response") if self._completed else None
+        return FinalAnswer(
+            answer=response if isinstance(response, str) else "".join(self._clauses),
+            conversation_id=self.conversation_id,
+            ask_user=self._ask,
+            completed=self._completed,
+            billing=self._billing,
+            request_id=self.request_id,
+        )
+
+    def close(self) -> None:
+        response, self._response = self._response, None
+        if response is not None:
+            response.close()
+
+    def __enter__(self) -> "QuestionStream":
+        return self
+
+    def __exit__(self, *exc: Any) -> None:
+        self.close()
+
+
+def ask_user_reply_text(picks: Union[str, List[str]]) -> str:
+    """The text to send back as the next question for an ask: the picked labels, joined."""
+    items = [picks] if isinstance(picks, str) else list(picks)
+    labels = [p.strip() for p in items if isinstance(p, str) and p.strip()]
+    if not labels:
+        raise ValueError("Pick at least one option label")
+    return ", ".join(labels)
+
+
+def _is_read_timeout(exc: BaseException) -> bool:
+    from urllib3.exceptions import ReadTimeoutError
+
+    return any(isinstance(arg, ReadTimeoutError) for arg in getattr(exc, "args", ()))
+
+
+def guard_stream(items: Iterator[Any]) -> Iterator[Any]:
+    """Pass ``items`` through; a timeout or dropped connection while reading
+    becomes a typed :class:`TimeoutError` or :class:`NetworkError`."""
+    try:
+        yield from items
+    except requests.exceptions.Timeout:
+        raise TimeoutError("The stream timed out while reading.", status_code=None) from None
+    except (requests.exceptions.ConnectionError, requests.exceptions.ChunkedEncodingError) as exc:
+        # requests turns a read timeout in the middle of a body into a ConnectionError.
+        if _is_read_timeout(exc):
+            raise TimeoutError("The stream timed out while reading.", status_code=None) from None
+        raise NetworkError("The connection dropped while reading the stream.") from None
+
+
+from contextlib import contextmanager
+
+
+@contextmanager
+def attach_response_meta(response: Any):
+    """Stamp ``request_id`` and ``rate_limit`` from ``response`` onto any API error raised inside."""
+    try:
+        yield
+    except VedikaAPIError as exc:
+        exc.request_id, exc.rate_limit = read_response_meta(getattr(response, "headers", None))
+        raise

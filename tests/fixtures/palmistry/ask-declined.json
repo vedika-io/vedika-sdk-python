@@ -1,0 +1,21 @@
+{
+  "data": {
+    "answer": "I can't predict death or how long anyone will live, and I won't. A palm helps you understand your strengths and direction, not to create fear. You are welcome to ask about your Life Line, Heart Line or any other feature of your palm.",
+    "basedOn": [],
+    "disclaimer": "Palmistry is a traditional practice offered for reflection. It is not medical, legal or financial advice.",
+    "followUps": [],
+    "historyTurnsUsed": 0,
+    "language": "en",
+    "readingId": "palm_01HZX3K7Q9V5N2M8R4T6W0YBCD",
+    "safetyNote": null,
+    "status": "declined",
+    "system": "palmistry",
+    "type": "ask"
+  },
+  "meta": {
+    "engine": "vedika-intelligence",
+    "source": "vedika-ephemeris",
+    "version": "2.1.0"
+  },
+  "success": true
+}

@@ -123,12 +123,14 @@ def test_concrete_named_helpers_keep_exact_types_and_typed_dispatch():
             "VastuPlanFromRequirementsResponse",
         ),
     }
+    # The evaluated hints, not the annotation text: the text is `_shapes.<name>` now that the
+    # generated shapes load on first use, and reading a hint is what builds them.
     for name, (request_type, response_type) in typed_helpers.items():
-        annotations = getattr(VedikaClient, name).__annotations__
+        annotations = get_type_hints(getattr(VedikaClient, name))
         assert type_name(annotations["params"]) == request_type
         assert type_name(annotations["return"]) == response_type
 
-    declination = VedikaClient.vastu_declination.__annotations__
+    declination = get_type_hints(VedikaClient.vastu_declination)
     assert type_name(declination["lat"]) == "float"
     assert type_name(declination["lon"]) == "float"
     assert type_name(declination["return"]) == "VastuDirectionDeclinationResponse"

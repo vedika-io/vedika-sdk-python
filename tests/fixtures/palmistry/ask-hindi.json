@@ -1,0 +1,50 @@
+{
+  "billing": {
+    "balanceAfter": 99.99,
+    "balanceBefore": 100.0,
+    "category": "ai-query",
+    "charged": 0.01,
+    "currency": "USD",
+    "endpoint": "/v2/palmistry/ask"
+  },
+  "data": {
+    "answer": "आपके हाथ में भाग्य रेखा स्पष्ट रूप से दिखाई नहीं देती, इसलिए करियर की दिशा के बारे में निश्चित रूप से कुछ नहीं कहा जा सकता। फिर भी आपकी लंबी उंगलियाँ और स्पष्ट मस्तिष्क रेखा सोचने, योजना बनाने और विचारों को व्यक्त करने में एक ताकत का संकेत देती हैं। इसी कौशल पर ध्यान देना उपयोगी हो सकता है।",
+    "basedOn": [
+      {
+        "key": "line:fate",
+        "kind": "line",
+        "name": "Fate Line",
+        "visible": false
+      },
+      {
+        "key": "line:head",
+        "kind": "line",
+        "name": "Head Line",
+        "visible": true
+      }
+    ],
+    "disclaimer": "हस्तरेखा शास्त्र एक पारंपरिक विद्या है, जो आत्मचिंतन के लिए है। यह चिकित्सा, कानूनी या वित्तीय सलाह नहीं है।",
+    "followUps": [
+      "मस्तिष्क रेखा के बारे में बताएं",
+      "मेरी जीवन रेखा कैसी है?"
+    ],
+    "historyTurnsUsed": 0,
+    "language": "hi",
+    "readingId": "palm_01HZX3K7Q9V5N2M8R4T6W0YBCD",
+    "safetyNote": null,
+    "status": "answered",
+    "system": "palmistry",
+    "type": "ask",
+    "usage": {
+      "cachedTokens": 1393,
+      "inputTokens": 2837,
+      "outputTokens": 301
+    }
+  },
+  "meta": {
+    "engine": "vedika-intelligence",
+    "source": "vedika-ephemeris",
+    "version": "2.1.0"
+  },
+  "success": true
+}

@@ -1,0 +1,25 @@
+event: started
+data: {"status":"processing"}
+
+event: stage_completed
+data: {"stage":"chart","data":{"status":"chart_ready"}}
+
+event: progress
+data: {"status":"generating"}
+
+event: clause
+data: {"text":"Pehle ek sawaal. "}
+
+event: ask_user
+data: {"call_id":"call_ask1","questions":[{"id":"q1","header":"Focus","question":"Kaunsa area pehle dekhein? पहले कौन सा क्षेत्र देखें?","multi_select":false,"options":[{"label":"Career","description":"Naukri aur kaam","recommended":true},{"label":"करियर और धन","description":"नौकरी, कमाई"},{"label":"Shaadi","preview":"Seventh house and Venus"}]}]}
+
+event: completed
+data: {"success":true,"response":"Pehle ek sawaal. \n\nKaunsa area pehle dekhein?\n- Career\n- करियर और धन\n- Shaadi","metadata":{"model":"vedika-pro-ultra","engine":"vedika-intelligence","processing_time_ms":1200,"finishReason":"complete"},"birthChart":null,"followUps":[],"followUpSuggestions":[],"conversationId":"conv_abc123"}
+
+event: billing_completed
+data: {"charged":0.06,"chargedCents":6,"currency":"USD","model":"vedika-pro-ultra","usage":{"inputTokens":4000,"outputTokens":400}}
+
+event: data_sources
+data: {"message":"Analysis based on: Vedika AI Intelligence, High-precision astronomical calculations"}
+
+: end of stream

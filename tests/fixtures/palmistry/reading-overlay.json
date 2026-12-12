@@ -1,0 +1,270 @@
+{
+  "billing": {
+    "balanceAfter": 99.95,
+    "balanceBefore": 100.0,
+    "category": "palmistry",
+    "charged": 0.05,
+    "currency": "USD",
+    "endpoint": "/v2/palmistry/ai-reading"
+  },
+  "data": {
+    "confidenceBasis": "observed",
+    "dataSource": "vedika-reference",
+    "disclaimer": "Palmistry is a traditional practice offered for reflection. It is not medical, legal or financial advice.",
+    "fingers": [
+      {
+        "interpretation": "Balanced ambition, fair-minded.",
+        "key": "index",
+        "meaning": "Ambition, ego, leadership, self-image",
+        "name": "Index Finger (Jupiter)",
+        "observed": {
+          "length": "average",
+          "shape": "straight"
+        },
+        "planet": "Jupiter"
+      },
+      {
+        "interpretation": "Balanced approach to duty and pleasure.",
+        "key": "middle",
+        "meaning": "Responsibility, structure, values, boundaries",
+        "name": "Middle Finger (Saturn)",
+        "observed": {
+          "length": "average",
+          "shape": "straight"
+        },
+        "planet": "Saturn"
+      }
+    ],
+    "hand": "right",
+    "handDetected": "right",
+    "handNote": null,
+    "handRole": {
+      "dominantHand": "right",
+      "meaning": "The dominant hand shows how you are shaping your life now: your choices, habits and outer story.",
+      "role": "dominant"
+    },
+    "handShape": {
+      "characteristics": [
+        "Rectangular palm",
+        "Short fingers"
+      ],
+      "element": "Fire",
+      "name": "Fire Hand",
+      "personality": "Energetic, passionate, optimistic, risk-taker, natural leader"
+    },
+    "imageQuality": "usable",
+    "language": "en",
+    "linePaths": {
+      "fate": {
+        "confidence": 0.0,
+        "drawn": false,
+        "points": [],
+        "traced": false
+      },
+      "head": {
+        "confidence": 0.5,
+        "drawn": true,
+        "points": [
+          [
+            0.76,
+            0.64
+          ],
+          [
+            0.65,
+            0.66
+          ]
+        ],
+        "traced": true
+      },
+      "heart": {
+        "confidence": 0.45,
+        "drawn": false,
+        "points": [
+          [
+            0.28,
+            0.56
+          ],
+          [
+            0.4,
+            0.53
+          ]
+        ],
+        "traced": true
+      },
+      "life": {
+        "confidence": 0.0,
+        "drawn": false,
+        "points": [],
+        "traced": false
+      },
+      "mercury": {
+        "confidence": 0.0,
+        "drawn": false,
+        "points": [],
+        "traced": false
+      },
+      "sun": {
+        "confidence": 0.0,
+        "drawn": false,
+        "points": [],
+        "traced": false
+      }
+    },
+    "lines": [
+      {
+        "aspects": [
+          "strong"
+        ],
+        "confidence": 0.55,
+        "interpretation": "Robust health, strong constitution, resilient recovery.",
+        "key": "life",
+        "location": "Curves from between thumb and index finger toward wrist",
+        "meaning": "Vitality, life energy, major life changes, physical health trajectory",
+        "name": "Life Line",
+        "observed": {
+          "breaks": 0,
+          "curve": "strong",
+          "depth": "clear",
+          "end": "wrist",
+          "forks": "none",
+          "islands": 0,
+          "length": "long",
+          "present": true,
+          "start": "thumb_side"
+        }
+      },
+      {
+        "aspects": [
+          "weak"
+        ],
+        "confidence": 0.45,
+        "interpretation": "Emotional sensitivity, difficulty expressing feelings.",
+        "key": "heart",
+        "location": "Runs horizontally across upper palm, below fingers",
+        "meaning": "Emotional life, romantic relationships, cardiac health, emotional intelligence",
+        "name": "Heart Line",
+        "observed": {
+          "breaks": 0,
+          "curve": "slight",
+          "depth": "faint",
+          "end": "index_finger_base",
+          "forks": "none",
+          "islands": 0,
+          "length": "medium",
+          "present": true,
+          "start": "little_finger_side"
+        }
+      }
+    ],
+    "localization": {
+      "fixedTextLanguage": "en",
+      "language": "en",
+      "readingLanguage": "en",
+      "referenceTextLanguage": "en"
+    },
+    "marks": [],
+    "minorFeatureConfidenceFloor": 0.65,
+    "minorLines": [],
+    "mounts": [
+      {
+        "aspect": "balanced",
+        "interpretation": "Balanced development: neither emphasised nor diminished.",
+        "key": "jupiter",
+        "location": "Below index finger",
+        "meaning": "Ambition, leadership, confidence, spirituality",
+        "name": "Mount of Jupiter",
+        "observed": {
+          "prominence": "normal"
+        },
+        "planet": "Jupiter"
+      },
+      {
+        "aspect": "balanced",
+        "interpretation": "Balanced development: neither emphasised nor diminished.",
+        "key": "saturn",
+        "location": "Below middle finger",
+        "meaning": "Wisdom, responsibility, introspection, discipline",
+        "name": "Mount of Saturn",
+        "observed": {
+          "prominence": "normal"
+        },
+        "planet": "Saturn"
+      }
+    ],
+    "observedHand": "right",
+    "overlay": {
+      "data": "/9j/4AAQSkZJRg==",
+      "height": 1024,
+      "dashed": [],
+      "lines": [
+        "head"
+      ],
+      "mediaType": "image/jpeg",
+      "minConfidence": 0.2,
+      "note": "Approximate guide only: the lines are traced from the photo and can sit off the real creases. Dashed lines are less certain.",
+      "notDrawn": [],
+      "approximate": true,
+      "solidConfidence": 0.6,
+      "width": 652
+    },
+    "overlayNote": null,
+    "overlayUsage": {
+      "inputTokens": 423,
+      "outputTokens": 316,
+      "usd": "0.0008012"
+    },
+    "photosAnalysed": 1,
+    "reading": {
+      "careerAndMoney": "The fate and sun lines are not clearly visible, so career direction is not clearly shown here. The mounts are normal, suggesting a balanced approach to work.",
+      "cautions": [
+        "Faint heart line",
+        "Some lines are hard to see"
+      ],
+      "fingersAndThumb": "The fingers are short to average and straight. The thumb is average in length and straight.",
+      "handType": "The palm is rectangular with short fingers. This suggests an energetic, direct and practical approach to life.",
+      "health": "The life line is clear and strong. This suggests steady vitality. These are general wellbeing notes only, not medical advice.",
+      "lines": [
+        {
+          "guidance": "Keep up regular rest, movement and sleep to support your energy.",
+          "line": "Life Line",
+          "means": "The life line relates to vitality and major life changes. A clear, long line suggests steady energy.",
+          "seen": "A clear, strongly curved line wraps around the thumb pad and runs toward the wrist."
+        },
+        {
+          "guidance": "Notice what you feel, and try naming it to someone you trust.",
+          "line": "Heart Line",
+          "means": "The heart line relates to emotional life and close relationships. A faint line can suggest a reserved way of showing feelings.",
+          "seen": "A faint line runs across the upper palm below the fingers, with a slight curve."
+        }
+      ],
+      "love": "The heart line is faint, which may suggest you express feelings quietly. A prominent Venus mount can point to warmth and physical energy.",
+      "mounts": "The Venus mount at the base of the thumb stands out as prominent. The other mounts look normal in this lighting.",
+      "overview": "This is your right hand, which is your dominant hand, so it shows how you are shaping your life now. The palm is rectangular with short fingers. Several lines can be traced, though some are faint, so treat this as a reflection rather than a certain account.",
+      "strengths": [
+        "Clear life line",
+        "Clear head line"
+      ],
+      "takeaways": [
+        "Keep your energy steady with rest and movement.",
+        "Speak openly about feelings when you can."
+      ],
+      "timing": "The life line shows no clear breaks, so no specific phases of change are marked here. Changes in your life are shaped by many factors beyond the palm."
+    },
+    "readingId": "palm_01HZX3K7Q9V5N2M8R4T6W0YBGH",
+    "readingMode": "single",
+    "requestedHand": "right",
+    "retakeTips": [
+      "Use bright, even daylight without flash so the creases show clearly.",
+      "Hold the phone steady and make sure the whole palm is sharp."
+    ],
+    "summary": "Your right hand reads as a Fire hand: energetic, passionate, optimistic, risk-taker, natural leader. Life Line is strong: robust health, strong constitution, resilient recovery. Heart Line is light: emotional sensitivity, difficulty expressing feelings. Fate Line is not visible: self-directed career path without strong external influences. Sun Line is not visible: success through hard work rather than natural talent or luck. Mount of Venus is prominent: warm, passionate, loving, strong physical vitality.",
+    "system": "palmistry",
+    "type": "ai-reading"
+  },
+  "meta": {
+    "engine": "vedika-intelligence",
+    "source": "vedika-ephemeris",
+    "version": "2.1.0"
+  },
+  "success": true
+}

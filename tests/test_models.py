@@ -92,3 +92,24 @@ def test_parses_vastu_report_context():
     })
     assert r.vastu_context == {"itemIds": ["D1"], "citedItems": ["D1"], "verified": False}
     assert QuestionResponse.from_dict(LIVE_SHAPE).vastu_context is None
+
+
+def test_user_crisis_context_is_nonblocking_and_keeps_primary_and_charge():
+    marker = {"category": "user_crisis", "source": "prior_user", "imminent": False,
+              "supportCard": "Full localized support copy"}
+    wire = {**LIVE_SHAPE, "metadata": {**LIVE_SHAPE["metadata"], "finishReason": "complete", "safety": marker}}
+    result = QuestionResponse.from_dict(wire)
+    assert result.answer == LIVE_SHAPE["response"]
+    assert result.safety == marker
+    assert result.raw["metadata"]["cost"] == LIVE_SHAPE["metadata"]["cost"]
+    assert result.raw == wire
+
+
+def test_optional_user_crisis_metadata_keeps_old_and_future_consumers_compatible():
+    assert QuestionResponse.from_dict(LIVE_SHAPE).safety is None
+    for value in [None, "filtered", [], False]:
+        wire = {**LIVE_SHAPE, "metadata": {"safety": value}}
+        assert QuestionResponse.from_dict(wire).safety is None
+    future = {"category": "user_crisis", "source": "prior_user", "imminent": True, "futureField": "retained"}
+    result = QuestionResponse.from_dict({**LIVE_SHAPE, "metadata": {"safety": future}})
+    assert result.safety == future

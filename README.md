@@ -1,6 +1,6 @@
 # Vedika Python SDK
 
-Requires Python 3.10 or later, Requests 2.33.0 or later within 2.x, and urllib3 2.7.0 or later within 2.x. Upgrade Python 3.8 and 3.9 before installing this release. These dependency floors include the current credential, redirect, and decompression security fixes.
+Supports Python 3.11 and later (tested on 3.11 and 3.12), and requires Requests 2.33.0 or later within 2.x, and urllib3 2.7.0 or later within 2.x. Upgrade Python 3.8, 3.9 and 3.10 before installing 4.0. These dependency floors include the current credential, redirect, and decompression security fixes.
 
 Official Python SDK for the Vedika Astrology API - structured calculations and conversational readings for application developers.
 
@@ -311,9 +311,9 @@ career = client.career.analysis(birth_info)
 print(f"Best fields: {', '.join(career.suitable_fields)}")
 ```
 
-### 🏠 Vastu Shastra (98 operation paths)
+### 🏠 Vastu Shastra (148 operations)
 
-Vastu takes a building: a plot polygon, room list, and compass zone. All 98 operation paths use `/v2/astrology/vastu/`. Python returns the full API envelope; read its `data` field for the result.
+Vastu takes a building: a plot polygon, room list, and compass zone. All 148 operations use `/v2/astrology/vastu/`. Python returns the full API envelope; read its `data` field for the result.
 
 ```python
 from vedika.client import VastuOperation
@@ -390,6 +390,53 @@ The named helpers (`vastu_listing_assessment`, `vastu_score`, `vastu_audit`, `va
 
 A batch contains 1–20 properties. Missing or blank caller keys fail before network. Each item uses the existing assessment price; there is no batch fee. Inspect every item status even when the batch succeeds. The HTML artifact opens offline and can be printed to PDF. Scores are versioned conventions; compare the same version and equivalent room coverage. Detailed audits report missing input and do not certify physical survey completeness.
 
+### 🖐️ Palm Reading
+
+Read a palm photo, ask follow-up questions about the stored reading, compare two readings, set a reading beside the birth chart, download a PDF report and delete the reading. A photo is read once; every other call uses the `reading_id` it returns, so the photo is never sent again. Readings are kept for 30 days.
+
+```python
+reading = client.palmistry.read("palm.jpg", hand="right")
+print(reading.reading_id, reading.summary)
+
+# Both hands: one photo each
+client.palmistry.read(
+    images=[{"image": "left.jpg", "hand": "left"}, {"image": "right.jpg", "hand": "right"}],
+    dominant_hand="right",
+)
+
+# Follow-up question in English ("en"), Hindi ("hi") or Hinglish ("hinglish" or "hi-Latn")
+answer = client.palmistry.ask(reading.reading_id, "Meri career line kaisi hai?", language="hinglish")
+print(answer.answer)
+
+client.palmistry.compatibility(reading_id_a, reading_id_b, name_a="Asha", name_b="Ravi")
+client.palmistry.with_chart(reading_id, "1990-05-15T10:30:00", 28.6139, 77.209, "+05:30")
+
+pdf = client.palmistry.report_pdf_bytes(reading_id, name="Asha")  # bytes
+open("palm-report.pdf", "wb").write(pdf)
+
+client.palmistry.delete_reading(reading_id)  # free
+```
+
+- **Photos**: pass bytes, a path (`str` or `pathlib.Path`), an open binary file, a `data:` URI or `{"base64": "..."}`. JPEG, PNG, WebP and GIF up to 5 MB each. The SDK does the base64 encoding.
+- **Timeout**: palm calls are slow, so they wait up to 180 seconds by default (or the client `timeout`, if that is longer). Pass `timeout=` (seconds) to change it for one call.
+- **Retries**: the paid palm calls carry a retry key (made for you, or pass `idempotency_key=`), so a resend after a dropped connection or a 5xx is never charged twice. `delete_reading` is not resent automatically.
+- **Errors**: a photo that is not a palm, or too unclear, raises `ValidationError` (422, not charged) with `code` `PALM_NOT_DETECTED` or `PALM_IMAGE_UNCLEAR`; `e.retake_tips` has tips for a better photo. A bad language is a 400 `INVALID_LANG_PARAM`, an oversized request a 413 `PAYLOAD_TOO_LARGE`, an unknown, expired or foreign id a 404 `PALM_READING_NOT_FOUND` (all `VedikaAPIError` with `status_code` and `code`; the codes are in `PalmErrorCode`). A 429 is a `RateLimitError`.
+- **Billing**: the charge is on each result, for example `reading.billing`. `reading.raw` holds the whole response data.
+- **Test free in the sandbox**: the typed methods call the live routes and need a live key; a `vk_sandbox_` key gets `403 SANDBOX_KEY_SCOPE` from them. To try palm without a charge, send the same bodies to the sandbox routes (`/sandbox/v2/palmistry/ai-reading`, `ask`, `compatibility`, `with-chart`, `report-pdf` and `delete-reading`) with `client.request`. They return sample readings and charge nothing:
+
+```python
+import os
+from vedika import VedikaClient, encode_palm_image
+
+sandbox = VedikaClient(api_key=os.environ["VEDIKA_SANDBOX_KEY"])  # a vk_sandbox_ key
+sample = sandbox.request("POST", "/sandbox/v2/palmistry/ai-reading", json={"image": encode_palm_image("palm.jpg")})
+answer = sandbox.request(
+    "POST",
+    "/sandbox/v2/palmistry/ask",
+    json={"readingId": sample["data"]["readingId"], "question": "Meri career line kaisi hai?", "language": "hinglish"},
+)
+```
+
 ## 🌍 Multi-Language Support
 
 Set the response language using the codes below. Availability varies by operation, delivery tier and plan; confirm your route in the [API reference](https://vedika.io/api-reference).
@@ -449,6 +496,22 @@ if voice.audio is not None:
 else:
     print(voice.response_text)
 ```
+
+### Live voice call links
+
+`create_voice_call()` makes a live voice call link. Call it from your backend with your API key
+and pass the returned `url` and `token` to your web or mobile app, which joins the call's room
+with them; the person in the room then talks to Vedika by voice until the link expires. Every
+field is optional. Making a link is free, each spoken turn is billed like a voice question, and a
+key may hold 3 live links at once (a fourth is refused with 429 `VOICE_CALL_LIMIT`).
+
+```python
+link = client.create_voice_call(language="hi", ttl_seconds=600)
+# link["url"], link["token"], link["room"], link["expiresAt"], link["tier"]
+# The token is a credential: do not log it.
+```
+
+`ask_voice()` takes `persona` to pick the voice of a spoken answer.
 
 ### Speed Modes
 
@@ -611,8 +674,54 @@ for chunk in client.ask_question_stream(
 ):
     print(chunk, end="", flush=True)
 
-# Events: 'started', 'progress', 'stage_completed', 'data_sources', 'billing_completed', 'billing_error', 'completed', 'error'
+# Events: 'started', 'progress', 'stage_completed', 'clause', 'ask_user', 'data_sources', 'billing_completed', 'billing_error', 'completed', 'error'
 ```
+
+#### Typed events and the final answer
+
+`stream_question` opens the same stream and hands you named, parsed events. An
+event the SDK does not know arrives as `type == "unknown"`, never as an error.
+Use it in a `with` block (or call `close()`) to cancel and release the
+connection.
+
+```python
+with client.stream_question("What are my career prospects?", birth_info) as stream:
+    print(stream.request_id, stream.rate_limit)   # x-request-id and x-ratelimit-* of this call
+    for event in stream:
+        if event.type == "clause":
+            print(event.data["text"], end="", flush=True)
+        elif event.type == "ask_user":
+            show_card(event.data)                  # an AskUser, see below
+    print(stream.conversation_id)
+```
+
+`stream.final_answer()` reads it to the end and returns a `FinalAnswer`
+(`answer`, `conversation_id`, `ask_user`, `billing`, `request_id`); it raises
+`VedikaAPIError` (with `code` and `request_id`) if the server sent an `error`
+event. Pass `conversation_id=` to continue a conversation; both
+`ask_question_stream` and `stream_question` accept it. A timeout raises
+`vedika.exceptions.TimeoutError` and a dropped connection raises `NetworkError`,
+for buffered calls and streams alike; both are `VedikaAPIError`s.
+
+#### When the model asks you a question (`ask_user`)
+
+In agent mode the model may ask the person a question instead of guessing. The
+`ask_user` event carries 1 to 4 questions, each with 2 to 4 options (`label` up
+to 40 characters, optional `description`, `recommended` and `preview`). Show
+them, then send the pick as the next question on the same conversation; the
+server keeps no pending state. A client that ignores the event still sees the
+questions as plain lines at the end of the `completed` response.
+
+```python
+first = client.stream_question(question, birth_info).final_answer()
+if first.ask_user:
+    pick = show_card_and_wait(first.ask_user)       # a label from the options, or the user's own words
+    reply = client.reply_to_ask_user(pick, birth_info, conversation_id=first.conversation_id)
+    print(reply.final_answer().answer)
+```
+
+Read one conversation back with `client.get_conversation(conversation_id)`.
+Every failed call carries `error.request_id` and `error.rate_limit`.
 
 ### Batch Processing
 
@@ -644,6 +753,14 @@ response2 = client.ask_question(another_question, birth_info)  # $0.05
 - **Tutorials:** https://vedika.io/docs.html#tutorials
 - **Examples:** https://github.com/vedika-io/vedika-sdk-python/tree/main/examples (not shipped in `pip install` — see the Examples section below)
 - **Changelog:** [CHANGELOG.md](CHANGELOG.md)
+
+## Upgrading from 3.x to 4.x
+
+- **Python 3.11 or newer** (`python_requires` is `>=3.11`). Python 3.8 to 3.10 are end-of-life.
+- **`InvalidInputError`**: a mistake the SDK finds before sending (a missing photo, a bad argument) is now `InvalidInputError`, with code `INVALID_INPUT` and `status_code` of `None`. It subclasses both `VedikaAPIError` and `ValueError`, so existing `except ValueError` code keeps working.
+- **Streams**: 3.3.1 fixed `ask_question_stream` dropping or splitting events across network chunks. It still yields one string per event; new code should use `stream_question` for named, typed events.
+- **Typed transport errors**: a timeout is now `vedika.exceptions.TimeoutError` and a dropped connection `NetworkError` (both `VedikaAPIError`); they were a plain `VedikaAPIError` before, and a streamed read failure raised a raw `requests` error. `except VedikaAPIError` keeps catching them.
+- `PalmErrorCode.INVALID_BIRTH_DETAILS` is the code the server sends; `BIRTH_DETAILS_INVALID` stays as a deprecated alias.
 
 ## 💰 Pricing
 
@@ -741,8 +858,10 @@ https://github.com/vedika-io/vedika-sdk-python/tree/main/examples
 - `compatibility_checker.py` - Marriage compatibility analysis
 - `dosha_detector.py` - Comprehensive dosha analysis
 - `streaming_example.py` - Real-time streaming responses
+- `ask_user.py` - Agent mode: answer the model's question and continue the conversation
 - `vastu_audit.py` - Vastu mandala projection, room placement, audit and scoring
 - `room_scan.py` - Upload a finished room scan and show the floor merge rule (a dry run unless you pass `--live`)
+- `palmistry.py` - Read a palm photo, ask in Hinglish, save the PDF report and delete the reading
 
 ## 🤝 Contributing
 
@@ -776,7 +895,7 @@ Keys start with:
 - `vk_live_` for production
 - `vk_ent_` for enterprise accounts
 
-Keys that start with `vk_test_` are rejected. To test without a key, use the free sandbox at `https://api.vedika.io/sandbox/...`. From the SDK, reach it with `client.request("POST", "/sandbox/v2/astrology/kundli", json={...})`; the client's `base_url` stays the bare production origin.
+Keys that start with `vk_test_` are rejected. To test without a key, use the free sandbox at `https://api.vedika.io/sandbox/...`. From the SDK, create the client with `VedikaClient(sandbox=True)`: no API key is needed or sent, and `/v2/astrology/...` calls go to the matching `/sandbox/astrology/...` route on the production origin. Calls with no sandbox route (`ask_question`, streaming, voice, wallet) raise `ValueError`.
 
 ### "Insufficient Credits"
 
@@ -871,3 +990,17 @@ Use the SDK when your application needs structured chart data, conversational re
 **Astrology APIs with structured calculations and conversational readings.**
 
 Get started: https://vedika.io
+
+### User safety context
+
+JSON responses and SSE `completed` events may include optional `metadata.safety`:
+
+```json
+{"category":"user_crisis","source":"prior_user","imminent":false,"supportCard":"Full localized support copy"}
+```
+
+This marker describes actual current or earlier owned **user** crisis context. Model-output refusal, generic filtering, and classifier outage alone do not create it. `source` is `current_user` or `prior_user`; `imminent` is a boolean. Existing consumers may ignore this optional field.
+
+For a new ordinary question after earlier user distress, the normal answer and receipt are preserved. On a complete answer, `supportCard` contains the existing full localized support copy; show it as a separate nonblocking card alongside the answer. Do not append it to the answer, replace the answer, or infer a charge from this metadata. Current crisis and neutral follow-ups return the full free card in the primary response, with no `supportCard` duplication.
+
+JavaScript reads `response.metadata?.safety`; Python reads `response.safety` (also retained under `response.raw["metadata"]["safety"]`). SSE callers read the same object from the raw `completed` payload. A crisis card returned during conversation-store failure carries `metadata.degradedReason="conversation_memory_unavailable"`; the API does not claim the crisis counter was saved. A neutral request whose conversation authority cannot be read fails with `CONVERSATION_STORE_UNAVAILABLE` and no answer charge.

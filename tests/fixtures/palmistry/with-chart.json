@@ -1,0 +1,142 @@
+{
+  "billing": {
+    "balanceAfter": 99.97,
+    "balanceBefore": 100.0,
+    "category": "palmistry",
+    "charged": 0.03,
+    "currency": "USD",
+    "endpoint": "/v2/palmistry/with-chart"
+  },
+  "data": {
+    "caveats": [
+      "The theme \"relationships\" was not read because a needed line or mount was not clearly seen for you.",
+      "The stored palm reading is of the right hand (dominant hand). Compare it with the other hand for the full picture."
+    ],
+    "chart": {
+      "ascendant": {
+        "lord": "Moon",
+        "sign": "Cancer"
+      },
+      "ayanamsa": "Lahiri",
+      "houseSystem": "whole_sign"
+    },
+    "dataSource": "vedika-ephemeris",
+    "disclaimer": "Palmistry is a traditional practice offered for reflection. It is not medical, legal or financial advice, and it says nothing about health conditions or how long anyone lives.",
+    "hand": "right",
+    "language": "en",
+    "readingId": "palm_01HZX3K7Q9V5N2M8R4T6W0YBCD",
+    "synthesis": {
+      "agree": 0,
+      "alignment": "mixed",
+      "differ": 1,
+      "partlyAgree": 1,
+      "summary": "Palm and chart agree on some themes and differ on others. Read the differences as two angles, not a contradiction."
+    },
+    "system": "palmistry",
+    "themes": [
+      {
+        "agreement": "partly_agree",
+        "chart": {
+          "house": 10,
+          "lord": "Mars",
+          "lordPlacement": {
+            "dignity": "neutral",
+            "house": 8,
+            "sign": "Aquarius"
+          },
+          "occupants": [
+            "Mercury"
+          ],
+          "sign": "Aries",
+          "signal": "light"
+        },
+        "guidance": "Use the palm as your style and the chart as your pacing: act on the clear parts and be patient with the rest.",
+        "key": "career",
+        "palm": {
+          "evidence": "Fate line: not clearly seen",
+          "kind": "self_directed",
+          "line": "fate",
+          "observed": {
+            "breaks": 0,
+            "curve": null,
+            "depth": null,
+            "length": null,
+            "present": false
+          },
+          "signal": "moderate"
+        },
+        "reading": "No fate line is visible, which in palmistry reads as a self-directed path without one fixed track. Your 10th house falls in Aries and is ruled by Mars. Mars sits in the 8th house in Aquarius (neutral). Planets in it: Mercury. Classically, this placement asks for more effort and patience before career results settle. On work, palm and chart agree in part: they point the same way with a different emphasis.",
+        "timing": {
+          "links": [],
+          "text": "Your current periods do not directly touch the career theme, so it develops in the background."
+        },
+        "title": "Career: fate line and the 10th house"
+      },
+      {
+        "agreement": "differ",
+        "chart": {
+          "house": 1,
+          "lord": "Moon",
+          "lordPlacement": {
+            "dignity": "neutral",
+            "house": 6,
+            "sign": "Sagittarius"
+          },
+          "occupants": [
+            "Ketu"
+          ],
+          "sign": "Cancer",
+          "signal": "light"
+        },
+        "guidance": "Palm and chart suggest different energy rhythms: build routines that let you adjust rather than push.",
+        "key": "vitality",
+        "palm": {
+          "evidence": "Life line: long, clearly marked, strongly curved",
+          "kind": "high",
+          "line": "life",
+          "observed": {
+            "breaks": 0,
+            "curve": "strong",
+            "depth": "clear",
+            "length": "long",
+            "present": true
+          },
+          "signal": "strong"
+        },
+        "reading": "For you, the pace of life is lively: plenty of drive and appetite for activity, closeness and new things. Your ascendant (1st house) is Cancer, ruled by Moon. Moon sits in the 6th house in Sagittarius (neutral). Planets in it: Ketu. Classically, energy may need more pacing and rest to stay even. On vitality, the life line and the ascendant lord differ. Read it as two rhythms to balance, not a contradiction.",
+        "timing": {
+          "links": [
+            {
+              "period": "antar",
+              "planet": "Sun",
+              "relation": "natural_significator"
+            }
+          ],
+          "text": "In your current periods, Sun is the natural significator of the self and vitality. This brings the vitality theme to the foreground."
+        },
+        "title": "Vitality: life line and the ascendant lord"
+      }
+    ],
+    "timing": {
+      "antarDasha": {
+        "endDate": "2027-05-23",
+        "planet": "Sun",
+        "startDate": "2026-06-28"
+      },
+      "mahaDasha": {
+        "endDate": "2029-12-09",
+        "planet": "Rahu",
+        "startDate": "2011-12-09"
+      },
+      "system": "vimshottari",
+      "text": "You are in the Rahu major period (Vimshottari mahadasha) from 9 Dec 2011 to 9 Dec 2029, within it the Sun sub-period from 28 Jun 2026 to 23 May 2027."
+    },
+    "type": "with-chart"
+  },
+  "meta": {
+    "engine": "vedika-intelligence",
+    "source": "vedika-ephemeris",
+    "version": "2.1.0"
+  },
+  "success": true
+}

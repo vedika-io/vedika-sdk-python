@@ -1,0 +1,50 @@
+{
+  "billing": {
+    "balanceAfter": 99.99,
+    "balanceBefore": 100.0,
+    "category": "ai-query",
+    "charged": 0.01,
+    "currency": "USD",
+    "endpoint": "/v2/palmistry/ask"
+  },
+  "data": {
+    "answer": "Your Heart Line is not visible in this photo, so the palm does not show a clear picture of your romantic luck. The Mount of Venus looks normal and balanced, which suggests a warm but measured approach to affection. A retake in bright, even light may reveal more about your emotional style.",
+    "basedOn": [
+      {
+        "key": "line:heart",
+        "kind": "line",
+        "name": "Heart Line",
+        "visible": false
+      },
+      {
+        "key": "mount:venus",
+        "kind": "mount",
+        "name": "Mount of Venus",
+        "visible": true
+      }
+    ],
+    "disclaimer": "Palmistry is a traditional practice offered for reflection. It is not medical, legal or financial advice.",
+    "followUps": [
+      "What does my Head Line say about me?",
+      "What does my Life Line suggest?"
+    ],
+    "historyTurnsUsed": 0,
+    "language": "en",
+    "readingId": "palm_01HZX3K7Q9V5N2M8R4T6W0YBCD",
+    "safetyNote": null,
+    "status": "answered",
+    "system": "palmistry",
+    "type": "ask",
+    "usage": {
+      "cachedTokens": 0,
+      "inputTokens": 2829,
+      "outputTokens": 154
+    }
+  },
+  "meta": {
+    "engine": "vedika-intelligence",
+    "source": "vedika-ephemeris",
+    "version": "2.1.0"
+  },
+  "success": true
+}

@@ -1,0 +1,16 @@
+{
+  "billing": {
+    "charged": 0,
+    "refunded": false
+  },
+  "code": "PALM_IMAGE_UNCLEAR",
+  "data": {
+    "retakeTips": [
+      "Use bright, even daylight or soft room light, and turn off flash.",
+      "Hold the phone steady and tap the palm on screen so the lines are sharp."
+    ],
+    "retakeTipsLanguage": "en"
+  },
+  "error": "The palm lines cannot be traced in this photo. Send a sharp, well-lit photo of the whole open palm. You were not charged.",
+  "success": false
+}

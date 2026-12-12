@@ -106,5 +106,96 @@
     "name": "empty stream",
     "wire": "",
     "expected": []
+  },
+  {
+    "name": "Hinglish texting",
+    "wire": "data: btaiye nhi kya kru\n\n",
+    "expected": [
+      "btaiye nhi kya kru"
+    ]
+  },
+  {
+    "name": "Devanagari",
+    "wire": "data: नमस्ते\n\n",
+    "expected": [
+      "नमस्ते"
+    ]
+  },
+  {
+    "name": "Bengali",
+    "wire": "data: নমস্কার\n\n",
+    "expected": [
+      "নমস্কার"
+    ]
+  },
+  {
+    "name": "Gujarati",
+    "wire": "data: નમસ્તે\n\n",
+    "expected": [
+      "નમસ્તે"
+    ]
+  },
+  {
+    "name": "Gurmukhi",
+    "wire": "data: ਸਤ ਸ੍ਰੀ ਅਕਾਲ\n\n",
+    "expected": [
+      "ਸਤ ਸ੍ਰੀ ਅਕਾਲ"
+    ]
+  },
+  {
+    "name": "Odia",
+    "wire": "data: ନମସ୍କାର\n\n",
+    "expected": [
+      "ନମସ୍କାର"
+    ]
+  },
+  {
+    "name": "Tamil",
+    "wire": "data: வணக்கம்\n\n",
+    "expected": [
+      "வணக்கம்"
+    ]
+  },
+  {
+    "name": "Telugu",
+    "wire": "data: నమస్కారం\n\n",
+    "expected": [
+      "నమస్కారం"
+    ]
+  },
+  {
+    "name": "Kannada",
+    "wire": "data: ನಮಸ್ಕಾರ\n\n",
+    "expected": [
+      "ನಮಸ್ಕಾರ"
+    ]
+  },
+  {
+    "name": "Malayalam",
+    "wire": "data: നമസ്കാരം\n\n",
+    "expected": [
+      "നമസ്കാരം"
+    ]
+  },
+  {
+    "name": "Arabic Indic",
+    "wire": "data: سلام\n\n",
+    "expected": [
+      "سلام"
+    ]
+  },
+  {
+    "name": "Ol Chiki",
+    "wire": "data: ᱡᱚᱦᱟᱨ\n\n",
+    "expected": [
+      "ᱡᱚᱦᱟᱨ"
+    ]
+  },
+  {
+    "name": "Meitei Mayek",
+    "wire": "data: ꯈꯨꯔꯨꯝꯖꯔꯤ\n\n",
+    "expected": [
+      "ꯈꯨꯔꯨꯝꯖꯔꯤ"
+    ]
   }
 ]

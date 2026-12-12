@@ -56,6 +56,15 @@ _CERTIFIED = (
     ("POST", "/v2/astrology/vastu/properties/update", "Idempotency-Key"),
     ("POST", "/v2/astrology/vastu/quote/calculate", "Idempotency-Key"),
     ("POST", "/v2/astrology/yoga", "X-Idempotency-Key"),
+    # Palm reading: a paid read of a photo, a follow-up answer, a comparison, a chart
+    # reading and a PDF report each store their result under the retry key, so a resend
+    # returns the same result instead of charging again. Deleting a reading is free and
+    # carries no key.
+    ("POST", "/v2/palmistry/ai-reading", "Idempotency-Key"),
+    ("POST", "/v2/palmistry/ask", "Idempotency-Key"),
+    ("POST", "/v2/palmistry/compatibility", "Idempotency-Key"),
+    ("POST", "/v2/palmistry/report-pdf", "Idempotency-Key"),
+    ("POST", "/v2/palmistry/with-chart", "Idempotency-Key"),
     ("GET", "/v2/calculators/flames/{name1}/{name2}", "X-Idempotency-Key"),
     ("GET", "/v2/calculators/love-score/{name1}/{name2}", "X-Idempotency-Key"),
     ("GET", "/v2/lifestyle/love-compatibility/{sign1}/{sign2}", "Idempotency-Key"),

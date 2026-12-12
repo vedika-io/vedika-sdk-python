@@ -24,12 +24,33 @@ class VedikaAPIError(Exception):
         # The API's machine-readable ``code`` (for example ``INSUFFICIENT_BALANCE``
         # or ``DAILY_LIMIT_EXCEEDED``) when the response carried one.
         self.code = code
+        # The server's ``x-request-id`` and rate-limit headers for the failed
+        # call, when it answered; quote ``request_id`` to support.
+        self.request_id = None
+        self.rate_limit = None
         super().__init__(self.message)
 
     def __str__(self):
         if self.status_code:
             return f"[HTTP {self.status_code}] {self.message}"
         return self.message
+
+
+class InvalidInputError(VedikaAPIError, ValueError):
+    """
+    A call was refused by the SDK before anything was sent.
+
+    Raised for input mistakes the SDK can see itself: an empty or unreadable photo, a missing
+    file, an id that is not a palm id, a bad timeout. Nothing reached the API and nothing was
+    charged. ``code`` is ``"INVALID_INPUT"`` and ``status_code`` is ``None`` (there was no
+    response).
+
+    It is a :class:`VedikaAPIError`, so ``except VedikaAPIError`` catches it, and it is also a
+    ``ValueError``, so older ``except ValueError`` code keeps working.
+    """
+
+    def __init__(self, message: str):
+        super().__init__(message, status_code=None, code="INVALID_INPUT")
 
 
 class AuthenticationError(VedikaAPIError):
@@ -211,8 +232,11 @@ class ValidationError(VedikaAPIError):
         ...     print(f"Invalid input: {e}")
     """
 
-    def __init__(self, message: str = "Validation error", code: str = None):
+    def __init__(self, message: str = "Validation error", code: str = None, retake_tips: list = None):
         super().__init__(message, status_code=422, code=code)
+        # Tips for a better photo when a palm photo could not be read (PALM_NOT_DETECTED,
+        # PALM_IMAGE_UNCLEAR); an empty list for every other 422.
+        self.retake_tips = list(retake_tips or [])
 
 
 class TimeoutError(VedikaAPIError):
@@ -249,8 +273,8 @@ class TimeoutError(VedikaAPIError):
         ...     print("Query timed out, please try again")
     """
 
-    def __init__(self, message: str = "Request timed out"):
-        super().__init__(message, status_code=408)
+    def __init__(self, message: str = "Request timed out", status_code: int = 408):
+        super().__init__(message, status_code=status_code)
 
 
 class ServerError(VedikaAPIError):
@@ -380,6 +404,58 @@ class QuestionErrorCode:
     VERSION_UNAVAILABLE = "VERSION_UNAVAILABLE"
 
 
+class PalmErrorCode:
+    """``code`` values the palm routes send. Compare ``e.code`` with them.
+
+    * 422 ``PALM_NOT_DETECTED``, ``PALM_IMAGE_UNCLEAR``: a photo that is not a palm or
+      cannot be read (a ``ValidationError``; not charged; see ``e.retake_tips``).
+    * 400 ``INVALID_LANG_PARAM``, ``INVALID_INPUT``: a value the API refuses (not charged).
+    * 400 ``PROMPT_INJECTION_BLOCKED``: a question the API will not answer (not charged).
+    * 400 ``READING_ID_REQUIRED``, ``NAME_INVALID``, ``BRANDING_INVALID``,
+      ``BRANDING_LOGO_INVALID``, ``BRANDING_LOGO_UNSUPPORTED``, ``BRANDING_ACCENT_INVALID``,
+      ``INVALID_BIRTH_DETAILS``: a value the PDF report refuses (not charged).
+    * 403 ``SANDBOX_KEY_SCOPE``: a sandbox key (``vk_sandbox_``) on a live palm route. The
+      typed methods call the live routes and need a live key; see the sandbox note in the
+      README. ``LIVE_KEY_REQUIRED`` is the same refusal from inside a palm route; a sandbox
+      key normally gets ``SANDBOX_KEY_SCOPE`` first.
+    * 404 ``PALM_READING_NOT_FOUND``: the id is unknown, expired (30 days) or another account's.
+    * 413 ``PAYLOAD_TOO_LARGE``: the request is bigger than the route accepts.
+    * 422 ``PALM_READING_INCOMPLETE``, ``READING_INCOMPLETE``, ``PALM_COMPARISON_NOT_POSSIBLE``,
+      ``CHART_UNAVAILABLE``: a stored reading that is too thin to use, two readings with too
+      little in common, or a birth chart that cannot be computed (not charged).
+    * 503 ``PALM_READING_UNAVAILABLE``, ``PALM_ASK_UNAVAILABLE``, ``ANSWER_CHECK_UNAVAILABLE``:
+      temporarily unavailable; nothing was charged, so try again later.
+    """
+
+    PALM_NOT_DETECTED = "PALM_NOT_DETECTED"
+    PALM_IMAGE_UNCLEAR = "PALM_IMAGE_UNCLEAR"
+    PALM_READING_NOT_FOUND = "PALM_READING_NOT_FOUND"
+    PALM_READING_INCOMPLETE = "PALM_READING_INCOMPLETE"
+    READING_INCOMPLETE = "READING_INCOMPLETE"
+    PALM_COMPARISON_NOT_POSSIBLE = "PALM_COMPARISON_NOT_POSSIBLE"
+    INVALID_LANG_PARAM = "INVALID_LANG_PARAM"
+    INVALID_INPUT = "INVALID_INPUT"
+    PROMPT_INJECTION_BLOCKED = "PROMPT_INJECTION_BLOCKED"
+    PAYLOAD_TOO_LARGE = "PAYLOAD_TOO_LARGE"
+    SANDBOX_KEY_SCOPE = "SANDBOX_KEY_SCOPE"
+    LIVE_KEY_REQUIRED = "LIVE_KEY_REQUIRED"
+    PALM_READING_UNAVAILABLE = "PALM_READING_UNAVAILABLE"
+    PALM_ASK_UNAVAILABLE = "PALM_ASK_UNAVAILABLE"
+    ANSWER_CHECK_UNAVAILABLE = "ANSWER_CHECK_UNAVAILABLE"
+    CHART_UNAVAILABLE = "CHART_UNAVAILABLE"
+    READING_ID_REQUIRED = "READING_ID_REQUIRED"
+    NAME_INVALID = "NAME_INVALID"
+    BRANDING_INVALID = "BRANDING_INVALID"
+    BRANDING_LOGO_INVALID = "BRANDING_LOGO_INVALID"
+    BRANDING_LOGO_UNSUPPORTED = "BRANDING_LOGO_UNSUPPORTED"
+    BRANDING_ACCENT_INVALID = "BRANDING_ACCENT_INVALID"
+    INVALID_BIRTH_DETAILS = "INVALID_BIRTH_DETAILS"
+    # Deprecated alias. It used to hold "BIRTH_DETAILS_INVALID", which the API never sends,
+    # so ``e.code == PalmErrorCode.BIRTH_DETAILS_INVALID`` never matched. Use
+    # ``INVALID_BIRTH_DETAILS``.
+    BIRTH_DETAILS_INVALID = INVALID_BIRTH_DETAILS
+
+
 class NetworkError(VedikaAPIError):
     """
     Network connectivity error.
@@ -402,13 +478,14 @@ class NetworkError(VedikaAPIError):
         ...     print("Network error, check your connection")
     """
 
-    def __init__(self, message: str = "Network error"):
-        super().__init__(message)
+    def __init__(self, message: str = "Network error", status_code: int = None):
+        super().__init__(message, status_code=status_code)
 
 
 # Exception hierarchy for easy catching:
 #
 # VedikaAPIError (base)
+# ├── InvalidInputError (also a ValueError; raised before anything is sent)
 # ├── AuthenticationError (401)
 # ├── InsufficientCreditsError (402) — wallet underrun
 # ├── SubscriptionExpiredError (402) — billing period ended

@@ -1,0 +1,5 @@
+{
+  "code": "INVALID_LANG_PARAM",
+  "error": "Unsupported language code. Supported: ar, as, bn, de, en, es, fa, fr, gu, hi, id, ja, kn, ko, ml, mr, ms, ne, od, pa, pt, ru, sa, si, ta, te, th, ur, vi, zh. Pass via ?lang= or ?langcode=.",
+  "success": false
+}

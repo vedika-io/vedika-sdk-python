@@ -1,0 +1,16 @@
+{
+  "billing": {
+    "charged": 0,
+    "refunded": false
+  },
+  "code": "PALM_NOT_DETECTED",
+  "data": {
+    "retakeTips": [
+      "Photograph your right palm, not the sole of your foot.",
+      "Use bright, even daylight without flash."
+    ],
+    "retakeTipsLanguage": "en"
+  },
+  "error": "The photo does not show the inside of a hand. Send a clear, well-lit photo of an open palm facing the camera. You were not charged.",
+  "success": false
+}

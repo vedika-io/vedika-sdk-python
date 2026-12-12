@@ -1,0 +1,9 @@
+{
+  "billing": {
+    "charged": 0,
+    "refunded": false
+  },
+  "code": "PALM_READING_NOT_FOUND",
+  "error": "No palm reading with this readingId was found for your account. It may have expired (readings are kept for 30 days) or belong to another account. Send the photo again to /v2/palmistry/ai-reading for a new readingId. You were not charged.",
+  "success": false
+}

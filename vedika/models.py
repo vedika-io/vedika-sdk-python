@@ -189,6 +189,8 @@ class QuestionResponse:
     truncated: Optional[bool] = None
     degraded: Optional[bool] = None
     degraded_reason: Optional[str] = None
+    # Optional user-input safety context; never inferred from assistant text.
+    safety: Optional[Dict[str, Any]] = None
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> 'QuestionResponse':
@@ -233,6 +235,7 @@ class QuestionResponse:
             truncated=_metadata_value(metadata, "truncated", bool),
             degraded=_metadata_value(metadata, "degraded", bool),
             degraded_reason=_metadata_value(metadata, "degradedReason", str),
+            safety=_metadata_value(metadata, "safety", dict),
         )
 
 

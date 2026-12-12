@@ -1,0 +1,29 @@
+{
+  "billing": {
+    "balanceAfter": 99.9,
+    "balanceBefore": 100.0,
+    "category": "palmistry",
+    "charged": 0.1,
+    "currency": "USD",
+    "endpoint": "/v2/palmistry/report-pdf"
+  },
+  "data": {
+    "contentType": "application/pdf",
+    "delivery": "inline-base64",
+    "hand": "right",
+    "includesChart": false,
+    "language": "en",
+    "pageCount": 8,
+    "pdfBase64": "JVBERi0xLjQKMSAwIG9iajw8L1R5cGUvQ2F0YWxvZz4+ZW5kb2JqCnRyYWlsZXI8PC9Sb290IDEgMCBSPj4KJSVFT0YK",
+    "pdfBytes": 69,
+    "readingId": "palm_01HZX3K7Q9V5N2M8R4T6W0YBCD",
+    "reportType": "palmistry-report",
+    "whiteLabel": true
+  },
+  "meta": {
+    "engine": "vedika-intelligence",
+    "source": "vedika-ephemeris",
+    "version": "2.1.0"
+  },
+  "success": true
+}

@@ -8,6 +8,8 @@ from typing import Any
 from unittest.mock import Mock
 
 import pytest
+
+from vedika.exceptions import NetworkError
 import requests
 
 from vedika import VedikaClient
@@ -84,7 +86,8 @@ def test_stream_failure_is_not_retried_or_delivered_as_partial_data() -> None:
     client, raw = client_for(chunks())
     stream = client.ask_question_stream("test", BIRTH)
     assert next(stream) == "first"
-    with pytest.raises(requests.exceptions.ChunkedEncodingError):
+    # A dropped connection is the SDK's typed NetworkError (a VedikaAPIError), not a raw requests error.
+    with pytest.raises(NetworkError):
         next(stream)
     assert raw.closed
     assert client.session.post.call_count == 1

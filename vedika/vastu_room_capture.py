@@ -7,19 +7,20 @@ auth, retries and error mapping are unchanged. They add the checks the Swift
 refused, and a merge never goes out without the caller's retained idempotency key.
 """
 
-import re
-from typing import Any, Mapping, Optional, cast
+from __future__ import annotations
 
-from .client import (
-    VastuArCaptureMergeRequest,
-    VastuArCaptureMergeResponse,
-    VastuArRoomCaptureRequest,
-    VastuArRoomCaptureResponse,
-    VastuDeviceAttestation,
-    VastuOperation,
-    VastuRoomCapture,
-)
+import re
+from typing import TYPE_CHECKING, Any, Mapping, Optional, cast
+
+from .client import VastuOperation
 from .exceptions import ValidationError
+
+if TYPE_CHECKING:
+    from . import _vastu_types as _shapes
+else:
+    # At run time `_shapes.VastuX` builds the generated shapes when it is first read, so they do not
+    # load when `import vedika` runs, and typing.get_type_hints on these helpers still gets the classes.
+    from .client import _shapes
 
 ROOM_CAPTURE_SCHEMA = "vedika.roomCapture/1"
 _KEY_RE = re.compile(r"^[\x21-\x7e]{1,256}$")
@@ -27,12 +28,12 @@ _KEY_RE = re.compile(r"^[\x21-\x7e]{1,256}$")
 
 def upload_room_capture(
     client: Any,
-    capture: VastuRoomCapture,
+    capture: _shapes.VastuRoomCapture,
     *,
     zone_resolution: Optional[int] = None,
-    device_attestation: Optional[VastuDeviceAttestation] = None,
+    device_attestation: Optional[_shapes.VastuDeviceAttestation] = None,
     idempotency_key: Optional[str] = None,
-) -> VastuArRoomCaptureResponse:
+) -> _shapes.VastuArRoomCaptureResponse:
     """Upload a ``vedika.roomCapture/1`` to ``POST /v2/astrology/vastu/ar/room-capture``.
 
     Refuses before sending when the capture is not that schema or has no tagged
@@ -53,19 +54,19 @@ def upload_room_capture(
     if device_attestation is not None:
         request["deviceAttestation"] = device_attestation
     return cast(
-        VastuArRoomCaptureResponse,
+        "_shapes.VastuArRoomCaptureResponse",
         client.vastu_operation(
-            VastuOperation.AR_ROOM_CAPTURE, cast(VastuArRoomCaptureRequest, request), idempotency_key=idempotency_key
+            VastuOperation.AR_ROOM_CAPTURE, cast("_shapes.VastuArRoomCaptureRequest", request), idempotency_key=idempotency_key
         ),
     )
 
 
 def merge_room_captures(
     client: Any,
-    request: VastuArCaptureMergeRequest,
+    request: _shapes.VastuArCaptureMergeRequest,
     *,
     idempotency_key: str,
-) -> VastuArCaptureMergeResponse:
+) -> _shapes.VastuArCaptureMergeResponse:
     """Merge floor captures through ``POST /v2/astrology/vastu/ar/capture-merge``.
 
     The merge is billed, so a caller-retained ``idempotency_key`` is mandatory: a
@@ -74,6 +75,6 @@ def merge_room_captures(
     if not isinstance(idempotency_key, str) or not _KEY_RE.match(idempotency_key):
         raise ValidationError("A caller-retained idempotency_key (1-256 visible ASCII characters) is required to merge captures")
     return cast(
-        VastuArCaptureMergeResponse,
+        "_shapes.VastuArCaptureMergeResponse",
         client.vastu_operation(VastuOperation.AR_CAPTURE_MERGE, request, idempotency_key=idempotency_key),
     )

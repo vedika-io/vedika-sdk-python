@@ -16,10 +16,8 @@ include vedika/py.typed
 recursive-include examples *.py
 recursive-include examples *.md
 
-# Include tests (for source distributions)
-recursive-include tests *.py
-include tests/fixtures/sse-events.json
-recursive-include tests/fixtures/reference *.json
+# Tests are not part of the distribution
+prune tests
 
 # Exclude build artifacts
 global-exclude *.pyc

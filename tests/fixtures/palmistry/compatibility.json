@@ -1,0 +1,146 @@
+{
+  "billing": {
+    "balanceAfter": 99.98,
+    "balanceBefore": 100.0,
+    "category": "palmistry",
+    "charged": 0.02,
+    "currency": "USD",
+    "endpoint": "/v2/palmistry/compatibility"
+  },
+  "data": {
+    "caveats": [
+      "The theme \"Love and emotional style\" was not read because a needed line or mount was not clearly seen for Asha.",
+      "This comparison reads only what the two stored palm readings recorded. It describes styles and tendencies, not outcomes."
+    ],
+    "dataSource": "vedika-reference",
+    "disclaimer": "Palmistry is a traditional practice offered for reflection. It is not medical, legal or financial advice, and it says nothing about health conditions or how long anyone lives.",
+    "frictionPoints": [
+      {
+        "kind": "none",
+        "text": "No strong friction shows in the themes read. The usual adjustments of any two people still apply.",
+        "theme": null
+      }
+    ],
+    "language": "en",
+    "overall": {
+      "band": "balanced",
+      "basis": "Each theme read scores 3 when the two styles match, 2 when they are a step apart and 1 when they are at opposite ends. The band is the share of the possible points.",
+      "maxPoints": 6,
+      "points": 5,
+      "summary": "Asha and Ravi fit well overall, with a few differences that reward attention.",
+      "themesAssessed": 2
+    },
+    "practicalAdvice": [
+      {
+        "text": "Invite a third view on big decisions, since two similar minds can share the same blind spot.",
+        "theme": "thinking"
+      },
+      {
+        "text": "Take turns choosing the plan, so the pace alternates between lift and ease.",
+        "theme": "energy"
+      }
+    ],
+    "readings": {
+      "a": {
+        "hand": "right",
+        "handRole": "dominant",
+        "label": "Asha",
+        "readingId": "palm_01HZX3K7Q9V5N2M8R4T6W0YBCD"
+      },
+      "b": {
+        "hand": "right",
+        "handRole": "dominant",
+        "label": "Ravi",
+        "readingId": "palm_01HZX3K7Q9V5N2M8R4T6W0YBJK"
+      }
+    },
+    "sharedStrengths": [
+      {
+        "relation": "aligned",
+        "text": "You tend to be on the same wavelength, so decisions and conversations can move quickly.",
+        "theme": "thinking"
+      },
+      {
+        "relation": "complementary",
+        "text": "Lift from one side and steadiness from the other keep the pace of life comfortable for both.",
+        "theme": "energy"
+      }
+    ],
+    "system": "palmistry",
+    "themes": [
+      {
+        "a": {
+          "evidence": "Head line: long, clearly marked, gently curved",
+          "observed": {
+            "breaks": 0,
+            "curve": "slight",
+            "depth": "clear",
+            "length": "long",
+            "present": true
+          },
+          "style": "balanced",
+          "text": "For Asha, thinking is balanced: facts and feelings are both weighed, and the style adapts to the situation."
+        },
+        "b": {
+          "evidence": "Head line: medium-length, faint, gently curved",
+          "observed": {
+            "breaks": 0,
+            "curve": "slight",
+            "depth": "faint",
+            "length": "medium",
+            "present": true
+          },
+          "style": "balanced",
+          "text": "For Ravi, thinking is balanced: facts and feelings are both weighed, and the style adapts to the situation."
+        },
+        "key": "thinking",
+        "line": "head",
+        "points": 3,
+        "relation": "aligned",
+        "summary": "Asha and Ravi think in much the same way, so conversations tend to move quickly with little misreading.",
+        "title": "Thinking and communication"
+      },
+      {
+        "a": {
+          "evidence": "Life line: long, clearly marked, strongly curved; Mount of Venus: balanced",
+          "observed": {
+            "breaks": 0,
+            "curve": "strong",
+            "depth": "clear",
+            "length": "long",
+            "present": true,
+            "venusMount": "normal"
+          },
+          "style": "high",
+          "text": "For Asha, the pace of life is lively: plenty of drive and appetite for activity, closeness and new things."
+        },
+        "b": {
+          "evidence": "Life line: long, faint, strongly curved; Mount of Venus: balanced",
+          "observed": {
+            "breaks": 0,
+            "curve": "strong",
+            "depth": "faint",
+            "length": "long",
+            "present": true,
+            "venusMount": "normal"
+          },
+          "style": "steady",
+          "text": "For Ravi, the pace of life is steady: dependable energy, neither rushed nor idle."
+        },
+        "key": "energy",
+        "line": "life",
+        "points": 2,
+        "relation": "complementary",
+        "summary": "Asha and Ravi run at neighbouring paces: lift from one side, a steadying hand from the other.",
+        "title": "Energy and pace of life"
+      }
+    ],
+    "type": "compatibility"
+  },
+  "meta": {
+    "engine": "vedika-intelligence",
+    "source": "vedika-ephemeris",
+    "version": "2.1.0"
+  },
+  "success": true
+}

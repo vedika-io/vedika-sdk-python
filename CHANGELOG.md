@@ -2,9 +2,48 @@
 
 ## [Unreleased]
 
+## [4.0.0] - 2026-11-10
+
+### Changed
+- **Breaking:** the minimum supported Python is now 3.11 (`python_requires` is `>=3.11`); Python 3.8 to 3.10 are end-of-life. CI tests the SDK on Python 3.11 and 3.12 and checks that `pip install` works on 3.11 and is refused on 3.10.
+- A timeout is now raised as `vedika.exceptions.TimeoutError` and a dropped connection as `NetworkError`, for buffered calls and streams (a failed read in the middle of a stream used to raise a raw `requests` error). Both are `VedikaAPIError`, so `except VedikaAPIError` is unchanged.
+- Mistakes the SDK finds before sending (a missing photo, a bad argument) now raise `InvalidInputError`, with code `INVALID_INPUT` and `status_code` of `None` (nothing was sent). It subclasses both `VedikaAPIError` and `ValueError`, so existing `except ValueError` code keeps working, and `except VedikaAPIError` now catches these errors too.
+- `PalmErrorCode.INVALID_BIRTH_DETAILS` is the code the server sends for bad birth details; `BIRTH_DETAILS_INVALID` stays as a deprecated alias with the same value.
+- `import vedika` no longer builds the 1,000-plus generated Vastu request and response TypedDicts. They moved from `vedika/client.py` to `vedika/_vastu_types.py` and load on first use. `from vedika.client import VastuAssessmentsRequest`, `from vedika.client import *`, `vedika.client.VastuAssessmentsRequest` and `dir(vedika.client)` are unchanged, and type checkers see every name.
+- Reading type hints at run time still works with nothing to do first: `typing.get_type_hints(...)` and `inspect.signature(..., eval_str=True)` on any `VedikaClient` method, on `upload_room_capture` and on `merge_room_captures` return the same classes as before (reading a hint builds the shapes).
+- Two differences at run time. `vars(vedika.client)` (the module's `__dict__`) holds the Vastu shapes only after the first one has been used; list them with `dir(vedika.client)` and `getattr`. And the unevaluated annotation text changed: `VedikaClient.some_method.__annotations__`, `inspect.signature` without `eval_str`, and `help()` now show `_shapes.VastuAssessmentsRequest` where they showed `VastuAssessmentsRequest`; for `upload_room_capture` and `merge_room_captures` they show that text where they held the classes themselves.
+
+### Added
+- `images` on a question (`ask_question`, `stream_question`, `ask_question_stream`): up to 5 photos as bytes, a data URI, base64 or an https URL, with `speed="pro-ultra"`. `encode_question_image` and `IMAGE_INPUT_ERROR_CODES` are exported.
+- `stream_question()` opens the answer stream as typed, named events (`started`, `stage_completed`, `progress`, `clause`, `ask_user`, `completed`, `billing_completed`, `billing_error`, `data_sources`, `error`; anything else is `unknown`, never an error), with `request_id` and `rate_limit` from the response headers, `conversation_id` once `completed` arrives, and `final_answer()` to read it to the end. `ask_question_stream()` and `stream_question()` take `conversation_id`.
+- `ask_user`: the model's question to the user arrives as a typed `AskUser` (`AskQuestion`, `AskOption`). `reply_to_ask_user(picks, birth_details, conversation_id=...)` sends the pick as the next question on the same conversation.
+- `get_conversation(conversation_id)` reads one conversation (it carries `hasSummarizedContext` when older turns were condensed).
+- Every `VedikaAPIError` carries `request_id` and `rate_limit` when the server answered.
+- A shared wire fixture (`tests/fixtures/ask-user-stream.sse`, identical to the JavaScript copy) and an "Upgrading from 3.x to 4.x" section in the README.
+- `stream_question()` and `QuestionStream.final_answer()`: a stream that closes without a `completed` event raises `NetworkError` (the answer is not complete and the call may have been charged; the text so far is on `error.partial_answer`). A read timeout in the middle of a stream raises `TimeoutError`.
+- `create_voice_call()` makes a live voice call link (`url`, `token`, `room`, `expiresAt`, `tier`). `ask_voice()` takes `persona` (sent as `x-vedika-voice-persona`).
+- `VedikaClient(sandbox=True)` runs the quickstarts against the free keyless sandbox: no API key is required or sent, and `/v2/astrology/...` calls use `/sandbox/astrology/...`.
+
+## [3.3.1] - 2026-11-10
+
 ### Fixed
-- Streamed answers now yield complete SSE event data across arbitrary network chunks. Preserve UTF-8 text, handle LF/CRLF/CR, optional spaces, multiline and empty data, and discard incomplete events at EOF. Streaming requests remain non-retrying.
-- `vastu_job_result_items` detects non-consecutive cursor cycles and raises `ValueError` before requesting a previously visited cursor again. Empty pages with a fresh `nextCursor` continue normally.
+- Streamed answers yield complete SSE event data across network chunks, preserving UTF-8 text and line endings. Multiline and empty data are handled correctly; incomplete events at EOF are discarded.
+- `vastu_job_result_items` rejects repeated pagination cursors with `ValueError` before a duplicate request, including longer cycles; empty pages with new cursors continue normally.
+
+## [3.3.0] - 2026-11-03
+
+### Added
+- Palm reading, on `client.palmistry`: `read` (one photo, or two photos for both hands, with optional `overlay`), `ask` (follow-up question about a stored reading, in English, Hindi or Hinglish, with `history`), `compatibility`, `with_chart`, `report_pdf`, `report_pdf_bytes` (the PDF as bytes) and `delete_reading` (free).
+- Photos can be passed as bytes, a file path (`str` or `pathlib.Path`), an open binary file, a `data:` URI or `{"base64": ...}`; the SDK does the base64 encoding. `encode_palm_image` and `decode_palm_pdf` are exported.
+- Result dataclasses (`PalmReading`, `PalmAnswer`, `PalmCompatibility`, `PalmWithChart`, `PalmReportPdf`, `PalmDeleteResult`), each with the full response in `.raw` and the charge in `.billing`; `PalmErrorCode`; and `ValidationError.retake_tips` for the tips that come with a photo that cannot be read.
+- Palm calls wait up to 180 seconds by default (or the client `timeout`, if longer); pass `timeout=` to change it for one call. Other methods keep their 60 second default.
+- The paid palm calls carry a retry key, made for you or passed as `idempotency_key=`, and are retried after a dropped connection or a 5xx under that one key, so a resend is not charged twice. `delete_reading` is never resent automatically.
+- Example: `examples/palmistry.py`.
+- `PalmErrorCode` lists every code the palm routes send, including `SANDBOX_KEY_SCOPE` (a sandbox key on a live palm route), `PALM_ASK_UNAVAILABLE`, `ANSWER_CHECK_UNAVAILABLE`, `PALM_READING_INCOMPLETE`, `PALM_COMPARISON_NOT_POSSIBLE`, `CHART_UNAVAILABLE` and the PDF report codes (`NAME_INVALID`, `BRANDING_*`, `BIRTH_DETAILS_INVALID`).
+- The README and the palm example show how to try palm free in the sandbox with `client.request`, because the typed methods call the live routes.
+
+### Fixed
+- `encode_palm_image` takes a long base64 string passed as plain text for the photo itself, not for a file path, and its error for an unreadable path no longer repeats the text it was given, so a photo cannot end up in a log through a `ValueError` message.
 
 ## [3.2.2] - 2026-10-29
 
@@ -430,7 +469,7 @@ release on PyPI is 3.0.5, which does **not** contain either of the fixes above.
 
 ---
 
-## Version History
+# Version History
 
 ### Version Numbering
 

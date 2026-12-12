@@ -52,7 +52,7 @@ We actively welcome your pull requests:
 
 ### Prerequisites
 
-- Python 3.8 or higher
+- Python 3.11 or higher
 - pip
 - virtualenv (recommended)
 
@@ -82,6 +82,7 @@ vedika-sdk-python/
 ├── vedika/              # Main package
 │   ├── __init__.py      # Package exports
 │   ├── client.py        # VedikaClient class
+│   ├── _vastu_types.py  # Generated Vastu request/response TypedDicts (loaded on first use)
 │   ├── models.py        # Data models
 │   └── exceptions.py    # Custom exceptions
 ├── tests/               # Test suite
