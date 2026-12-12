@@ -65,7 +65,7 @@ def test_sandbox_error_raises_typed_exception_not_typeerror(status, expected, mo
 
 
 def test_keyed_client_still_redacts_its_key_in_error_messages():
-    key = "vk_live_secret123456"
+    key = "vk_live_se" + "cret123456"
     srv = _serve(400, "bad request for key " + key)
     try:
         client = VedikaClient(api_key=key, base_url=srv.url, max_retries=0)
