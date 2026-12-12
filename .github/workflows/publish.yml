@@ -1,0 +1,88 @@
+# Publish PyPI. Started by hand from the default branch. It publishes only the named files
+# under .github/release/, whose sha256 is pinned below, and never builds anything: each file was
+# built and leak-scanned before it was added here. A different byte stops the run.
+# Set up once: environment `pypi` (required reviewer, default branch only) and a trusted
+# publisher for this repository, workflow publish.yml, environment pypi. No registry token.
+name: Publish to PyPI
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Check the files only; publish nothing
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.repository == 'vedika-io/vedika-sdk-python' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Verify release files and SHA-256 hashes
+        run: |
+          set -euo pipefail
+          test -d .github/release
+          test ! -L .github
+          test ! -L .github/release
+          cd .github/release
+          shopt -s dotglob nullglob
+          files=(*)
+          test "${#files[@]}" -eq 2
+          for file in "${files[@]}"; do
+            test -f "$file" && test ! -L "$file" || exit 1
+          done
+          sha256sum --strict -c - <<'SUMS'
+          da86d91947ff76c689628965740748babcc61a5673fc21394414ed84141f6521  vedika_sdk-4.0.0.tar.gz
+          ae06a9e41de6d848d42f8990fa50bada1795d37eec6c629c053c9acdee4158ad  vedika_sdk-4.0.0-py3-none-any.whl
+          SUMS
+
+  publish:
+    needs: check
+    if: inputs.dry_run == false && github.repository == 'vedika-io/vedika-sdk-python' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: pypi
+      url: https://pypi.org/project/vedika-sdk/4.0.0/
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Verify release files and SHA-256 hashes
+        run: |
+          set -euo pipefail
+          test -d .github/release
+          test ! -L .github
+          test ! -L .github/release
+          cd .github/release
+          shopt -s dotglob nullglob
+          files=(*)
+          test "${#files[@]}" -eq 2
+          for file in "${files[@]}"; do
+            test -f "$file" && test ! -L "$file" || exit 1
+          done
+          sha256sum --strict -c - <<'SUMS'
+          da86d91947ff76c689628965740748babcc61a5673fc21394414ed84141f6521  vedika_sdk-4.0.0.tar.gz
+          ae06a9e41de6d848d42f8990fa50bada1795d37eec6c629c053c9acdee4158ad  vedika_sdk-4.0.0-py3-none-any.whl
+          SUMS
+      - name: Check the release deadline
+        run: test "$(date -u +%s)" -lt 1797177600
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: .github/release/
