@@ -2,7 +2,8 @@
 
 The stream names every frame. ``ask_user`` is the model asking the person a
 question: show it, then send the pick as the next question on the same
-``conversation_id`` (there is no resume token).
+``conversation_id`` (there is no resume token). ``tool_use`` is the model calling
+your own tools: run them and ask again with the results.
 """
 
 from __future__ import annotations
@@ -11,15 +12,15 @@ import json
 from dataclasses import dataclass, field
 from typing import Any, Dict, Iterator, List, Optional, Union
 
-from ._sse import iter_sse_events
 import requests
 
 from .exceptions import NetworkError, TimeoutError, VedikaAPIError
 
 _KNOWN = frozenset(
     {
-        "started", "stage_completed", "progress", "clause", "ask_user",
-        "completed", "billing_completed", "billing_error", "data_sources", "error",
+        "started", "step", "stage_started", "stage_completed", "progress", "safety", "thinking_progress",
+        "clause", "thinking_summary", "chart", "card", "answer_limited", "tool_use", "ask_user",
+        "completed", "billing_completed", "billing_error", "web_search", "data_sources", "error",
     }
 )
 
@@ -87,17 +88,27 @@ class AskUser:
 class StreamEvent:
     """One frame of the answer stream.
 
-    ``type`` is the event name (``started``, ``stage_completed``, ``progress``,
-    ``clause``, ``ask_user``, ``completed``, ``billing_completed``,
-    ``billing_error``, ``data_sources``, ``error``) or ``"unknown"`` for a frame this SDK version
-    does not know; an unknown frame is never an error. ``data`` is the parsed
+    ``type`` is the event name or ``"unknown"`` for a frame this SDK version
+    does not know; an unknown frame is never an error. The names are ``started``,
+    ``step``, ``stage_started``, ``stage_completed``, ``progress``, ``safety``
+    (support text to show at once and keep on screen, in
+    ``data["metadata"]["safety"]["supportCard"]``), ``thinking_progress``, ``clause``,
+    ``thinking_summary``, ``chart``, ``card``, ``answer_limited``, ``tool_use``,
+    ``ask_user``, ``completed``, ``billing_completed``, ``billing_error``,
+    ``web_search``, ``data_sources`` and ``error``. ``data`` is the parsed
     JSON (an :class:`AskUser` for ``ask_user``), or the raw text when the frame
     was not JSON. ``event`` keeps the original name.
+
+    ``text`` is what to print for this event, and empty for an event with nothing
+    to print: the next piece of the answer with the space or line break in front
+    of it, or the whole answer when it came in one piece. Printing the ``text`` of
+    every event prints the answer.
     """
 
     type: str
     data: Any = None
     event: str = ""
+    text: str = ""
 
 
 @dataclass
@@ -121,6 +132,16 @@ class FinalAnswer:
     completed: Optional[Dict[str, Any]] = None
     billing: Optional[Dict[str, Any]] = None
     request_id: Optional[str] = None
+    #: Set when the model called your tools instead of finishing: ``stopReason``,
+    #: ``toolTurnId`` and ``toolUses`` (each ``id``, ``name`` and ``input``).
+    tool_calls: Optional[Dict[str, Any]] = None
+    #: The charts the turn drew (``type``, ``title``, ``alt``, ``mimeType``, ``dataUrl``).
+    charts: List[Dict[str, Any]] = field(default_factory=list)
+    #: With ``web_search=True``: ``searches``, ``pagesRead``, ``priceUsd``,
+    #: ``usageUncertain`` and ``sources`` (each ``url`` and ``title``).
+    web_search: Optional[Dict[str, Any]] = None
+    #: With ``thinking_summary=True``: a short note on how the model reasoned, when the turn had one.
+    thinking_summary: Optional[str] = None
 
 
 def parse_stream_event(event: str, data: str) -> StreamEvent:
@@ -136,6 +157,8 @@ def parse_stream_event(event: str, data: str) -> StreamEvent:
         if ask is None:
             return StreamEvent(type="unknown", data=parsed, event=event)
         return StreamEvent(type="ask_user", data=ask, event=event)
+    if event == "tool_use" and not (isinstance(parsed, dict) and isinstance(parsed.get("toolUses"), list)):
+        return StreamEvent(type="unknown", data=parsed, event=event)
     return StreamEvent(type=event, data=parsed, event=event)
 
 
@@ -184,6 +207,10 @@ class QuestionStream:
         self._clauses: List[str] = []
         self._completed: Optional[Dict[str, Any]] = None
         self._ask: Optional[AskUser] = None
+        self._calls: Optional[Dict[str, Any]] = None
+        self._charts: List[Dict[str, Any]] = []
+        self._web_search: Optional[Dict[str, Any]] = None
+        self._thinking_summary: Optional[str] = None
         self._billing: Optional[Dict[str, Any]] = None
 
     def __iter__(self) -> Iterator[StreamEvent]:
@@ -200,13 +227,30 @@ class QuestionStream:
 
     def _note(self, event: StreamEvent) -> None:
         if event.type == "clause" and isinstance(event.data, dict) and isinstance(event.data.get("text"), str):
-            self._clauses.append(event.data["text"])
+            # The API names the separator only when it is not one space.
+            gap = event.data.get("gap")
+            if not isinstance(gap, str):
+                gap = " " if self._clauses else ""
+            event.text = gap + event.data["text"]
+            self._clauses.append(event.text)
         elif event.type == "ask_user":
             self._ask = event.data
+        elif event.type == "tool_use":
+            self._calls = event.data
+        elif event.type == "chart" and isinstance(event.data, dict):
+            self._charts.append(event.data)
+        elif event.type == "web_search" and isinstance(event.data, dict):
+            self._web_search = event.data
+        elif event.type == "thinking_summary" and isinstance(event.data, dict):
+            self._thinking_summary = event.data.get("text")
         elif event.type == "billing_completed" and isinstance(event.data, dict):
             self._billing = event.data
         elif event.type == "completed" and isinstance(event.data, dict):
             self._completed = event.data
+            # A short answer comes whole, with no clause before it.
+            response = event.data.get("response")
+            if not self._clauses and isinstance(response, str):
+                event.text = response
             cid = event.data.get("conversationId")
             if isinstance(cid, str):
                 self.conversation_id = cid
@@ -249,6 +293,10 @@ class QuestionStream:
             completed=self._completed,
             billing=self._billing,
             request_id=self.request_id,
+            tool_calls=self._calls,
+            charts=self._charts,
+            web_search=self._web_search,
+            thinking_summary=self._thinking_summary,
         )
 
     def close(self) -> None:

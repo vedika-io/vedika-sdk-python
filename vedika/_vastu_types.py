@@ -1694,8 +1694,6 @@ class VastuArCaptureMergeDataPairResidualsItem(_VastuArCaptureMergeDataPairResid
     toCaptureId: str
 
 class VastuArCaptureMergeDataPricing(TypedDict):
-    attributableCostUsd: str
-    markupMultiplier: Literal[4]
     computedPriceUsd: str
     settledChargeUsd: str
     settlement: str
@@ -2813,15 +2811,10 @@ class VastuPlanImportDataUsage(TypedDict):
 
 class VastuPlanImportDataPricing(TypedDict):
     currency: Literal["USD"]
-    attributableCost: str
-    modelCost: str
-    computeCost: str
-    markup: Literal[4]
     price: str
     unit: Literal["image", "selected-page"]
     walletRounding: str
     computedPrice: str
-    deliveryCost: str
 
 class _VastuPlanImportDxfDataPlanPlotOptional(TypedDict, total=False):
     polygon: List[List[float]]
@@ -3077,8 +3070,6 @@ class VastuPlanOptimizeDataPlotRegion(_VastuPlanOptimizeDataPlotRegionOptional):
     pass
 
 class VastuPlotFromSurveyDataPricing(TypedDict):
-    attributableCostUsd: str
-    markupMultiplier: Literal[4]
     computedPriceUsd: str
     settledChargeUsd: str
     settlement: str

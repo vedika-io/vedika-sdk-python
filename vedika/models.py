@@ -191,6 +191,14 @@ class QuestionResponse:
     degraded_reason: Optional[str] = None
     # Optional user-input safety context; never inferred from assistant text.
     safety: Optional[Dict[str, Any]] = None
+    # Agent mode preview: the charts the turn drew, and the calls to your own
+    # tools it stopped on (``stopReason``, ``toolTurnId``, ``toolUses``).
+    charts: List[Dict[str, Any]] = field(default_factory=list)
+    tool_calls: Optional[Dict[str, Any]] = None
+    # What the web search found and cost, when the question set web_search=True:
+    # ``searches``, ``pagesRead``, ``priceUsd``, ``usageUncertain`` and
+    # ``sources`` (each ``url`` and ``title``). Show the sources with the answer.
+    web_search: Optional[Dict[str, Any]] = None
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> 'QuestionResponse':
@@ -236,6 +244,10 @@ class QuestionResponse:
             degraded=_metadata_value(metadata, "degraded", bool),
             degraded_reason=_metadata_value(metadata, "degradedReason", str),
             safety=_metadata_value(metadata, "safety", dict),
+            charts=data["charts"] if isinstance(data.get("charts"), list) else [],
+            tool_calls={k: data.get(k) for k in ("stopReason", "toolTurnId", "toolUses")}
+            if isinstance(data.get("toolUses"), list) else None,
+            web_search=data.get("webSearch") if isinstance(data.get("webSearch"), dict) else None,
         )
 
 
@@ -631,8 +643,8 @@ class VoiceResponse:
 
     Types the response from ``/api/v1/voice``.
 
-    The server returns binary audio (``audio/wav``, or ``audio/mpeg`` when the
-    backup voice answered) with metadata in the
+    The server returns binary audio (``audio/wav`` or ``audio/mpeg``; read the
+    Content-Type) with metadata in the
     ``X-Vedika-Voice-Meta`` base64-JSON header. When TTS fails, it falls back
     to a JSON body with ``audio=None`` and the text answer in ``response``.
 
@@ -642,7 +654,7 @@ class VoiceResponse:
     header.
 
     Attributes:
-        audio: Raw audio bytes (WAV normally, MP3 from the backup voice) or None on TTS fallback
+        audio: Raw audio bytes (WAV or MP3, per the Content-Type) or None on TTS fallback
         response_text: AI-generated text answer (always present)
         language: Detected/output language (ISO 639-1)
         tier: Public voice-tier label

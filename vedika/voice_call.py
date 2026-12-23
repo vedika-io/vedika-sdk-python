@@ -37,7 +37,7 @@ def voice_call_body(
 
 
 def voice_form_data(
-    tier: str,
+    tier: Optional[str] = None,
     birth_details: Optional[Dict[str, Any]] = None,
     partner_birth_details: Optional[Dict[str, Any]] = None,
     language: Optional[str] = None,
@@ -46,7 +46,9 @@ def voice_form_data(
     conversation_id: Optional[str] = None,
 ) -> Dict[str, Any]:
     """The form fields of a voice question; a field left as ``None`` is not sent."""
-    data: Dict[str, Any] = {"tier": tier}
+    data: Dict[str, Any] = {}
+    if tier is not None:
+        data["tier"] = tier
     if birth_details is not None:
         data["birthDetails"] = json.dumps(birth_details)
     if partner_birth_details is not None:
