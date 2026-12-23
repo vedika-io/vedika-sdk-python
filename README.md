@@ -535,18 +535,19 @@ full_resp = client.ask_question(
 
 ### Pro Ultra and answer-length controls
 
-`speed` also accepts `"pro-ultra"`. Beside it, `ask_question`, `ask_vastu_report`
-and `ask_question_stream` take these optional keyword-only arguments, each sent
-only when you set it:
+`ask_question`, `stream_question` and `ask_question_stream` send these
+keyword-only arguments only when you set them. `ask_vastu_report` supports
+all the controls in this table except `effort`.
 
 | Argument | Value |
 | --- | --- |
 | `speed` | `"standard"` (default), `"fast"`, `"eco"` or `"pro-ultra"` |
-| `version` | `"2.5"` (default) or `"2"` (retiring). Standard speed only: with any other speed it is a 400 `VALIDATION_ERROR`. |
-| `detail` | `"brief"`, `"standard"` or `"detailed"`. `"standard"` is the same as leaving it out. On Pro Ultra it also sets how much reasoning the model applies before it writes: `"brief"` the least, `"standard"` or omitted a balanced amount, `"detailed"` the most. |
+| `version` | Standard only. The legacy labels `"2.5"` and `"2"` both use the same unified engine as an unversioned Standard request. |
+| `detail` | Answer length. Choose `"brief"`, `"standard"` or `"detailed"`. Without an explicit `effort`, Pro Ultra also uses `detail` to choose reasoning depth. |
+| `effort` | Reasoning depth for questions on Pro Ultra and Standard on the unified engine, including Standard with `version="2.5"`. Choose `"low"`, `"medium"`, `"high"` or `"max"`. Omit it to keep the tier's rule. |
 | `max_tokens` | Integer output-token limit, 1 to 4000 (1 to 8192 on `"eco"`), sent as `maxTokens`. Default 2500 (2000 on `"fast"`, 8192 on `"eco"`) when you set neither `max_tokens` nor `detail`. A whole number outside the range is clamped to it. |
-| `stop` | One string, or a list of 1 to 4 strings of 1 to 64 characters. Refused with an explicit `version="2.5"`. |
-| `seed` | Integer sampling hint. Best effort; not a guarantee of identical output. Refused on `"pro-ultra"` and with an explicit `version="2.5"`. |
+| `stop` | One string, or 1 to 4 strings of 1 to 64 characters each. All tiers accept it, including Standard with either version label. |
+| `seed` | Integer sampling hint for `"fast"` and `"eco"`. Identical output is not guaranteed. Standard accepts and ignores it with or without a version. Pro Ultra refuses it. |
 
 ```python
 brief = client.ask_question(
@@ -558,7 +559,7 @@ brief = client.ask_question(
     stop=["END"],       # one string, or up to 4
 )
 
-# Standard speed pinned to the retiring engine version
+# Standard accepts the retired version label and ignores the seed
 legacy = client.ask_question(
     question="Full career analysis?",
     birth_details=birth_info,
@@ -568,16 +569,15 @@ legacy = client.ask_question(
 )
 ```
 
-The API checks each control against the tier before anything is billed. A
-control the tier does not support (for example `seed` on Pro Ultra) is refused
-with a 400 and the code `CONTROL_UNSUPPORTED_FOR_TIER`, so you are never charged
-for it. On standard speed with no `version`, a request that carries `stop` or
-`seed` is served on version `"2"` instead of being refused. The SDK passes your
-values through and leaves those rules to the API.
+The SDK passes your values through to the API, which checks them before
+billing. Higher effort can increase response time and token usage. Tokens
+are billed at the tier's rates.
 
 | Refusal | Code | Charged |
 | --- | --- | --- |
-| A control the tier does not support (`seed` on Pro Ultra, `stop` or `seed` with an explicit `version="2.5"`) | 400 `CONTROL_UNSUPPORTED_FOR_TIER` | No |
+| `seed` on Pro Ultra or `effort` on Fast or Eco | 400 `CONTROL_UNSUPPORTED_FOR_TIER` | No |
+| Unknown `effort` value | 400 `INVALID_EFFORT` | No |
+| Explicit `version="2.5"` when the unified engine is unavailable | 503 `VERSION_UNAVAILABLE` | No |
 | `detail` is not `brief`, `standard` or `detailed` | 400 `INVALID_DETAIL` | No |
 | `stop` is not 1 to 4 strings of 1 to 64 characters | 400 `INVALID_STOP` | No |
 | A `stop` sequence matched before any answer text was written | 400 `STOP_MATCHED_BEFORE_ANSWER` (on a stream, an `error` event). Change or remove `stop`. | No |
@@ -586,9 +586,9 @@ values through and leaves those rules to the API.
 | Pro Ultra cannot serve right now | 503 `PRO_ULTRA_UNAVAILABLE`, raised as `ProUltraUnavailableError` | No |
 | Pro Ultra used its whole output budget before writing any text, and the request had no birth chart | 400 `OUTPUT_BUDGET_EXHAUSTED`, raised as `OutputBudgetExhaustedError` | No |
 
-`QuestionErrorCode` holds the control and tier code strings above (and
-`ECO_UNAVAILABLE` and `VERSION_UNAVAILABLE`), so you can compare `e.code`
-without typing them out. `VALIDATION_ERROR` is a general code and is not in it.
+`QuestionErrorCode` includes `CONTROL_UNSUPPORTED_FOR_TIER`, `VERSION_UNAVAILABLE`
+and `ECO_UNAVAILABLE`. For `INVALID_EFFORT` and `VALIDATION_ERROR`, compare
+`e.code` directly with the code string.
 
 ```python
 from vedika import (
@@ -658,6 +658,46 @@ question that uses even that room before any text is written is never charged:
 with a birth chart you get the response above (`budget_truncated`, with a
 chart-only answer), without one the 400 `OUTPUT_BUDGET_EXHAUSTED`.
 
+### Search the web, and your own instructions
+
+```python
+answer = client.ask_question(
+    question="What time does the Kashi Vishwanath temple open today?",
+    birth_details=birth_info,
+    speed="pro-ultra",
+    web_search=True,
+)
+print(answer.answer)
+if answer.web_search:
+    for page in answer.web_search["sources"]:
+        print(page["title"], page["url"])
+    print(answer.web_search["searches"], answer.web_search["priceUsd"])
+```
+
+| Option | What it does |
+| --- | --- |
+| `web_search` | `True` lets the answer search the web and read pages. The model decides on each turn whether a search helps, so `searches` can be 0. Each search costs USD 0.02, at most 5 for one answer. Works on Pro Ultra; the other speeds ignore it. |
+| `system_prompt` | Your own instructions for the assistant (Enterprise). Leave it out to use the default saved on your key or account; send `""` to skip that default. |
+| `prompt_system` | The answer style: `"vedic"`, `"kp"`, `"western"`, `"vastu"`, `"numerology"`, `"faith"` or `"general"`. Without it the style is picked from the question. |
+| `thinking_summary` | Streams only. `True` adds a short note on how the model reasoned. Standard and Pro Ultra give one, though not on every turn. |
+
+### Models, prices and token counts
+
+Both calls are free.
+
+```python
+for model in client.get_models()["models"]:
+    print(model["name"], model["available"], model.get("inputUsdPerMillion"), model.get("outputUsdPerMillion"))
+
+count = client.count_tokens("How is my career?", speed="pro-ultra", conversation_id=conversation_id)
+print(count["inputTokens"], count["savedChatMessages"])
+```
+
+`count_tokens` takes the same options as `ask_question` and counts the question
+with its instructions, photos and saved conversation. The birth chart joins only
+when the answer is written, so the bill shows more tokens. Standard and Pro Ultra
+can be counted.
+
 ### Streaming Responses (Real-Time)
 
 The iterator yields one string per complete Server-Sent Event (`data` payload),
@@ -674,7 +714,8 @@ for chunk in client.ask_question_stream(
 ):
     print(chunk, end="", flush=True)
 
-# Events: 'started', 'progress', 'stage_completed', 'clause', 'ask_user', 'data_sources', 'billing_completed', 'billing_error', 'completed', 'error'
+# Events: 'started', 'step', 'progress', 'stage_completed', 'safety', 'clause', 'completed', 'billing_completed', 'data_sources' and a few more.
+# All of them: https://vedika.io/developers/capabilities/streaming.html
 ```
 
 #### Typed events and the final answer
@@ -688,15 +729,18 @@ connection.
 with client.stream_question("What are my career prospects?", birth_info) as stream:
     print(stream.request_id, stream.rate_limit)   # x-request-id and x-ratelimit-* of this call
     for event in stream:
-        if event.type == "clause":
-            print(event.data["text"], end="", flush=True)
-        elif event.type == "ask_user":
+        print(event.text, end="", flush=True)      # the next piece of the answer, or ""
+        if event.type == "safety":
+            show_support(event.data["metadata"]["safety"].get("supportCard"))  # show it as it is, and keep it
+        if event.type == "web_search":
+            show_sources(event.data["sources"])    # with web_search=True
+        if event.type == "ask_user":
             show_card(event.data)                  # an AskUser, see below
     print(stream.conversation_id)
 ```
 
 `stream.final_answer()` reads it to the end and returns a `FinalAnswer`
-(`answer`, `conversation_id`, `ask_user`, `billing`, `request_id`); it raises
+(`answer`, `conversation_id`, `ask_user`, `web_search`, `thinking_summary`, `billing`, `request_id`); it raises
 `VedikaAPIError` (with `code` and `request_id`) if the server sent an `error`
 event. Pass `conversation_id=` to continue a conversation; both
 `ask_question_stream` and `stream_question` accept it. A timeout raises
@@ -720,6 +764,43 @@ if first.ask_user:
     print(reply.final_answer().answer)
 ```
 
+#### Your own tools, and charts (agent mode preview)
+
+Agent mode is a preview that Vedika switches on per API key. On any other key
+the API ignores `tools`, and no `chart` or `tool_use` event is sent.
+
+Name up to 16 tools with a question. When the answer needs one, the turn stops
+and the call comes back; run it in your app and ask the same question again with
+the result. `input` always matches your `inputSchema`. A turn waits one hour for
+its results. Each request is charged for its own answer work only; your tool's
+run is never charged.
+
+```python
+tools = [{
+    "name": "saved_dates",
+    "description": "The dates this person saved in the app.",
+    "inputSchema": {"type": "object", "additionalProperties": False, "properties": {}},
+}]
+question = "Which of my saved dates suits a house move?"
+result = client.stream_question(question, birth_info, speed="pro-ultra", tools=tools).final_answer()
+while result.tool_calls:
+    results = [
+        {"toolUseId": call["id"], "content": run_my_tool(call["name"], call["input"])}
+        for call in result.tool_calls["toolUses"]
+    ]
+    result = client.stream_question(
+        question, birth_info, speed="pro-ultra",
+        tool_turn_id=result.tool_calls["toolTurnId"], tool_results=results,
+    ).final_answer()
+print(result.answer)
+for chart in result.charts:
+    show_image(chart["dataUrl"], chart["alt"])
+```
+
+Ask for a chart ("show me my kundli", "draw my transits", "show my dasha
+periods") and the picture arrives as a `chart` event, an SVG data URL, before
+`completed`. `ask_question` returns the same data as `charts` and `tool_calls`.
+
 Read one conversation back with `client.get_conversation(conversation_id)`.
 Every failed call carries `error.request_id` and `error.rate_limit`.
 
@@ -736,16 +817,9 @@ queries = [
 results = client.batch_process(queries)
 ```
 
-### Caching (90% Cost Savings!)
+### Caching
 
-```python
-# Vedika automatically caches repeated queries
-# First query: Full cost
-response1 = client.ask_question(question, birth_info)  # $0.52
-
-# Subsequent queries with same birth details: 90% savings!
-response2 = client.ask_question(another_question, birth_info)  # $0.05
-```
+Vedika caches repeated identical queries. How a cached answer is billed is on the pricing page: https://vedika.io/pricing
 
 ## 📖 Complete Documentation
 
@@ -764,17 +838,9 @@ response2 = client.ask_question(another_question, birth_info)  # $0.05
 
 ## 💰 Pricing
 
-Token-based pricing - pay only for what you use:
-
-| Query Type | Cost | Tokens |
-|------------|------|--------|
-| Simple (daily horoscope) | $0.19 | ~500 |
-| Standard (birth chart) | $0.35 | ~800 |
-| Complex (comprehensive) | $0.65 | ~1,500 |
+You pay per query, and the price depends on the model and the request. Current prices and plans are on the pricing page: https://vedika.io/pricing
 
 **Free sandbox:** Test with 65 mock endpoints at [vedika.io/sandbox](https://vedika.io/sandbox) — no signup required. Production starts at $12/month.
-
-See full pricing: https://vedika.io/pricing.html
 
 ## 🔧 Configuration
 
@@ -793,7 +859,7 @@ client = VedikaClient(
     timeout=60,  # Request timeout in seconds
     max_retries=3,  # Retries for 429 rate limits and for calls that are safe to resend
     max_retry_wait=60,  # Longest pause between retries, in seconds
-    cache_enabled=True,  # Enable prompt caching for cost savings
+    cache_enabled=True,  # No effect; caching is automatic
     language="en",  # Default language for responses
     allow_insecure_http=False  # Legacy option; cannot enable custom origins or remote HTTP
 )

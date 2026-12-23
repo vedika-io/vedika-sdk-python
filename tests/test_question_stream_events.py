@@ -241,3 +241,29 @@ def test_a_read_timeout_in_the_middle_of_a_stream_is_a_timeout_error():
 
     with pytest.raises(VedikaTimeoutError):
         list(_client(Slow()).stream_question("q", BIRTH))
+
+
+ANSWERS = [
+    ("Your Moon is in Aquarius.", "It sits in your 6th house.", "Keep evenings for rest."),
+    ("Aapka Moon Kumbh mein hai.", "Yeh 6th house mein baitha hai.", "Shaam ko aaram kijiye, btaiye kb free hain?"),
+    ("आपका चंद्रमा कुंभ में है।", "यह छठे भाव में है।", "शाम को आराम कीजिए।"),
+]
+
+
+def _wire(*events) -> bytes:
+    import json
+
+    return "".join(f"event: {name}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n" for name, data in events).encode()
+
+
+@pytest.mark.parametrize("first,second,third", ANSWERS)
+def test_printing_the_text_of_every_event_prints_the_answer(first, second, third):
+    answer = f"{first} {second}\n\n{third}"
+    pieces = [("clause", {"text": first}), ("clause", {"text": second}), ("clause", {"text": third, "gap": "\n\n"})]
+    done = ("completed", {"success": True, "response": answer})
+    # In pieces, and whole: a short answer has no clause event.
+    for body in (_wire(("started", {}), *pieces, done), _wire(("started", {}), done)):
+        assert "".join(e.text for e in _client(_Response(body)).stream_question("q", BIRTH)) == answer
+    with pytest.raises(NetworkError) as cut:
+        _client(_Response(_wire(*pieces))).stream_question("q", BIRTH).final_answer()
+    assert cut.value.partial_answer == answer

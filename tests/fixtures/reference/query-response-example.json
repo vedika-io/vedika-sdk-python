@@ -39,5 +39,11 @@
     "How does my dasha affect my finances?"
   ],
   "conversationId": "conv_8f3a21",
-  "conversationContext": null
+  "conversationContext": null,
+  "sources": [
+    {
+      "name": "Brihat Parashara Hora Shastra",
+      "chapter": "Ch. 24"
+    }
+  ]
 }

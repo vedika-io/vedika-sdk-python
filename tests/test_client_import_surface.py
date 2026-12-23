@@ -214,8 +214,7 @@ def test_every_annotation_names_a_shape_through_the_lazy_handle():
 
 def test_the_changelog_states_the_run_time_differences_of_the_lazy_shapes():
     text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
-    # The entry sits in the newest release (or, between releases, in [Unreleased]).
-    sections = [part for part in text.split("\n## [")[1:] if not part.startswith("Unreleased]")]
-    newest = text.split("## [Unreleased]", 1)[1].split("\n## [", 1)[0] + "\n" + sections[0]
+    # The lazy shapes shipped in 4.0.0; that entry keeps saying what changed.
+    released = next(part for part in text.split("\n## [") if part.startswith("4.0.0]"))
     for phrase in ("get_type_hints", "vars(vedika.client)", "_shapes."):
-        assert phrase in newest, phrase
+        assert phrase in released, phrase

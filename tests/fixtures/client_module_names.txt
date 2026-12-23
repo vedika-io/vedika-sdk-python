@@ -711,6 +711,7 @@ _BODY_IDENTITY_SCAN_OPS
 _IDEMPOTENCY_HEADER_NAMES
 _NON_RETRYABLE_429_CODES
 _NO_IDEMPOTENCY
+_QuestionMixin
 _RETRYABLE_SERVER_STATUSES
 _RETRY_SAFE_METHODS
 _VASTU_JOB_ID
@@ -1110,6 +1111,7 @@ _is_vastu_get_path
 _is_vedika_host
 _number
 _offset_from_datetime
+_path_segment
 _raise_api_error
 _refuse_redirect
 _retry_after_seconds

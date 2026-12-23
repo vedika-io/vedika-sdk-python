@@ -17,7 +17,7 @@ def test_images_go_on_the_wire_for_both_routes(question):
     client = VedikaClient(api_key="vk_test_local")
     images = [PNG, "https://example.com/k.jpg", "data:image/png;base64,iVBORw0KGgo="]
     want = ["iVBORw==", "https://example.com/k.jpg", "data:image/png;base64,iVBORw0KGgo="]
-    body = client._stream_body(question, BIRTH, None, None, "pro-ultra", None, None, None, None, None, images)
+    body = client._stream_body(question, BIRTH, None, speed="pro-ultra", images=images)
     assert body["images"] == want and body["question"] == question
     with mock.patch.object(client, "_request", return_value={"success": True, "response": "ok"}) as send:
         client.ask_question(question, BIRTH, speed="pro-ultra", images=images)

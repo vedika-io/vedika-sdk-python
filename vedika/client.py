@@ -45,6 +45,7 @@ from .models import (
     CareerResult,
     normalize_western_relationship,
 )
+from ._url_safety import _is_loopback_host, _path_segment
 from .exceptions import (
     VedikaAPIError,
     AuthenticationError,
@@ -58,7 +59,8 @@ from .exceptions import (
     QuestionErrorCode,
 )
 from ._idempotency import certified_headers
-from ._sse import iter_sse_data
+from ._questions import _QuestionMixin
+from ._sse import iter_sse_data  # noqa: F401 (kept for callers that read it from here)
 from .palmistry import PalmistryDomain
 from .voice_call import VoiceCallMixin, voice_form_data, voice_headers
 from ._version import __version__
@@ -434,27 +436,23 @@ _VASTU_UPLOAD_KEY = re.compile(r"^[!-~]{1,256}$")
 _VASTU_JOB_PATH = re.compile(r"^jobs/([^/]+)(/results|/cancel)?$")
 
 
-def _generation_controls(speed=None, version=None, detail=None, max_tokens=None, stop=None, seed=None):
-    """The delivery-tier and answer-length fields of an AI question, as wire fields.
+def _generation_controls(speed=None, version=None, detail=None, max_tokens=None, stop=None, seed=None, effort=None):
+    """Map optional question controls to their API field names.
 
     A field is included only when it is not None (``0`` is a valid ``seed``).
     ``max_tokens`` goes out as ``maxTokens``. The API checks every value and
     refuses an unsupported one before billing, so nothing is validated here.
     """
-    fields: Dict[str, Any] = {}
-    if speed is not None:
-        fields["speed"] = speed
-    if version is not None:
-        fields["version"] = version
-    if detail is not None:
-        fields["detail"] = detail
-    if max_tokens is not None:
-        fields["maxTokens"] = max_tokens
-    if stop is not None:
-        fields["stop"] = stop if isinstance(stop, str) else list(stop)
-    if seed is not None:
-        fields["seed"] = seed
-    return fields
+    fields = {
+        "speed": speed,
+        "version": version,
+        "detail": detail,
+        "maxTokens": max_tokens,
+        "stop": stop if stop is None or isinstance(stop, str) else list(stop),
+        "seed": seed,
+        "effort": effort,
+    }
+    return {key: value for key, value in fields.items() if value is not None}
 
 
 def _vastu_job_id(job_id):
@@ -518,22 +516,6 @@ def _is_vedika_host(host):
         return False
     h = host.strip("[]").lower().rstrip(".")
     return h == "vedika.io" or h.endswith(".vedika.io")
-
-
-def _is_loopback_host(host):
-    """True only for genuine loopback: the literal ``localhost`` or a loopback IP
-    (127.0.0.0/8, ::1). A DNS name that merely starts with "127." (e.g.
-    ``127.attacker.invalid``) is NOT loopback and must not bypass the policy."""
-    if not host:
-        return False
-    import ipaddress
-    host = host.strip("[]")
-    if host.lower() == "localhost":
-        return True
-    try:
-        return ipaddress.ip_address(host).is_loopback
-    except ValueError:
-        return False
 
 
 class _VedikaSession(requests.Session):
@@ -696,7 +678,7 @@ def _uses_body_identity(endpoint):
     return False
 
 
-class VedikaClient(VoiceCallMixin):
+class VedikaClient(_QuestionMixin, VoiceCallMixin):
     """
     Main client for the Vedika Astrology API.
 
@@ -714,7 +696,7 @@ class VedikaClient(VoiceCallMixin):
             keep the key on your server.
         timeout: Request timeout in seconds (default: 60)
         max_retries: Maximum number of retries for failed requests (default: 3)
-        cache_enabled: Enable prompt caching for cost savings (default: True)
+        cache_enabled: No effect; caching is automatic (default: True)
         language: Default language for responses (default: "en")
         sandbox: Use the free keyless sandbox (default: False). No API key is
             needed and none is ever sent: ``/v2/astrology/...`` calls are sent
@@ -756,7 +738,7 @@ class VedikaClient(VoiceCallMixin):
         self.sandbox = bool(sandbox)
         # The sandbox is keyless: a key passed in or found in the environment
         # is dropped so it can never travel to a free, unauthenticated route.
-        self.api_key = None if self.sandbox else (api_key or os.getenv("VEDIKA_API_KEY"))
+        self.api_key = None if self.sandbox else ((api_key or os.getenv("VEDIKA_API_KEY") or "").strip() or None)
         if not self.api_key and not self.sandbox:
             raise AuthenticationError(
                 "API key is required. Get one at https://vedika.io/dashboard.html"
@@ -842,6 +824,8 @@ class VedikaClient(VoiceCallMixin):
         # runs the retry policy itself (see `_retry_delay`), so the adapter makes
         # exactly one attempt.
         self.session = _VedikaSession()
+        # A local server is called directly.
+        self.session.trust_env = not _is_loopback_host(host)
         adapter = HTTPAdapter(max_retries=0)
         self.session.mount("https://", adapter)
         self.session.mount("http://", adapter)
@@ -970,7 +954,9 @@ class VedikaClient(VoiceCallMixin):
         # A POST that carries no key is never resent after a 5xx or a timeout: the
         # first attempt may already have been charged. Scan operations dedupe on
         # the body identity, so they are safe to resend.
-        retry_safe = method in _RETRY_SAFE_METHODS or keyed or body_identity
+        # A token count is free, so it is safe too.
+        repeatable = method in _RETRY_SAFE_METHODS or body_identity or path == "/api/v1/models/count-tokens"
+        retry_safe = repeatable or keyed
         attempt = 0
         key_dropped = False
         while True:
@@ -1013,7 +999,7 @@ class VedikaClient(VoiceCallMixin):
                 headers = {**(headers or {}), **_NO_IDEMPOTENCY}
                 key_dropped = True
                 keyed = False
-                retry_safe = method in _RETRY_SAFE_METHODS or body_identity
+                retry_safe = repeatable
                 continue
 
             delay = self._retry_delay(response, attempt, retry_safe)
@@ -1046,155 +1032,6 @@ class VedikaClient(VoiceCallMixin):
         return self._request(
             method, path, data=json, params=params, idempotency_key=idempotency_key
         )
-
-    def ask_question(
-        self,
-        question: str,
-        birth_details: Dict[str, Any],
-        language: Optional[str] = None,
-        *,
-        system: Optional[str] = None,
-        speed: Optional[str] = None,
-        version: Optional[str] = None,
-        detail: Optional[str] = None,
-        max_tokens: Optional[int] = None,
-        stop: Optional[Union[str, List[str]]] = None,
-        seed: Optional[int] = None,
-        conversation_id: Optional[str] = None,
-        partner_birth_details: Optional[Dict[str, Any]] = None,
-        include_remedies: Optional[bool] = None,
-        category: Optional[str] = None,
-        response_format: Optional[str] = None,
-        images: Optional[List[Any]] = None
-    ) -> QuestionResponse:
-        """
-        Ask a conversational astrology question.
-
-        This method sends natural-language questions to the Vedika API.
-
-        Args:
-            question: Your astrology question in natural language
-            birth_details: Birth information (datetime, latitude, longitude, timezone)
-            language: Response language (default: client's default language)
-            system: Astrology system — "vedic", "western", or "kp"
-            speed: Delivery tier — "standard" (default), "fast", "eco" or
-                "pro-ultra". ("quality" was never an accepted value; the API rejects
-                it.) An "eco" request on a deploy without the Eco engine fails closed
-                with a masked 503 ECO_UNAVAILABLE before any wallet debit, so it is
-                never charged.
-            version: Standard-tier engine version, "2.5" (default) or "2" (retiring).
-                Valid only with speed="standard" (or no speed); with any other
-                speed it is a 400 VALIDATION_ERROR. An explicit "2.5" is refused
-                ``stop`` and ``seed``; with no ``version``, a request that carries
-                one of them is served on version "2".
-            detail: Answer length — "brief", "standard" or "detailed".
-                "standard" is the same as leaving it out. "detailed" with
-                ``max_tokens`` below 384 is a 400 DETAIL_BUDGET_CONFLICT (not on
-                "eco").
-            max_tokens: Output-token limit for this answer, an integer. Sent as
-                ``maxTokens``. It runs from 1 to 4000 (1 to 8192 on "eco"); a
-                whole number outside the range is clamped to it, not refused.
-                Without ``max_tokens`` and ``detail`` the limit is 2500 (2000 on
-                "fast", 8192 on "eco"); with ``detail="brief"`` or "detailed" it
-                follows the length that detail asks for (on "eco" it stays 8192).
-                The limit includes reasoning on every tier except "pro-ultra",
-                where it is the answer budget and reasoning headroom is added on
-                top, billed only when used.
-            stop: One stop sequence, or a list of 1 to 4, each 1 to 64 characters.
-                Taken by "fast", "eco", "pro-ultra" and standard speed (without
-                ``version`` it is served on version "2"); an explicit
-                ``version="2.5"`` refuses it.
-            seed: Integer sampling hint. Best effort, not a guarantee of identical
-                output. Taken by "fast", "eco" and standard speed (without
-                ``version`` it is served on version "2"); "pro-ultra" and an
-                explicit ``version="2.5"`` refuse it with a 400
-                CONTROL_UNSUPPORTED_FOR_TIER.
-            conversation_id: Continue a previous conversation
-            partner_birth_details: Partner's birth details for compatibility queries
-            include_remedies: Include BPHS remedies in the response
-            category: Query category hint (career, marriage, health, etc.)
-            response_format: Response format — "text" or "json"
-            images: Up to 5 photos to read with the question, such as a kundli
-                chart: bytes, a data URI, base64 or an https URL. Needs
-                speed="pro-ultra"; a refused photo is not charged (see
-                ``IMAGE_INPUT_ERROR_CODES``).
-
-        The API checks the tier and the answer-length controls (``version``,
-        ``detail``, ``max_tokens``, ``stop``, ``seed``) before anything is billed
-        and refuses an unsupported one with a coded 400 such as
-        ``CONTROL_UNSUPPORTED_FOR_TIER`` (see :class:`QuestionErrorCode`). The
-        client passes them through. Each is sent only when you set it. A 400 is
-        never retried.
-
-        Pro Ultra has two refusals of its own, neither charged:
-        :class:`ProUltraUnavailableError` (503 ``PRO_ULTRA_UNAVAILABLE``: it cannot
-        serve right now, and no other tier answers in its place) and
-        :class:`OutputBudgetExhaustedError` (400 ``OUTPUT_BUDGET_EXHAUSTED``: the
-        output budget went before any text was written and the request had no
-        birth chart; retry with a higher ``max_tokens`` or ``detail="brief"``).
-
-        An answer that reaches its output limit is a normal response, not an
-        error: ``finish_reason`` is "length", ``truncated`` and ``degraded`` are
-        True and ``degraded_reason`` is "budget_truncated". It is not charged, and
-        the text may be cut off, so check ``truncated`` before showing it as final.
-        Without a cut-off, ``finish_reason`` is set only when the request used
-        ``detail``, ``stop`` or ``seed``; a stop-sequence ending reads "complete".
-
-        Returns:
-            QuestionResponse with answer, confidence, and metadata
-
-        Example:
-            >>> response = client.ask_question(
-            ...     question="What are my career prospects this year?",
-            ...     birth_details={
-            ...         "datetime": "1990-06-15T14:30:00+05:30",
-            ...         "latitude": 28.6139,
-            ...         "longitude": 77.2090,
-            ...         "timezone": "+05:30"
-            ...     },
-            ...     language="en",
-            ...     system="vedic",
-            ...     include_remedies=True
-            ... )
-            >>> print(response.answer)
-
-            Pro Ultra tier, a short answer capped at 600 output tokens:
-
-            >>> response = client.ask_question(
-            ...     question="What are my career prospects this year?",
-            ...     birth_details=birth_details,
-            ...     speed="pro-ultra",
-            ...     detail="brief",
-            ...     max_tokens=600
-            ... )
-        """
-        data = {
-            "question": question,
-            "birthDetails": birth_details,
-            "language": language or self.language
-        }
-
-        if system is not None:
-            data["system"] = system
-        data.update(_generation_controls(speed, version, detail, max_tokens, stop, seed))
-        if images:
-            # Imported here: the client module keeps the names it had.
-            from .palmistry import encode_question_images
-
-            data["images"] = encode_question_images(images)
-        if conversation_id is not None:
-            data["conversationId"] = conversation_id
-        if partner_birth_details is not None:
-            data["partnerBirthDetails"] = partner_birth_details
-        if include_remedies is not None:
-            data["includeRemedies"] = include_remedies
-        if category is not None:
-            data["category"] = category
-        if response_format is not None:
-            data["responseFormat"] = response_format
-
-        result = self._request("POST", "/api/v1/astrology/query", data=data)
-        return QuestionResponse.from_dict(result)
 
     def ask_vastu_report(
         self,
@@ -1261,189 +1098,6 @@ class VedikaClient(VoiceCallMixin):
         data.update(_generation_controls(speed, version, detail, max_tokens, stop, seed))
         result = self._request("POST", "/api/v1/astrology/query", data=data)
         return QuestionResponse.from_dict(result)
-
-    def ask_question_stream(
-        self,
-        question: str,
-        birth_details: Dict[str, Any],
-        language: Optional[str] = None,
-        *,
-        conversation_id: Optional[str] = None,
-        speed: Optional[str] = None,
-        version: Optional[str] = None,
-        detail: Optional[str] = None,
-        max_tokens: Optional[int] = None,
-        stop: Optional[Union[str, List[str]]] = None,
-        seed: Optional[int] = None,
-        images: Optional[List[Any]] = None
-    ) -> Iterator[str]:
-        """
-        Stream conversational astrology question response in real-time.
-
-        For named, typed events (``clause``, ``ask_user``, ``completed``...) use
-        :meth:`stream_question`; this method yields raw data strings.
-
-        Args:
-            question: Your astrology question
-            birth_details: Birth information
-            language: Response language
-            speed: Delivery tier — "standard" (default), "fast", "eco" or "pro-ultra"
-            version: "2.5" (default) or "2" (retiring); standard speed only
-            detail: "brief", "standard" or "detailed"
-            max_tokens: Output-token limit for this answer (sent as ``maxTokens``)
-            stop: One stop sequence, or a list of 1 to 4
-            seed: Integer sampling hint, best effort
-
-        The API checks these controls before billing and refuses an unsupported
-        one with a coded 400, or Pro Ultra with a 503 ``PRO_ULTRA_UNAVAILABLE``
-        (:class:`ProUltraUnavailableError`), before the first chunk. Each control is
-        sent only when you set it, and a stream is never retried. The
-        ``completed`` event is JSON whose ``metadata`` carries
-        ``finishReason`` and ``truncated``, and ``degraded`` and
-        ``degradedReason`` on a cut-off answer. A cut-off stream is not charged
-        either; the text it already delivered stays with you.
-
-        Yields:
-            Complete SSE event data strings. Multiline data is joined with
-            newlines; incomplete events at EOF are discarded.
-
-        Example:
-            >>> for chunk in client.ask_question_stream(
-            ...     question="What are my career prospects?",
-            ...     birth_details=birth_info
-            ... ):
-            ...     print(chunk, end="", flush=True)
-        """
-        data = self._stream_body(question, birth_details, language, conversation_id, speed, version, detail, max_tokens, stop, seed, images)
-
-        # Route through self.session (a _VedikaSession) so redirects are never
-        # followed — a top-level requests.post() would follow a 307 and resend
-        # the private body to another origin.
-        with self._post_stream(data) as response:
-            _refuse_redirect(response)
-            if response.status_code >= 400:
-                _raise_api_error(response, self.api_key)
-            if response.status_code != 200:
-                raise VedikaAPIError(f"Stream request failed: HTTP {response.status_code}", status_code=response.status_code)
-
-            from ._stream import guard_stream
-
-            yield from guard_stream(iter_sse_data(response.iter_content(chunk_size=512)))
-
-    def _stream_body(self, question, birth_details, language, conversation_id, speed, version, detail, max_tokens, stop, seed, images=None):
-        if self.sandbox:
-            self._sandbox_endpoint("/api/v1/astrology/query/stream")
-        data = {
-            "question": question,
-            "birthDetails": birth_details,
-            "language": language or self.language
-        }
-        if conversation_id is not None:
-            data["conversationId"] = conversation_id
-        data.update(_generation_controls(speed, version, detail, max_tokens, stop, seed))
-        if images:
-            # Imported here: the client module keeps the names it had.
-            from .palmistry import encode_question_images
-
-            data["images"] = encode_question_images(images)
-        return data
-
-    def _post_stream(self, data):
-        """Open the stream request; a timeout or a dropped connection becomes a typed error."""
-        from .exceptions import NetworkError, TimeoutError
-
-        url = f"{self.base_url}/api/v1/astrology/query/stream"
-        try:
-            return self.session.post(url, json=data, stream=True, timeout=self.timeout)
-        except requests.exceptions.Timeout:
-            raise TimeoutError(
-                "Request timed out. For complex queries, try increasing timeout.", status_code=None
-            ) from None
-        except requests.exceptions.RequestException:
-            raise NetworkError("Request failed. Check the connection and retry.") from None
-
-    def stream_question(
-        self,
-        question: str,
-        birth_details: Dict[str, Any],
-        language: Optional[str] = None,
-        *,
-        conversation_id: Optional[str] = None,
-        speed: Optional[str] = None,
-        version: Optional[str] = None,
-        detail: Optional[str] = None,
-        max_tokens: Optional[int] = None,
-        stop: Optional[Union[str, List[str]]] = None,
-        seed: Optional[int] = None,
-        images: Optional[List[Any]] = None
-    ):
-        """Open the answer stream and read it as typed events.
-
-        Returns a :class:`~vedika._stream.QuestionStream`: iterate it for
-        named, parsed events (``started``, ``clause``, ``ask_user``,
-        ``completed``...; an unknown frame is ``type == "unknown"``, never an
-        error), or call ``final_answer()``. It carries ``request_id`` and
-        ``rate_limit`` from the response headers. Use it in a ``with`` block, or
-        call ``close()``, to cancel and release the connection.
-
-        Example:
-            >>> with client.stream_question(question, birth_details) as stream:
-            ...     for event in stream:
-            ...         if event.type == "clause":
-            ...             print(event.data["text"], end="")
-            ...         elif event.type == "ask_user":
-            ...             show_card(event.data)   # AskUser
-            ...     print(stream.conversation_id, stream.request_id)
-        """
-        from ._stream import QuestionStream, read_response_meta
-
-        data = self._stream_body(question, birth_details, language, conversation_id, speed, version, detail, max_tokens, stop, seed, images)
-        cm = self._post_stream(data)
-        response = cm.__enter__()
-        try:
-            _refuse_redirect(response)
-            if response.status_code >= 400:
-                _raise_api_error(response, self.api_key)
-            if response.status_code != 200:
-                raise VedikaAPIError(f"Stream request failed: HTTP {response.status_code}", status_code=response.status_code)
-        except BaseException:
-            cm.__exit__(None, None, None)
-            raise
-        request_id, rate_limit = read_response_meta(getattr(response, "headers", None))
-        from ._sse import iter_sse_events
-
-        from ._stream import guard_stream
-
-        frames = guard_stream(iter_sse_events(response.iter_content(chunk_size=512)))
-        return QuestionStream(frames, response=response, request_id=request_id, rate_limit=rate_limit)
-
-    def reply_to_ask_user(
-        self,
-        picks: Union[str, List[str]],
-        birth_details: Dict[str, Any],
-        *,
-        conversation_id: str,
-        language: Optional[str] = None,
-        **controls: Any
-    ):
-        """Answer an ``ask_user`` question.
-
-        Sends the picked label(s) as the next question on the same
-        conversation. The server keeps no pending state, so this is an ordinary
-        next turn. A pick that is not one of the offered labels is the user's
-        own words ("Other") and is sent as typed. Returns a
-        :class:`~vedika._stream.QuestionStream`.
-        """
-        from ._stream import ask_user_reply_text
-        from .exceptions import InvalidInputError
-
-        if not isinstance(conversation_id, str) or not conversation_id:
-            raise InvalidInputError("reply_to_ask_user needs the conversation_id of the turn that asked")
-        try:
-            question = ask_user_reply_text(picks)
-        except ValueError as exc:
-            raise InvalidInputError(str(exc)) from None
-        return self.stream_question(question, birth_details, language, conversation_id=conversation_id, **controls)
 
     def get_birth_chart(
         self,
@@ -1678,10 +1332,10 @@ class VedikaClient(VoiceCallMixin):
         # dual routes and its job routes.
         if _is_vastu_get_path(path):
             return self._request(
-                "GET", f"/v2/astrology/vastu/{path}", params=params, idempotency_key=idempotency_key
+                "GET", f"/v2/astrology/vastu/{_path_segment('op', path, route=True)}", params=params, idempotency_key=idempotency_key
             )
         return self._request(
-            "POST", f"/v2/astrology/vastu/{path}", data=params, idempotency_key=idempotency_key
+            "POST", f"/v2/astrology/vastu/{_path_segment('op', path, route=True)}", data=params, idempotency_key=idempotency_key
         )
 
     def vastu_portfolio_search(self, params: _shapes.VastuPortfolioSearchRequest, *, idempotency_key: Optional[str] = None) -> _shapes.VastuPortfolioSearchResponse:
@@ -2231,9 +1885,9 @@ class VedikaClient(VoiceCallMixin):
         if "{id}" in path:
             raise ValueError(f"{path} carries a job id; use vastu_job_status, vastu_job_results or vastu_job_cancel")
         if _is_vastu_get_path(path):
-            result = self._request("GET", f"/v2/astrology/vastu/{path}", params=payload, idempotency_key=idempotency_key)
+            result = self._request("GET", f"/v2/astrology/vastu/{_path_segment('op', path, route=True)}", params=payload, idempotency_key=idempotency_key)
         else:
-            result = self._request("POST", f"/v2/astrology/vastu/{path}", data=payload, idempotency_key=idempotency_key)
+            result = self._request("POST", f"/v2/astrology/vastu/{_path_segment('op', path, route=True)}", data=payload, idempotency_key=idempotency_key)
         return cast("VastuAnyResponse", result)
 
     def vastu_job_submit(self, request: _shapes.VastuJobsRequest, *, idempotency_key: str) -> _shapes.VastuJobsResponse:
@@ -2329,7 +1983,7 @@ class VedikaClient(VoiceCallMixin):
                 "reference/colors-by-zone", "reference/materials-by-zone",
                 "reference/gate-obstructions"
         """
-        return self._request("GET", f"/v2/astrology/vastu/{table.lstrip('/')}")
+        return self._request("GET", f"/v2/astrology/vastu/{_path_segment('table', table.lstrip('/'), route=True)}")
 
     def vastu_mandala_project(
         self, scheme: str, params: Dict[str, Any], *, idempotency_key: Optional[str] = None
@@ -2343,7 +1997,7 @@ class VedikaClient(VoiceCallMixin):
                 same logical call after a lost response without paying twice.
         """
         return self._request(
-            "POST", f"/v2/astrology/vastu/mandala/project/{scheme}", data=params,
+            "POST", f"/v2/astrology/vastu/mandala/project/{_path_segment('scheme', scheme)}", data=params,
             idempotency_key=idempotency_key,
         )
 
@@ -2444,7 +2098,7 @@ class VedikaClient(VoiceCallMixin):
             params: Building/room payload
         """
         return self._request(
-            "POST", f"/v2/astrology/vastu/room/{room_type}", data=params, idempotency_key=idempotency_key
+            "POST", f"/v2/astrology/vastu/room/{_path_segment('room_type', room_type)}", data=params, idempotency_key=idempotency_key
         )
 
     def vastu_placement(
@@ -2458,7 +2112,7 @@ class VedikaClient(VoiceCallMixin):
             params: Building/site payload
         """
         return self._request(
-            "POST", f"/v2/astrology/vastu/placement/{feature}", data=params, idempotency_key=idempotency_key
+            "POST", f"/v2/astrology/vastu/placement/{_path_segment('feature', feature)}", data=params, idempotency_key=idempotency_key
         )
 
     def vastu_audit(
@@ -2471,7 +2125,7 @@ class VedikaClient(VoiceCallMixin):
             params: Building payload, e.g. {"rooms": [...], "plot": {...}}
         """
         return self._request(
-            "POST", f"/v2/astrology/vastu/audit/{kind}", data=params, idempotency_key=idempotency_key
+            "POST", f"/v2/astrology/vastu/audit/{_path_segment('kind', kind)}", data=params, idempotency_key=idempotency_key
         )
 
     def vastu_listing_assessment(
@@ -2520,7 +2174,7 @@ class VedikaClient(VoiceCallMixin):
             params: Building payload
         """
         return self._request(
-            "POST", f"/v2/astrology/vastu/score/{kind}", data=params, idempotency_key=idempotency_key
+            "POST", f"/v2/astrology/vastu/score/{_path_segment('kind', kind)}", data=params, idempotency_key=idempotency_key
         )
 
     def vastu_plan_import_dxf(self, params: _shapes.VastuPlanImportDxfRequest, *, idempotency_key: Optional[str] = None) -> _shapes.VastuPlanImportDxfResponse:
@@ -2587,7 +2241,7 @@ class VedikaClient(VoiceCallMixin):
             type: kundli, birth-chart, planet-positions, house-cusps, or ascendant
             birth_details: dict with datetime, latitude, longitude, timezone
         """
-        return self._request("POST", f"/v2/astrology/{type}", data=birth_details)
+        return self._request("POST", f"/v2/astrology/{_path_segment('type', type, route=True)}", data=birth_details)
 
     def get_dasha_v2(self, system: str, birth_details: Dict[str, Any]) -> Dict[str, Any]:
         """Get Dasha periods via V2 endpoint.
@@ -2596,7 +2250,7 @@ class VedikaClient(VoiceCallMixin):
             system: vimshottari-dasha, mahadasha, antardasha, pratyantardasha, or yogini-dasha
             birth_details: dict with datetime, latitude, longitude, timezone
         """
-        return self._request("POST", f"/v2/astrology/{system}", data=birth_details)
+        return self._request("POST", f"/v2/astrology/{_path_segment('system', system, route=True)}", data=birth_details)
 
     def get_doshas_v2(self, type: str, birth_details: Dict[str, Any]) -> Dict[str, Any]:
         """Get Dosha analysis via V2 endpoint.
@@ -2605,7 +2259,7 @@ class VedikaClient(VoiceCallMixin):
             type: mangal-dosha, kaal-sarp-dosha, sade-sati, pitru-dosha, or all-doshas
             birth_details: dict with datetime, latitude, longitude, timezone
         """
-        return self._request("POST", f"/v2/astrology/{type}", data=birth_details)
+        return self._request("POST", f"/v2/astrology/{_path_segment('type', type, route=True)}", data=birth_details)
 
     def get_compatibility_v2(
         self, type: str, male: Dict[str, Any], female: Dict[str, Any]
@@ -2617,7 +2271,7 @@ class VedikaClient(VoiceCallMixin):
             male: dict with datetime, latitude, longitude, timezone
             female: dict with datetime, latitude, longitude, timezone
         """
-        return self._request("POST", f"/v2/astrology/{type}", data={"male": male, "female": female})
+        return self._request("POST", f"/v2/astrology/{_path_segment('type', type, route=True)}", data={"male": male, "female": female})
 
     def get_panchang(
         self,
@@ -2660,7 +2314,7 @@ class VedikaClient(VoiceCallMixin):
         if latitude is not None: params["latitude"] = latitude
         if longitude is not None: params["longitude"] = longitude
         if timezone: params["timezone"] = timezone
-        return self._request("GET", f"/v2/astrology/{type}", params=params)
+        return self._request("GET", f"/v2/astrology/{_path_segment('type', type, route=True)}", params=params)
 
     # Divisional charts the API serves on their own path. Any other division,
     # including D2 (hora), goes through /v2/astrology/divisional-chart.
@@ -2708,7 +2362,7 @@ class VedikaClient(VoiceCallMixin):
         data = {}
         if rashi: data["rashi"] = rashi
         if birth_details: data["birthDetails"] = birth_details
-        return self._request("POST", f"/v2/astrology/prediction/{period}", data=data)
+        return self._request("POST", f"/v2/astrology/prediction/{_path_segment('period', period)}", data=data)
 
     def get_ashtakavarga(self, type: str, birth_details: Dict[str, Any]) -> Dict[str, Any]:
         """Get Ashtakavarga analysis.
@@ -2717,7 +2371,7 @@ class VedikaClient(VoiceCallMixin):
             type: ashtakavarga or sarvashtakavarga
             birth_details: dict with datetime, latitude, longitude, timezone
         """
-        return self._request("POST", f"/v2/astrology/{type}", data=birth_details)
+        return self._request("POST", f"/v2/astrology/{_path_segment('type', type, route=True)}", data=birth_details)
 
     def get_varshaphal(self, birth_details: Dict[str, Any], year: Optional[int] = None) -> Dict[str, Any]:
         """Get Varshaphal (annual horoscope / solar return).
@@ -2737,7 +2391,7 @@ class VedikaClient(VoiceCallMixin):
             type: shadbala, chandra-bala, or tara-bala
             birth_details: dict with datetime, latitude, longitude, timezone
         """
-        return self._request("POST", f"/v2/astrology/{type}", data=birth_details)
+        return self._request("POST", f"/v2/astrology/{_path_segment('type', type, route=True)}", data=birth_details)
 
     def get_numerology_v2(
         self,
@@ -2761,7 +2415,7 @@ class VedikaClient(VoiceCallMixin):
         if birth_date: data["birthDate"] = birth_date
         if system: data["system"] = system
         if year: data["year"] = year
-        return self._request("POST", f"/v2/astrology/numerology/{type}", data=data)
+        return self._request("POST", f"/v2/astrology/numerology/{_path_segment('type', type, route=True)}", data=data)
 
     # ═══════════════════════════════════════════
     # Horoscope
@@ -2781,8 +2435,9 @@ class VedikaClient(VoiceCallMixin):
             system: vedic or western
         """
         base = "/v2/western" if system == "western" else "/v2/astrology"
+        sign = _path_segment("sign", sign)
         # Western only exposes base /horoscope/{sign}; Vedic supports /{period}.
-        path = f"{base}/horoscope/{sign}" if (period == "daily" or system == "western") else f"{base}/horoscope/{sign}/{period}"
+        path = f"{base}/horoscope/{sign}" if (period == "daily" or system == "western") else f"{base}/horoscope/{sign}/{_path_segment('period', period)}"
         return self._request("GET", path)
 
     # ═══════════════════════════════════════════
@@ -2854,7 +2509,7 @@ class VedikaClient(VoiceCallMixin):
         reads those keys never raises a KeyError from any server version. The full
         payload is preserved; only missing keys are backfilled with empty values.
         """
-        result = _v2_payload(self._request("POST", f"/v2/western/{type}",
+        result = _v2_payload(self._request("POST", f"/v2/western/{_path_segment('type', type)}",
                                             data={"person1": person1, "person2": person2}))
         return normalize_western_relationship(result if isinstance(result, dict) else {})
 
@@ -2932,7 +2587,7 @@ class VedikaClient(VoiceCallMixin):
 
         if not isinstance(conversation_id, str) or not conversation_id or "/" in conversation_id:
             raise InvalidInputError("conversation_id must be a non-empty id")
-        return self._request("GET", f"/api/v1/conversations/{conversation_id}")
+        return self._request("GET", f"/api/v1/conversations/{_path_segment('conversation_id', conversation_id)}")
 
     def delete_conversation(self, conversation_id: str) -> None:
         """Delete a conversation.
@@ -2940,7 +2595,7 @@ class VedikaClient(VoiceCallMixin):
         Args:
             conversation_id: The conversation ID to delete
         """
-        self._request("DELETE", f"/api/v1/conversations/{conversation_id}")
+        self._request("DELETE", f"/api/v1/conversations/{_path_segment('conversation_id', conversation_id)}")
 
     def get_usage(self) -> Dict[str, Any]:
         """Get wallet usage and balance."""
@@ -2978,7 +2633,7 @@ class VedikaClient(VoiceCallMixin):
     def ask_voice(
         self,
         audio: Any,
-        tier: str = "vedika-standard",
+        tier: Optional[str] = None,
         birth_details: Optional[Dict[str, Any]] = None,
         partner_birth_details: Optional[Dict[str, Any]] = None,
         language: Optional[str] = None,
@@ -2992,17 +2647,17 @@ class VedikaClient(VoiceCallMixin):
         Send a voice query (multipart audio upload).
 
         Branches on response Content-Type:
-        - ``audio/wav`` (usual) or ``audio/mpeg`` (backup voice): binary TTS
-          audio, metadata parsed from
-          ``X-Vedika-Voice-Meta`` base64 header. Returns a VoiceResponse
-          with ``audio=<bytes>`` and ``is_fallback=False``.
+        - ``audio/wav`` or ``audio/mpeg``: binary TTS audio, metadata parsed
+          from ``X-Vedika-Voice-Meta`` base64 header. Returns a
+          VoiceResponse with ``audio=<bytes>`` and ``is_fallback=False``.
         - ``application/json``: TTS failed, text-only fallback. Returns a
           VoiceResponse with ``audio=None``, ``is_fallback=True``, and
           ``response_text=<narrated answer>``.
 
         Args:
             audio: File-like object, raw bytes, or file path string
-            tier: Voice tier identifier from the current API catalog.
+            tier: ``vedika-voice-turbo`` or ``vedika-voice-expressive``. Send it
+                in new code; omitted, nothing is sent and the legacy price applies.
             birth_details: Required for chart-bound questions unless
                 allow_general=True
             partner_birth_details: For synastry / compatibility voice
@@ -3175,7 +2830,7 @@ class VedikaClient(VoiceCallMixin):
             data: Dict[str, Any] = {}
             if question:
                 data["question"] = question
-            _r = _v2_payload(self._c._request("POST", f"/v2/tarot/draw/{spread}", data=data))
+            _r = _v2_payload(self._c._request("POST", f"/v2/tarot/draw/{_path_segment('spread', spread)}", data=data))
             _obj = TarotReading.from_dict(_r)
             _obj.raw = _r
             return _obj
@@ -3273,7 +2928,7 @@ class VedikaClient(VoiceCallMixin):
             Args:
                 sign: Zodiac sign (e.g. "aries", "taurus")
             """
-            result = self._c._request("GET", f"/v2/crystals/by-zodiac/{sign}")
+            result = self._c._request("GET", f"/v2/crystals/by-zodiac/{_path_segment('sign', sign)}")
             if isinstance(result, list):
                 return [Crystal.from_dict(c) for c in result]
             return [Crystal.from_dict(c) for c in result.get("crystals", result.get("data", []))]
@@ -3407,7 +3062,7 @@ class VedikaClient(VoiceCallMixin):
             Args:
                 sign: Zodiac sign (e.g. "aries", "taurus")
             """
-            return self._c._request("GET", f"/v2/astrology/horoscope/{sign}")
+            return self._c._request("GET", f"/v2/astrology/horoscope/{_path_segment('sign', sign)}")
 
     class _DashaDomain:
         def __init__(self, client: 'VedikaClient'):

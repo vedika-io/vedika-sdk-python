@@ -2,6 +2,42 @@
 
 ## [Unreleased]
 
+## [4.2.0] - 2026-12-22
+
+### Added
+- `StreamEvent.text`: what to print for an event. Printing it for every event of `stream_question()` prints the whole answer, also when a short answer comes in one piece with no `clause` event.
+- `web_search=True` on a question lets a Pro Ultra answer search the web. The pages it used and the price come back as `web_search` on the answer, as a `web_search` event on a stream, and as `web_search` on `final_answer()`.
+- `system_prompt` (your own instructions, Enterprise), `prompt_system` (the answer style) and `response_format="json_schema"` with `response_schema` on a question.
+- `thinking_summary=True` on a streamed question: a short note on how the model reasoned, as a `thinking_summary` event and on `final_answer()`.
+- `get_models()` lists the models with their prices, limits and settings, and `count_tokens()` counts the tokens of a question without asking it. Both are free.
+- `ask_question_stream()` and `stream_question()` take every option of `ask_question()`: `system`, `partner_birth_details`, `include_remedies`, `category` and `response_format` were missing.
+
+### Changed
+- `stream_question()` now names every event the API documents: `step`, `stage_started`, `safety`, `thinking_progress`, `thinking_summary`, `card`, `answer_limited` and `web_search` used to arrive as `unknown`. If you read one of them through `event.event`, read `event.type` instead.
+
+### Fixed
+- The text so far (`partial_answer`) of a stream that broke had no space between its sentences.
+
+## [4.1.1] - 2026-12-19
+
+### API
+- The answer stream now sends `step` events (`tool`, `count`, `status`) on ordinary turns, and the final `data_sources` event lists `sources`. `stream_question()` reports `step` as `unknown` for now.
+
+### Fixed
+- The README printed a typed price table that was higher than what is charged. It now links to https://vedika.io/pricing.
+
+### Security
+- Security update.
+
+## [4.1.0] - 2026-12-16
+
+### Added
+- `effort` on a question (`ask_question`, `ask_question_stream`, `stream_question`) sets reasoning depth to `"low"`, `"medium"`, `"high"` or `"max"`. Pro Ultra and Standard on the unified engine accept it, including Standard with `version="2.5"`. Omit it to keep the tier's rule. `fast` and `eco` return 400 `CONTROL_UNSUPPORTED_FOR_TIER` for a valid setting. Unknown values return 400 `INVALID_EFFORT`.
+- Agent mode preview (Vedika switches it on per API key): `tools`, `tool_turn_id` and `tool_results` on `ask_question` and `stream_question` let the model call your own tools. The `tool_use` and `chart` stream events are known events, and `FinalAnswer` and `QuestionResponse` carry `tool_calls` and `charts`. On any other key the API ignores the fields.
+
+### Changed
+- `ask_voice()` no longer sends a default `tier`: leave it out and no tier field is sent. Pass `tier="vedika-voice-turbo"` or `tier="vedika-voice-expressive"` to choose one.
+
 ## [4.0.0] - 2026-11-10
 
 ### Changed

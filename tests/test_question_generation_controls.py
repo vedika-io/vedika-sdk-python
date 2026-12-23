@@ -90,6 +90,38 @@ def test_ask_question_standard_version_seed_and_single_stop():
     }
 
 
+@pytest.mark.parametrize("question,effort", [
+    ("How will my career go?", "low"),
+    ("meri naukri kb lgegi btaiye, nhi pta", "medium"),
+    ("मेरी नौकरी कब लगेगी?", "high"),
+    ("என் வேலை எப்போது?", "max"),
+])
+def test_effort_goes_out_as_written_and_is_left_out_when_not_set(question, effort):
+    with api() as (client, seen):
+        client.ask_question(question, BIRTH, speed="pro-ultra", effort=effort)
+        client.ask_question(question, BIRTH, detail="brief")
+    assert seen[0][1]["effort"] == effort and seen[0][1]["question"] == question
+    assert "effort" not in seen[1][1]
+
+
+def test_effort_rides_the_stream_body_too():
+    with api(stream=True) as (client, seen):
+        list(client.ask_question_stream("q", BIRTH, speed="pro-ultra", effort="high"))
+    assert seen[0][1]["effort"] == "high"
+
+
+def test_typed_stream_preserves_effort_alongside_zero_seed_and_stop_sequences():
+    with api(stream=True) as (client, seen):
+        with client.stream_question(
+            "q", BIRTH, speed="standard", effort="max", seed=0, stop=("END", "STOP"),
+        ) as stream:
+            list(stream)
+    assert seen[0][1] == {
+        "question": "q", "birthDetails": BIRTH, "language": "en",
+        "speed": "standard", "effort": "max", "seed": 0, "stop": ["END", "STOP"],
+    }
+
+
 @pytest.mark.parametrize("speed", ["standard", "fast", "eco", "pro-ultra"])
 def test_every_published_tier_reaches_the_wire_unchanged(speed):
     with api() as (client, seen):

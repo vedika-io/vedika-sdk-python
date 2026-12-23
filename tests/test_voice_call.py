@@ -18,7 +18,7 @@ LINK = {
     "token": "header.payload.signature",
     "room": "vc-00000000-0000-4000-8000-000000000001",
     "expiresAt": "2027-01-15T08:10:00Z",
-    "tier": "vedika-voice-standard",
+    "tier": "vedika-voice-expressive",
 }
 BIRTH = {"datetime": "1990-05-15T10:30:00+05:30", "latitude": 28.6139, "longitude": 77.209}
 
@@ -77,7 +77,7 @@ def _json_answer(status, body):
 def test_create_voice_call_posts_camel_case_and_returns_the_parsed_link(api):
     server = api(_json_answer(200, LINK))
     link = server.client().create_voice_call(
-        tier="vedika-voice-premium",
+        tier="vedika-voice-turbo",
         language="hi",
         conversation_id="conv-1",
         birth=BIRTH,
@@ -89,7 +89,7 @@ def test_create_voice_call_posts_camel_case_and_returns_the_parsed_link(api):
     assert sent["path"] == "/api/v1/voice/call"
     assert sent["headers"]["Content-Type"].startswith("application/json")
     assert json.loads(sent["body"]) == {
-        "tier": "vedika-voice-premium",
+        "tier": "vedika-voice-turbo",
         "language": "hi",
         "conversationId": "conv-1",
         "birth": BIRTH,
@@ -158,7 +158,7 @@ def test_ask_voice_sends_the_persona_header_only_when_given(wav_api):
     assert with_persona["headers"]["Content-Type"].startswith("multipart/form-data; boundary=")
 
 
-def test_ask_voice_keeps_its_form_fields_and_default_tier(wav_api):
+def test_ask_voice_keeps_its_form_fields(wav_api):
     wav_api.client().ask_voice(
         b"audio-bytes",
         birth_details={"datetime": "1990-05-15T10:30:00+05:30"},
@@ -169,7 +169,6 @@ def test_ask_voice_keeps_its_form_fields_and_default_tier(wav_api):
     )
     body = wav_api.requests[0]["body"]
     for name, value in [
-        (b"tier", b"vedika-standard"),
         (b"language", b"hi"),
         (b"includeDailyContext", b"true"),
         (b"allow_general", b"false"),
@@ -178,6 +177,19 @@ def test_ask_voice_keeps_its_form_fields_and_default_tier(wav_api):
         assert re.search(re.escape(b'name="%s"\r\n\r\n%s\r\n' % (name, value)), body), name
     assert b'name="birthDetails"' in body
     assert b'name="partnerBirthDetails"' not in body
+
+
+def test_ask_voice_sends_no_tier_field_unless_one_is_given(wav_api):
+    # No default tier: a call without a tier is priced by the server's own default, never by a tier
+    # this SDK picked for the caller.
+    assert inspect.signature(VedikaClient.ask_voice).parameters["tier"].default is None
+    wav_api.client().ask_voice(b"audio-bytes")
+    assert b'name="tier"' not in wav_api.requests[0]["body"]
+
+
+def test_ask_voice_still_sends_an_explicit_tier(wav_api):
+    wav_api.client().ask_voice(b"audio-bytes", tier="vedika-voice-turbo")
+    assert re.search(re.escape(b'name="tier"\r\n\r\nvedika-voice-turbo\r\n'), wav_api.requests[0]["body"])
 
 
 def test_the_call_link_code_names_no_voice_vendor():
