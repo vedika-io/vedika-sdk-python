@@ -1,0 +1,3845 @@
+{
+ "chart": {
+  "chartData": {
+   "data": {
+    "ascendant": {
+     "degree": 6.010496717075711,
+     "sign": "Leo"
+    },
+    "base64": "(drawing left out)",
+    "chartStyle": "north-indian",
+    "chartType": "D1",
+    "dataUrl": "(drawing left out)",
+    "data_url": "(drawing left out)",
+    "format": "svg",
+    "houses": [
+     {
+      "house": 1,
+      "lordPlacement": null,
+      "sign": "Leo",
+      "signLord": "Sun"
+     },
+     {
+      "house": 2,
+      "lordPlacement": null,
+      "sign": "Virgo",
+      "signLord": "Mercury"
+     },
+     {
+      "house": 3,
+      "lordPlacement": null,
+      "sign": "Libra",
+      "signLord": "Venus"
+     },
+     {
+      "house": 4,
+      "lordPlacement": null,
+      "sign": "Scorpio",
+      "signLord": "Mars"
+     },
+     {
+      "house": 5,
+      "lordPlacement": null,
+      "sign": "Sagittarius",
+      "signLord": "Jupiter"
+     },
+     {
+      "house": 6,
+      "lordPlacement": null,
+      "sign": "Capricorn",
+      "signLord": "Saturn"
+     },
+     {
+      "house": 7,
+      "lordPlacement": null,
+      "sign": "Aquarius",
+      "signLord": "Saturn"
+     },
+     {
+      "house": 8,
+      "lordPlacement": null,
+      "sign": "Pisces",
+      "signLord": "Jupiter"
+     },
+     {
+      "house": 9,
+      "lordPlacement": null,
+      "sign": "Aries",
+      "signLord": "Mars"
+     },
+     {
+      "house": 10,
+      "lordPlacement": null,
+      "sign": "Taurus",
+      "signLord": "Venus"
+     },
+     {
+      "house": 11,
+      "lordPlacement": null,
+      "sign": "Gemini",
+      "signLord": "Mercury"
+     },
+     {
+      "house": 12,
+      "lordPlacement": null,
+      "sign": "Cancer",
+      "signLord": "Moon"
+     }
+    ],
+    "planets": [
+     {
+      "degree": 0.12362573528363896,
+      "dignity": null,
+      "house": 11,
+      "isRetrograde": false,
+      "nakshatra": "Mrigashira",
+      "nakshatraLord": "Mars",
+      "nakshatraPada": 3,
+      "name": "Sun",
+      "sign": "Gemini",
+      "signNumber": 3
+     },
+     {
+      "degree": 17.748540631894514,
+      "dignity": null,
+      "house": 7,
+      "isRetrograde": false,
+      "nakshatra": "Shatabhisha",
+      "nakshatraLord": "Rahu",
+      "nakshatraPada": 4,
+      "name": "Moon",
+      "sign": "Aquarius",
+      "signNumber": 11
+     },
+     {
+      "degree": 17.1043126497122,
+      "dignity": null,
+      "house": 8,
+      "isRetrograde": false,
+      "nakshatra": "Revati",
+      "nakshatraLord": "Mercury",
+      "nakshatraPada": 1,
+      "name": "Mars",
+      "sign": "Pisces",
+      "signNumber": 12
+     },
+     {
+      "degree": 11.464833637431212,
+      "dignity": null,
+      "house": 10,
+      "isRetrograde": false,
+      "nakshatra": "Rohini",
+      "nakshatraLord": "Moon",
+      "nakshatraPada": 1,
+      "name": "Mercury",
+      "sign": "Taurus",
+      "signNumber": 2
+     },
+     {
+      "degree": 22.098989786823694,
+      "dignity": null,
+      "house": 11,
+      "isRetrograde": false,
+      "nakshatra": "Punarvasu",
+      "nakshatraLord": "Jupiter",
+      "nakshatraPada": 1,
+      "name": "Jupiter",
+      "sign": "Gemini",
+      "signNumber": 3
+     },
+     {
+      "degree": 24.707323828975202,
+      "dignity": null,
+      "house": 9,
+      "isRetrograde": false,
+      "nakshatra": "Bharani",
+      "nakshatraLord": "Venus",
+      "nakshatraPada": 4,
+      "name": "Venus",
+      "sign": "Aries",
+      "signNumber": 1
+     },
+     {
+      "degree": 0.3218766362294332,
+      "dignity": "Own Sign",
+      "house": 6,
+      "isRetrograde": true,
+      "nakshatra": "Uttara Ashadha",
+      "nakshatraLord": "Sun",
+      "nakshatraPada": 2,
+      "name": "Saturn",
+      "sign": "Capricorn",
+      "signNumber": 10
+     },
+     {
+      "degree": 14.382723023750316,
+      "dignity": null,
+      "house": 6,
+      "isRetrograde": true,
+      "nakshatra": "Shravana",
+      "nakshatraLord": "Moon",
+      "nakshatraPada": 2,
+      "name": "Rahu",
+      "sign": "Capricorn",
+      "signNumber": 10
+     },
+     {
+      "degree": 14.382723023750316,
+      "dignity": null,
+      "house": 12,
+      "isRetrograde": true,
+      "nakshatra": "Pushya",
+      "nakshatraLord": "Saturn",
+      "nakshatraPada": 4,
+      "name": "Ketu",
+      "sign": "Cancer",
+      "signNumber": 4
+     }
+    ],
+    "showDegrees": false,
+    "svg": "(drawing left out)",
+    "svg_content": "(drawing left out)",
+    "theme": "classic-purple"
+   },
+   "success": true
+  },
+  "metadata": {
+   "chartStyle": "north-indian",
+   "chartType": "D1",
+   "engine": "vedika-intelligence"
+  }
+ },
+ "compatibility": {
+  "compatibility": {
+   "factors": {
+    "Bhakoot": 7.0,
+    "Gana": 6.0,
+    "Graha Maitri": 5.0,
+    "Nadi": 8.0,
+    "Tara": 3.0,
+    "Varna": 1.0,
+    "Vasya": 2.0,
+    "Yoni": 1.0
+   },
+   "matchResult": "Compatible",
+   "maxScore": 36,
+   "percentage": 91.7,
+   "recommendation": "Compatible",
+   "score": 33.0
+  },
+  "metadata": {
+   "analysisType": "comprehensive"
+  }
+ },
+ "rajayogas": {
+  "success": true,
+  "data": {
+   "frame": {
+    "ayanamsa": "Lahiri",
+    "ayanamsaId": 1,
+    "degrees": 23.727286,
+    "nodeType": "true"
+   },
+   "rajayogas": [],
+   "system": "jaimini"
+  },
+  "meta": {
+   "source": "vedika-ephemeris",
+   "engine": "vedika-intelligence",
+   "version": "2.1.0"
+  }
+ },
+ "doshas": {
+  "success": true,
+  "data": {
+   "birth_time_missing": false,
+   "doshas": {
+    "mangal": {
+     "cancellations": [
+      "Leo Ascendant - Mars is yogakaraka, dosha effect minimal"
+     ],
+     "facts": {
+      "fromLagna": true,
+      "fromMoon": true,
+      "fromVenus": true,
+      "isCancelled": true,
+      "marsHouse": 8,
+      "marsHouseFromMoon": 2,
+      "marsHouseFromVenus": 12,
+      "marsSign": "Pisces"
+     },
+     "id": "mangal",
+     "name": "Mangal Dosha",
+     "needs_birth_time": true,
+     "present": false,
+     "remedies": [
+      "No major remedies needed"
+     ],
+     "rulesChecked": [
+      "Mars in houses 1, 2, 4, 7, 8, or 12 from Lagna, Moon, or Venus",
+      "Classical cancellations (own/exalted sign, benefic aspect, sign exceptions)"
+     ],
+     "severity": "Mild",
+     "summary": "Mangal Dosha cancelled by classical exceptions.",
+     "time_degraded": false
+    },
+    "gulika": {
+     "cancellations": [],
+     "facts": {
+      "ascendantSign": "Leo",
+      "saturnHouse": 6
+     },
+     "id": "gulika",
+     "name": "Gulika Dosha",
+     "needs_birth_time": true,
+     "present": true,
+     "remedies": [
+      "Observe Saturday discipline and recite Shani Stotra."
+     ],
+     "rulesChecked": [
+      "Gulika (Mandi) upagraha placement requires exact birth time and local sunrise/sunset",
+      "Saturn (ruler of Gulika) house from Lagna = Some(6); dusthana (6/8/12) check"
+     ],
+     "severity": "Mild",
+     "summary": "Gulika/Saturn dusthana indicator: Saturn sits in house 6 from Lagna.",
+     "time_degraded": false
+    }
+   },
+   "doshas_present": [
+    "Gulika Dosha",
+    "Shani Dosha",
+    "Shrapit Dosha"
+   ],
+   "frame": {
+    "ayanamsa": "Lahiri",
+    "ayanamsaId": 1,
+    "degrees": 23.727286,
+    "nodeType": "true"
+   },
+   "kaal_sarp_dosha": {
+    "description": "Rahu in 6th house, health and legal issues",
+    "direction": "None",
+    "exceptions": [],
+    "has_dosha": false,
+    "interpretation": {
+     "currentStatus": {
+      "description": "No Kaal Sarp Dosha present in your chart.",
+      "effects": [],
+      "guidance": "Your chart is free from Kaal Sarp Dosha effects.",
+      "severity": "None"
+     },
+     "overview": {
+      "meaning": "Kaal Sarp Dosha occurs when all seven planets (Sun through Saturn) are hemmed between Rahu and Ketu in the birth chart.",
+      "significance": "This yoga creates a serpent-like grip on the chart, causing struggles, sudden obstacles, and karmic lessons. It indicates pending karmic debts from past lives.",
+      "types": "12 types exist based on the houses where Rahu and Ketu are placed, each with different life area effects."
+     },
+     "positiveAspects": "Kaal Sarp Dosha often indicates a spiritually advanced soul. Many successful people have this yoga - struggles lead to extraordinary achievements and spiritual wisdom.",
+     "remedialMeasures": {
+      "charitable": [
+       "Feed Brahmins on Nag Panchami",
+       "Donate silver snake idol to temple",
+       "Offer milk to snake temples",
+       "Help in snake conservation or rescue"
+      ],
+      "gemstone": {
+       "alternativeStone": "Cat's Eye (Lehsunia) for Ketu",
+       "note": "Consult astrologer before wearing as effects are powerful",
+       "stone": "Hessonite Garnet (Gomed) for Rahu"
+      },
+      "lifestyle": [
+       "Avoid keeping snake images or idols at home",
+       "Respect reptiles and never harm them",
+       "Practice meditation and mindfulness",
+       "Accept challenges as spiritual growth opportunities"
+      ],
+      "spiritual": [
+       "Perform Kaal Sarp Dosha Puja at Trimbakeshwar or Kalahasti",
+       "Chant Rahu Beej Mantra: \"Om Bhram Bhreem Bhroum Sah Rahave Namaha\" 18,000 times",
+       "Worship Lord Shiva, especially during Shravan month",
+       "Recite Naag Stotram or Sarpa Sukta"
+      ]
+     },
+     "typeAnalysis": {
+      "affectedArea": "Health & Enemies",
+      "specificEffect": "Health challenges, hidden enemies",
+      "typeName": "None"
+     }
+    },
+    "is_anulom": false,
+    "is_vilom": false,
+    "ketu": {
+     "house": 12
+    },
+    "rahu": {
+     "house": 6
+    },
+    "remedies": [],
+    "severity": "None",
+    "type": "None",
+    "type_number": 6
+   },
+   "mangal_dosha": {
+    "cancellation_reasons": [
+     "Leo Ascendant - Mars is yogakaraka, dosha effect minimal"
+    ],
+    "description": "Mangal Dosha present from: Lagna (house 8), Moon (house 2), Venus (house 12)",
+    "dosha_from_lagna": true,
+    "dosha_from_moon": true,
+    "dosha_from_venus": true,
+    "dosha_type": "Mangal Dosha",
+    "exceptions": [],
+    "has_dosha": true,
+    "has_exception": true,
+    "interpretation": {
+     "currentStatus": {
+      "description": "Mangal Dosha is present but cancelled by astrological exceptions",
+      "effects": [
+       "Dosha effects are neutralized",
+       "Marriage compatibility is not significantly affected",
+       "May still have mild Mars-like temperament"
+      ],
+      "guidance": "No specific remedies required for marriage. General Mars strengthening can be beneficial.",
+      "severity": "Mild"
+     },
+     "matchingAdvice": "Two Manglik individuals can marry each other, as the effects cancel out. If only one person has Mangal Dosha, ensure proper remedies before marriage.",
+     "overview": {
+      "affectedHouses": "Mars in the 1st, 2nd, 4th, 7th, 8th, or 12th house creates this dosha.",
+      "meaning": "Mangal Dosha, also known as Kuja Dosha or Chevvai Dosham, occurs when Mars is placed in certain houses from the Lagna (ascendant), Moon, or Venus in a birth chart.",
+      "significance": "Mars represents energy, aggression, and passion. When afflicted, it can create disharmony in marriage, conflicts with spouse, and delays in marriage."
+     },
+     "remedialMeasures": {
+      "charitable": [
+       "Donate red items on Tuesdays (red cloth, red lentils)",
+       "Feed monkeys or donate to cow shelters",
+       "Help siblings or cousins in need",
+       "Donate blood if medically suitable"
+      ],
+      "gemstone": {
+       "day": "Tuesday morning during Mars hora",
+       "finger": "Ring finger of right hand",
+       "metal": "Gold or copper",
+       "stone": "Red Coral (Moonga)",
+       "weight": "5-7 carats minimum"
+      },
+      "lifestyle": [
+       "Practice patience and anger management",
+       "Avoid arguments especially on Tuesdays",
+       "Engage in physical exercise to channel Mars energy positively",
+       "Marry after age 28 if dosha is severe"
+      ],
+      "spiritual": [
+       "Chant \"Om Angarakaya Namaha\" 108 times daily",
+       "Recite Hanuman Chalisa on Tuesdays",
+       "Worship Lord Kartikeya or Hanuman",
+       "Visit Mangalnath Temple in Ujjain"
+      ]
+     }
+    },
+    "is_cancelled": true,
+    "mars": {
+     "house": 8,
+     "house_from_moon": 2,
+     "house_from_venus": 12,
+     "is_retrograde": false,
+     "sign": "Pisces"
+    },
+    "percentage": 12,
+    "remedies": [
+     "No major remedies needed"
+    ],
+    "severity": "Mild"
+   },
+   "needs_birth_time": true,
+   "overall_severity": "Moderate",
+   "pitru_dosha": {
+    "has_dosha": false,
+    "indicators": [],
+    "interpretation": {
+     "auspiciousTimes": "Pitru Paksha (15 days before Navratri) is the most powerful time for ancestor propitiation. Amavasya (new moon) days are also significant.",
+     "chartIndicators": [
+      "Sun conjunct Rahu or Ketu",
+      "Moon conjunct Rahu or Ketu (especially in 9th house)",
+      "Malefics in 9th house (house of father and dharma)",
+      "Afflicted 9th house lord",
+      "Saturn aspecting Sun or 9th house"
+     ],
+     "currentStatus": {
+      "description": "No Pitru Dosha found in your chart.",
+      "effects": [],
+      "guidance": "Continue performing regular Shraddha ceremonies to maintain ancestral blessings.",
+      "severity": "None"
+     },
+     "lifeIndicators": [
+      "Repeated obstacles despite hard work",
+      "Childlessness or difficulties in having children",
+      "Discord among family members",
+      "Financial stagnation",
+      "Health issues in family",
+      "Unnatural deaths in family history"
+     ],
+     "overview": {
+      "causes": "Caused by Sun or Moon afflictions with Rahu/Ketu, malefic planets in 9th house, or afflicted 9th lord.",
+      "meaning": "Pitru Dosha indicates karmic debts inherited from ancestors. It suggests that the souls of departed ancestors are not at peace or that ancestral rites were not performed properly.",
+      "significance": "This dosha creates obstacles in progeny, family harmony, career, and general prosperity. It represents the collective karma of the family lineage."
+     },
+     "remedialMeasures": {
+      "charitable": [
+       "Feed crows daily (vehicles of Pitru)",
+       "Donate food to Brahmins on Amavasya",
+       "Help elderly people in need",
+       "Donate to orphanages or old age homes"
+      ],
+      "lifestyle": [
+       "Respect all elders in family",
+       "Maintain family photographs and honor ancestors",
+       "Avoid family conflicts and discord",
+       "Forgive past family grievances"
+      ],
+      "rituals": [
+       "Perform Shraddha ceremony annually on ancestor death anniversaries",
+       "Offer Pitru Tarpanam during Pitru Paksha (16 days)",
+       "Perform Tripindi Shraddha or Narayan Nagbali at Gaya or Trimbakeshwar",
+       "Offer Pind Daan at Varanasi, Gaya, or other sacred places"
+      ],
+      "spiritual": [
+       "Chant Pitru Gayatri Mantra daily",
+       "Recite Garuda Purana on death anniversaries",
+       "Light a diya with sesame oil on Amavasya",
+       "Pray for ancestor soul peace"
+      ]
+     }
+    },
+    "moon_house": 7,
+    "moon_sign": "Aquarius",
+    "percentage": 0,
+    "remedies": [],
+    "severity": "None",
+    "sun_house": 11,
+    "sun_sign": "Gemini"
+   },
+   "total_doshas_checked": 14
+  },
+  "meta": {
+   "source": "vedika-ephemeris",
+   "engine": "vedika-intelligence",
+   "version": "2.1.0"
+  }
+ },
+ "muhurta": {
+  "success": true,
+  "data": {
+   "abhijit_muhurta": {
+    "description": "Abhijit Muhurta: Most auspicious period of the day. Ideal for important activities, overcomes all doshas.",
+    "duration_minutes": 41,
+    "end": "2026-12-26T07:12:16.800Z",
+    "endsAt": "2026-12-26T12:42:16+05:30",
+    "start": "2026-12-26T06:30:56.200Z",
+    "startsAt": "2026-12-26T12:00:56+05:30"
+   },
+   "brahma_muhurta": {
+    "description": "Brahma Muhurta: Sacred time for spiritual practices, meditation, and study",
+    "duration_minutes": 55,
+    "end": "2026-12-26T00:46:51.067Z",
+    "endsAt": "2026-12-26T06:16:51+05:30",
+    "start": "2026-12-25T23:52:10.134Z",
+    "startsAt": "2026-12-26T05:22:10+05:30"
+   },
+   "choghadiya": {
+    "currentPeriod": {
+     "avoid": [
+      "Auspicious ceremonies",
+      "Marriage",
+      "New ventures",
+      "Important decisions",
+      "Travel"
+     ],
+     "choghadiya": {
+      "bestFor": "Government work, meeting officials, and administrative tasks",
+      "element": "Fire",
+      "id": 7,
+      "lord": "Sun",
+      "meaning": "Anxiety - Sun-ruled period",
+      "name": "Udveg",
+      "summary": "Udveg Choghadiya is ruled by the Sun and can bring restlessness and anxiety. However, it is suitable for government-related work and dealing with authorities. The Sun's energy supports official and administrative matters.",
+      "vpiType": "bad"
+     },
+     "duration": 77.51875,
+     "end": "2026-12-26T06:51:36.500Z",
+     "endsAt": "2026-12-26T12:21:36+05:30",
+     "id": 4,
+     "isDay": true,
+     "recommendations": [
+      "Government related work",
+      "Meeting authorities",
+      "Administrative tasks"
+     ],
+     "start": "2026-12-26T05:34:05.375Z",
+     "startsAt": "2026-12-26T11:04:05+05:30"
+    },
+    "day": [
+     {
+      "avoid": [
+       "Auspicious ceremonies",
+       "New beginnings",
+       "Marriage",
+       "Travel",
+       "Financial decisions",
+       "Medical procedures"
+      ],
+      "choghadiya": {
+       "bestFor": "Only for specific purposes like overcoming enemies or tantric practices",
+       "element": "Earth",
+       "id": 5,
+       "lord": "Saturn",
+       "meaning": "Death/Time - Period of Saturn",
+       "name": "Kaal",
+       "summary": "Kaal Choghadiya is ruled by Saturn and is generally considered inauspicious. However, it can be used for specific activities like dealing with enemies or performing tantric rituals. Most regular activities should be avoided during this time.",
+       "vpiType": "bad"
+      },
+      "duration": 77.51875,
+      "end": "2026-12-26T02:59:03.125Z",
+      "endsAt": "2026-12-26T08:29:03+05:30",
+      "id": 1,
+      "isDay": true,
+      "recommendations": [
+       "Only for Tantric activities",
+       "Overcoming enemies",
+       "Resolving disputes"
+      ],
+      "start": "2026-12-26T01:41:32.000Z",
+      "startsAt": "2026-12-26T07:11:32+05:30"
+     },
+     {
+      "avoid": [],
+      "choghadiya": {
+       "bestFor": "Religious ceremonies, education, financial planning, and meeting elders",
+       "element": "Earth",
+       "id": 2,
+       "lord": "Jupiter",
+       "meaning": "Auspicious - Blessed by Jupiter",
+       "name": "Shubh",
+       "summary": "Shubh Choghadiya is governed by Jupiter, the planet of wisdom and fortune. This period brings spiritual blessings and is excellent for religious activities, education, and starting ventures that require divine grace. Success comes through righteous means.",
+       "vpiType": "good"
+      },
+      "duration": 77.51875,
+      "end": "2026-12-26T04:16:34.250Z",
+      "endsAt": "2026-12-26T09:46:34+05:30",
+      "id": 2,
+      "isDay": true,
+      "recommendations": [
+       "Religious ceremonies",
+       "Education and learning",
+       "Starting new projects",
+       "Marriage discussions",
+       "Meeting important people",
+       "Financial transactions"
+      ],
+      "start": "2026-12-26T02:59:03.125Z",
+      "startsAt": "2026-12-26T08:29:03+05:30"
+     },
+     {
+      "avoid": [
+       "Health-related activities",
+       "Starting new ventures",
+       "Marriage ceremonies",
+       "Important meetings",
+       "Financial decisions"
+      ],
+      "choghadiya": {
+       "bestFor": "Surgical procedures, competitive activities, and confronting challenges",
+       "element": "Fire",
+       "id": 6,
+       "lord": "Mars",
+       "meaning": "Disease - Mars-ruled period",
+       "name": "Rog",
+       "summary": "Rog Choghadiya is governed by Mars and carries aggressive, fiery energy. While generally inauspicious, this period can be used for activities requiring courage, aggression, or dealing with long-standing health issues. Avoid starting new ventures.",
+       "vpiType": "bad"
+      },
+      "duration": 77.51875,
+      "end": "2026-12-26T05:34:05.375Z",
+      "endsAt": "2026-12-26T11:04:05+05:30",
+      "id": 3,
+      "isDay": true,
+      "recommendations": [
+       "Medical treatments for chronic diseases",
+       "Activities requiring aggression",
+       "Defeating enemies"
+      ],
+      "start": "2026-12-26T04:16:34.250Z",
+      "startsAt": "2026-12-26T09:46:34+05:30"
+     },
+     {
+      "avoid": [
+       "Auspicious ceremonies",
+       "Marriage",
+       "New ventures",
+       "Important decisions",
+       "Travel"
+      ],
+      "choghadiya": {
+       "bestFor": "Government work, meeting officials, and administrative tasks",
+       "element": "Fire",
+       "id": 7,
+       "lord": "Sun",
+       "meaning": "Anxiety - Sun-ruled period",
+       "name": "Udveg",
+       "summary": "Udveg Choghadiya is ruled by the Sun and can bring restlessness and anxiety. However, it is suitable for government-related work and dealing with authorities. The Sun's energy supports official and administrative matters.",
+       "vpiType": "bad"
+      },
+      "duration": 77.51875,
+      "end": "2026-12-26T06:51:36.500Z",
+      "endsAt": "2026-12-26T12:21:36+05:30",
+      "id": 4,
+      "isDay": true,
+      "recommendations": [
+       "Government related work",
+       "Meeting authorities",
+       "Administrative tasks"
+      ],
+      "start": "2026-12-26T05:34:05.375Z",
+      "startsAt": "2026-12-26T11:04:05+05:30"
+     },
+     {
+      "avoid": [
+       "Starting fixed/stable ventures",
+       "Buying property",
+       "Activities requiring stability"
+      ],
+      "choghadiya": {
+       "bestFor": "Travel, journeys, buying vehicles, and temporary arrangements",
+       "element": "Water",
+       "id": 4,
+       "lord": "Venus",
+       "meaning": "Movement - Good for travel",
+       "name": "Char",
+       "summary": "Char Choghadiya is governed by Venus and is associated with movement and change. This neutral period is particularly suitable for travel and journeys. While not ideal for starting permanent ventures, it supports all forms of movement and short-term activities.",
+       "vpiType": "neutral"
+      },
+      "duration": 77.51875,
+      "end": "2026-12-26T08:09:07.625Z",
+      "endsAt": "2026-12-26T13:39:07+05:30",
+      "id": 5,
+      "isDay": true,
+      "recommendations": [
+       "Travel and journeys",
+       "Moving to new place",
+       "Buying vehicles",
+       "Short trips",
+       "Meeting distant relatives"
+      ],
+      "start": "2026-12-26T06:51:36.500Z",
+      "startsAt": "2026-12-26T12:21:36+05:30"
+     },
+     {
+      "avoid": [],
+      "choghadiya": {
+       "bestFor": "Business deals, financial transactions, trade, and career moves",
+       "element": "Air",
+       "id": 3,
+       "lord": "Mercury",
+       "meaning": "Gain - The period of profit",
+       "name": "Labh",
+       "summary": "Labh Choghadiya is ruled by Mercury, the planet of commerce and communication. This is the ideal time for business activities, financial transactions, and negotiations. Deals struck during this period tend to be profitable.",
+       "vpiType": "good"
+      },
+      "duration": 77.51875,
+      "end": "2026-12-26T09:26:38.750Z",
+      "endsAt": "2026-12-26T14:56:38+05:30",
+      "id": 6,
+      "isDay": true,
+      "recommendations": [
+       "Business activities",
+       "Financial transactions",
+       "Starting new ventures",
+       "Property dealings",
+       "Trade and commerce",
+       "Career-related activities"
+      ],
+      "start": "2026-12-26T08:09:07.625Z",
+      "startsAt": "2026-12-26T13:39:07+05:30"
+     },
+     {
+      "avoid": [],
+      "choghadiya": {
+       "bestFor": "All auspicious activities, especially new ventures, marriages, and important ceremonies",
+       "element": "Water",
+       "id": 1,
+       "lord": "Moon",
+       "meaning": "Nectar - The most auspicious period",
+       "name": "Amrit",
+       "summary": "Amrit Choghadiya is the most favorable time period, blessed by the Moon. This is the golden hour for initiating important activities. The cosmic energies are perfectly aligned to support new beginnings, marriages, and any significant life events.",
+       "vpiType": "good"
+      },
+      "duration": 77.51875,
+      "end": "2026-12-26T10:44:09.875Z",
+      "endsAt": "2026-12-26T16:14:09+05:30",
+      "id": 7,
+      "isDay": true,
+      "recommendations": [
+       "Starting new ventures",
+       "Signing important documents",
+       "Marriage ceremonies",
+       "Medical procedures",
+       "Learning and education",
+       "Religious activities"
+      ],
+      "start": "2026-12-26T09:26:38.750Z",
+      "startsAt": "2026-12-26T14:56:38+05:30"
+     },
+     {
+      "avoid": [
+       "Auspicious ceremonies",
+       "New beginnings",
+       "Marriage",
+       "Travel",
+       "Financial decisions",
+       "Medical procedures"
+      ],
+      "choghadiya": {
+       "bestFor": "Only for specific purposes like overcoming enemies or tantric practices",
+       "element": "Earth",
+       "id": 5,
+       "lord": "Saturn",
+       "meaning": "Death/Time - Period of Saturn",
+       "name": "Kaal",
+       "summary": "Kaal Choghadiya is ruled by Saturn and is generally considered inauspicious. However, it can be used for specific activities like dealing with enemies or performing tantric rituals. Most regular activities should be avoided during this time.",
+       "vpiType": "bad"
+      },
+      "duration": 77.51875,
+      "end": "2026-12-26T12:01:41.000Z",
+      "endsAt": "2026-12-26T17:31:41+05:30",
+      "id": 8,
+      "isDay": true,
+      "recommendations": [
+       "Only for Tantric activities",
+       "Overcoming enemies",
+       "Resolving disputes"
+      ],
+      "start": "2026-12-26T10:44:09.875Z",
+      "startsAt": "2026-12-26T16:14:09+05:30"
+     }
+    ],
+    "guidance": {
+     "nextGoodTime": "Next auspicious period: Labh starting at 2026-12-26T08:09:07.625Z",
+     "summary": "You are currently in Udveg Choghadiya (bad). Udveg Choghadiya is ruled by the Sun and can bring restlessness and anxiety. However, it is suitable for government-related work and dealing with authorities. The Sun's energy supports official and administrative matters.",
+     "tip": "This is not an ideal time for new beginnings. If possible, wait for the next auspicious period."
+    },
+    "nextAuspicious": {
+     "avoid": [],
+     "choghadiya": {
+      "bestFor": "Business deals, financial transactions, trade, and career moves",
+      "element": "Air",
+      "id": 3,
+      "lord": "Mercury",
+      "meaning": "Gain - The period of profit",
+      "name": "Labh",
+      "summary": "Labh Choghadiya is ruled by Mercury, the planet of commerce and communication. This is the ideal time for business activities, financial transactions, and negotiations. Deals struck during this period tend to be profitable.",
+      "vpiType": "good"
+     },
+     "duration": 77.51875,
+     "end": "2026-12-26T09:26:38.750Z",
+     "endsAt": "2026-12-26T14:56:38+05:30",
+     "id": 6,
+     "isDay": true,
+     "recommendations": [
+      "Business activities",
+      "Financial transactions",
+      "Starting new ventures",
+      "Property dealings",
+      "Trade and commerce",
+      "Career-related activities"
+     ],
+     "start": "2026-12-26T08:09:07.625Z",
+     "startsAt": "2026-12-26T13:39:07+05:30"
+    },
+    "night": [
+     {
+      "avoid": [],
+      "choghadiya": {
+       "bestFor": "Business deals, financial transactions, trade, and career moves",
+       "element": "Air",
+       "id": 3,
+       "lord": "Mercury",
+       "meaning": "Gain - The period of profit",
+       "name": "Labh",
+       "summary": "Labh Choghadiya is ruled by Mercury, the planet of commerce and communication. This is the ideal time for business activities, financial transactions, and negotiations. Deals struck during this period tend to be profitable.",
+       "vpiType": "good"
+      },
+      "duration": 102.52916666666667,
+      "end": "2026-12-26T13:44:12.750Z",
+      "endsAt": "2026-12-26T19:14:12+05:30",
+      "id": 1,
+      "isDay": false,
+      "recommendations": [
+       "Business activities",
+       "Financial transactions",
+       "Starting new ventures",
+       "Property dealings",
+       "Trade and commerce",
+       "Career-related activities"
+      ],
+      "start": "2026-12-26T12:01:41.000Z",
+      "startsAt": "2026-12-26T17:31:41+05:30"
+     },
+     {
+      "avoid": [
+       "Auspicious ceremonies",
+       "Marriage",
+       "New ventures",
+       "Important decisions",
+       "Travel"
+      ],
+      "choghadiya": {
+       "bestFor": "Government work, meeting officials, and administrative tasks",
+       "element": "Fire",
+       "id": 7,
+       "lord": "Sun",
+       "meaning": "Anxiety - Sun-ruled period",
+       "name": "Udveg",
+       "summary": "Udveg Choghadiya is ruled by the Sun and can bring restlessness and anxiety. However, it is suitable for government-related work and dealing with authorities. The Sun's energy supports official and administrative matters.",
+       "vpiType": "bad"
+      },
+      "duration": 102.52916666666667,
+      "end": "2026-12-26T15:26:44.500Z",
+      "endsAt": "2026-12-26T20:56:44+05:30",
+      "id": 2,
+      "isDay": false,
+      "recommendations": [
+       "Government related work",
+       "Meeting authorities",
+       "Administrative tasks"
+      ],
+      "start": "2026-12-26T13:44:12.750Z",
+      "startsAt": "2026-12-26T19:14:12+05:30"
+     },
+     {
+      "avoid": [],
+      "choghadiya": {
+       "bestFor": "Religious ceremonies, education, financial planning, and meeting elders",
+       "element": "Earth",
+       "id": 2,
+       "lord": "Jupiter",
+       "meaning": "Auspicious - Blessed by Jupiter",
+       "name": "Shubh",
+       "summary": "Shubh Choghadiya is governed by Jupiter, the planet of wisdom and fortune. This period brings spiritual blessings and is excellent for religious activities, education, and starting ventures that require divine grace. Success comes through righteous means.",
+       "vpiType": "good"
+      },
+      "duration": 102.52916666666667,
+      "end": "2026-12-26T17:09:16.250Z",
+      "endsAt": "2026-12-26T22:39:16+05:30",
+      "id": 3,
+      "isDay": false,
+      "recommendations": [
+       "Religious ceremonies",
+       "Education and learning",
+       "Starting new projects",
+       "Marriage discussions",
+       "Meeting important people",
+       "Financial transactions"
+      ],
+      "start": "2026-12-26T15:26:44.500Z",
+      "startsAt": "2026-12-26T20:56:44+05:30"
+     },
+     {
+      "avoid": [],
+      "choghadiya": {
+       "bestFor": "All auspicious activities, especially new ventures, marriages, and important ceremonies",
+       "element": "Water",
+       "id": 1,
+       "lord": "Moon",
+       "meaning": "Nectar - The most auspicious period",
+       "name": "Amrit",
+       "summary": "Amrit Choghadiya is the most favorable time period, blessed by the Moon. This is the golden hour for initiating important activities. The cosmic energies are perfectly aligned to support new beginnings, marriages, and any significant life events.",
+       "vpiType": "good"
+      },
+      "duration": 102.52916666666667,
+      "end": "2026-12-26T18:51:48.000Z",
+      "endsAt": "2026-12-27T00:21:48+05:30",
+      "id": 4,
+      "isDay": false,
+      "recommendations": [
+       "Starting new ventures",
+       "Signing important documents",
+       "Marriage ceremonies",
+       "Medical procedures",
+       "Learning and education",
+       "Religious activities"
+      ],
+      "start": "2026-12-26T17:09:16.250Z",
+      "startsAt": "2026-12-26T22:39:16+05:30"
+     },
+     {
+      "avoid": [
+       "Starting fixed/stable ventures",
+       "Buying property",
+       "Activities requiring stability"
+      ],
+      "choghadiya": {
+       "bestFor": "Travel, journeys, buying vehicles, and temporary arrangements",
+       "element": "Water",
+       "id": 4,
+       "lord": "Venus",
+       "meaning": "Movement - Good for travel",
+       "name": "Char",
+       "summary": "Char Choghadiya is governed by Venus and is associated with movement and change. This neutral period is particularly suitable for travel and journeys. While not ideal for starting permanent ventures, it supports all forms of movement and short-term activities.",
+       "vpiType": "neutral"
+      },
+      "duration": 102.52916666666667,
+      "end": "2026-12-26T20:34:19.750Z",
+      "endsAt": "2026-12-27T02:04:19+05:30",
+      "id": 5,
+      "isDay": false,
+      "recommendations": [
+       "Travel and journeys",
+       "Moving to new place",
+       "Buying vehicles",
+       "Short trips",
+       "Meeting distant relatives"
+      ],
+      "start": "2026-12-26T18:51:48.000Z",
+      "startsAt": "2026-12-27T00:21:48+05:30"
+     },
+     {
+      "avoid": [
+       "Health-related activities",
+       "Starting new ventures",
+       "Marriage ceremonies",
+       "Important meetings",
+       "Financial decisions"
+      ],
+      "choghadiya": {
+       "bestFor": "Surgical procedures, competitive activities, and confronting challenges",
+       "element": "Fire",
+       "id": 6,
+       "lord": "Mars",
+       "meaning": "Disease - Mars-ruled period",
+       "name": "Rog",
+       "summary": "Rog Choghadiya is governed by Mars and carries aggressive, fiery energy. While generally inauspicious, this period can be used for activities requiring courage, aggression, or dealing with long-standing health issues. Avoid starting new ventures.",
+       "vpiType": "bad"
+      },
+      "duration": 102.52916666666667,
+      "end": "2026-12-26T22:16:51.500Z",
+      "endsAt": "2026-12-27T03:46:51+05:30",
+      "id": 6,
+      "isDay": false,
+      "recommendations": [
+       "Medical treatments for chronic diseases",
+       "Activities requiring aggression",
+       "Defeating enemies"
+      ],
+      "start": "2026-12-26T20:34:19.750Z",
+      "startsAt": "2026-12-27T02:04:19+05:30"
+     },
+     {
+      "avoid": [
+       "Auspicious ceremonies",
+       "New beginnings",
+       "Marriage",
+       "Travel",
+       "Financial decisions",
+       "Medical procedures"
+      ],
+      "choghadiya": {
+       "bestFor": "Only for specific purposes like overcoming enemies or tantric practices",
+       "element": "Earth",
+       "id": 5,
+       "lord": "Saturn",
+       "meaning": "Death/Time - Period of Saturn",
+       "name": "Kaal",
+       "summary": "Kaal Choghadiya is ruled by Saturn and is generally considered inauspicious. However, it can be used for specific activities like dealing with enemies or performing tantric rituals. Most regular activities should be avoided during this time.",
+       "vpiType": "bad"
+      },
+      "duration": 102.52916666666667,
+      "end": "2026-12-26T23:59:23.250Z",
+      "endsAt": "2026-12-27T05:29:23+05:30",
+      "id": 7,
+      "isDay": false,
+      "recommendations": [
+       "Only for Tantric activities",
+       "Overcoming enemies",
+       "Resolving disputes"
+      ],
+      "start": "2026-12-26T22:16:51.500Z",
+      "startsAt": "2026-12-27T03:46:51+05:30"
+     },
+     {
+      "avoid": [],
+      "choghadiya": {
+       "bestFor": "Business deals, financial transactions, trade, and career moves",
+       "element": "Air",
+       "id": 3,
+       "lord": "Mercury",
+       "meaning": "Gain - The period of profit",
+       "name": "Labh",
+       "summary": "Labh Choghadiya is ruled by Mercury, the planet of commerce and communication. This is the ideal time for business activities, financial transactions, and negotiations. Deals struck during this period tend to be profitable.",
+       "vpiType": "good"
+      },
+      "duration": 102.52916666666667,
+      "end": "2026-12-27T01:41:55.000Z",
+      "endsAt": "2026-12-27T07:11:55+05:30",
+      "id": 8,
+      "isDay": false,
+      "recommendations": [
+       "Business activities",
+       "Financial transactions",
+       "Starting new ventures",
+       "Property dealings",
+       "Trade and commerce",
+       "Career-related activities"
+      ],
+      "start": "2026-12-26T23:59:23.250Z",
+      "startsAt": "2026-12-27T05:29:23+05:30"
+     }
+    ],
+    "vapiTimeDetails": {
+     "sunrise": "2026-12-26T01:41:32.000Z",
+     "sunset": "2026-12-26T12:01:41.000Z"
+    }
+   },
+   "hora": {
+    "currentHora": {
+     "associations": {
+      "color": "Green",
+      "direction": "North",
+      "element": "Earth",
+      "gemstone": "Emerald",
+      "metal": "Brass/Bronze"
+     },
+     "avoid": [
+      "Marriage (controversial)",
+      "Long-term commitments when afflicted"
+     ],
+     "duration": 51.67916666666667,
+     "end": "2026-12-26T06:51:36.500Z",
+     "endsAt": "2026-12-26T12:21:36+05:30",
+     "id": 6,
+     "isDay": true,
+     "lord": {
+      "bestFor": "Business transactions, writing, learning, signing contracts, travel",
+      "energy": "Intellectual, communicative, versatile",
+      "id": 6,
+      "name": "Mercury",
+      "summary": "Mercury Hora brings intellectual, communicative energy ideal for business and learning. Mercury's quick-witted influence supports trade, contracts, education, and all forms of communication.",
+      "tip": "Perfect time for intellectual pursuits, negotiations, and any activity requiring clear communication.",
+      "vedic_name": "Budha"
+     },
+     "nature": "neutral",
+     "qualityScore": 5,
+     "start": "2026-12-26T05:59:55.750Z",
+     "startsAt": "2026-12-26T11:29:55+05:30",
+     "suitable": [
+      "Education and learning",
+      "Writing and communication",
+      "Business transactions",
+      "Signing contracts",
+      "Travel",
+      "Meeting friends",
+      "Trade and commerce",
+      "Accounts work",
+      "Starting studies"
+     ]
+    },
+    "guidance": {
+     "currentEnergy": "Intellectual, communicative, versatile",
+     "nextGoodTime": "Next benefic hora: Moon (Chandra) starting at 2026-12-26T06:51:36.500Z",
+     "recommendation": "This is a neutral hora. Proceed with regular activities while being mindful of the planetary influence.",
+     "summary": "You are currently in Mercury (Budha) Hora. Mercury Hora brings intellectual, communicative energy ideal for business and learning. Mercury's quick-witted influence supports trade, contracts, education, and all forms of communication.",
+     "tip": "Perfect time for intellectual pursuits, negotiations, and any activity requiring clear communication."
+    },
+    "hora": [
+     {
+      "associations": {
+       "color": "Black/Dark Blue",
+       "direction": "West",
+       "element": "Air",
+       "gemstone": "Blue Sapphire",
+       "metal": "Iron"
+      },
+      "avoid": [
+       "Starting new ventures",
+       "Marriage",
+       "Travel",
+       "Important meetings",
+       "Signing contracts"
+      ],
+      "duration": 51.67916666666667,
+      "end": "2026-12-26T02:33:12.750Z",
+      "endsAt": "2026-12-26T08:03:12+05:30",
+      "id": 1,
+      "isDay": true,
+      "lord": {
+       "bestFor": "Property matters, agriculture, meditation, long-term investments",
+       "energy": "Serious, disciplined, patient",
+       "id": 1,
+       "name": "Saturn",
+       "summary": "Saturn Hora brings serious, disciplined energy suited for long-term matters. While challenging for quick activities, Saturn's steady influence supports property matters, meditation, and dealings requiring patience.",
+       "tip": "Not ideal for starting new ventures, but excellent for activities requiring discipline and perseverance.",
+       "vedic_name": "Shani"
+      },
+      "nature": "malefic",
+      "qualityScore": 3,
+      "start": "2026-12-26T01:41:32.000Z",
+      "startsAt": "2026-12-26T07:11:32+05:30",
+      "suitable": [
+       "Property matters",
+       "Agriculture",
+       "Mining activities",
+       "Oil and fuel related",
+       "Iron/steel work",
+       "Long-term investments",
+       "Dealing with servants",
+       "Meditation and yoga",
+       "Tantric activities"
+      ]
+     }
+    ],
+    "nextBeneficHora": {
+     "associations": {
+      "color": "White/Silver",
+      "direction": "Northwest",
+      "element": "Water",
+      "gemstone": "Pearl",
+      "metal": "Silver"
+     },
+     "avoid": [
+      "Surgery",
+      "Starting construction",
+      "Harsh activities"
+     ],
+     "duration": 51.67916666666667,
+     "end": "2026-12-26T07:43:17.250Z",
+     "endsAt": "2026-12-26T13:13:17+05:30",
+     "id": 7,
+     "isDay": true,
+     "lord": {
+      "bestFor": "Travel, creative work, agriculture, public dealings, romance",
+      "energy": "Nurturing, intuitive, receptive",
+      "id": 7,
+      "name": "Moon",
+      "summary": "Moon Hora brings nurturing, intuitive energy perfect for emotional matters and creative pursuits. The Moon's gentle influence supports travel, public dealings, and activities involving women and family.",
+      "tip": "Trust your intuition during this hora. It's a good time for activities that require emotional sensitivity.",
+      "vedic_name": "Chandra"
+     },
+     "nature": "benefic",
+     "qualityScore": 8,
+     "start": "2026-12-26T06:51:36.500Z",
+     "startsAt": "2026-12-26T12:21:36+05:30",
+     "suitable": [
+      "Starting journeys",
+      "Agricultural activities",
+      "Water-related work",
+      "Public dealing",
+      "Mother-related matters",
+      "Art and creativity",
+      "Gardening",
+      "Romance"
+     ]
+    },
+    "vapiTimeDetails": {
+     "sunrise": "2026-12-26T01:41:32.000Z",
+     "sunset": "2026-12-26T12:01:41.000Z"
+    },
+    "weekday": {
+     "id": 6,
+     "lord": {
+      "name": "Saturn",
+      "vedic_name": "Shani"
+     },
+     "name": "Saturday"
+    }
+   },
+   "precisionDegraded": true,
+   "precisionNote": "Birth time was not provided, so 12:00 local was assumed — the ascendant, house cusps, and time-sensitive results (nakshatra, dasha) are approximate. Provide an exact birth time for precise results.",
+   "rahu_kaal": {
+    "end": "2026-12-26T05:34:05.375Z",
+    "endsAt": "2026-12-26T11:04:05+05:30",
+    "is_day": true,
+    "start": "2026-12-26T04:16:34.250Z",
+    "startsAt": "2026-12-26T09:46:34+05:30"
+   }
+  },
+  "meta": {
+   "source": "vedika-ephemeris",
+   "engine": "vedika-intelligence",
+   "version": "2.1.0",
+   "birthTimezone": {
+    "value": "+05:30",
+    "source": "inferred_from_coordinates"
+   }
+  }
+ },
+ "numerology": {
+  "success": true,
+  "data": {
+   "birthDate": "1990-06-15",
+   "coreNumbers": {
+    "birthday": {
+     "career": [
+      "Teacher",
+      "Healthcare",
+      "Interior designer",
+      "Chef",
+      "Therapist",
+      "Caregiver"
+     ],
+     "challenges": [
+      "Over-giving",
+      "Martyrdom",
+      "Perfectionism",
+      "Controlling through care"
+     ],
+     "description": "Caretaker, family-oriented, seeks balance. You are the heart of your community.",
+     "keywords": "Responsibility, Nurturing, Harmony",
+     "lifeLesson": "Learn to nurture yourself first before caring for others.",
+     "luckyColors": [
+      "Blue",
+      "Pink",
+      "Rose"
+     ],
+     "luckyNumbers": [
+      6,
+      15,
+      24,
+      33
+     ],
+     "number": 6,
+     "relationships": "Family is everything to you. Ensure you receive as much as you give.",
+     "strengths": [
+      "Nurturing",
+      "Responsibility",
+      "Domestic skills",
+      "Artistic taste",
+      "Compassion"
+     ]
+    },
+    "destiny": {
+     "career": [
+      "Humanitarian",
+      "Healer",
+      "Teacher",
+      "Artist",
+      "Philosopher",
+      "Non-profit work"
+     ],
+     "challenges": [
+      "Aloofness",
+      "Scattered energy",
+      "Emotional distance",
+      "Martyrdom"
+     ],
+     "description": "Universal love, completion cycles, old soul. You are here to serve humanity.",
+     "keywords": "Humanitarianism, Completion, Wisdom",
+     "lifeLesson": "Learn to release the past and embrace new beginnings with wisdom.",
+     "luckyColors": [
+      "Gold",
+      "Yellow",
+      "Bronze"
+     ],
+     "luckyNumbers": [
+      9,
+      18,
+      27,
+      36
+     ],
+     "number": 9,
+     "relationships": "You love unconditionally but need grounding in personal relationships.",
+     "strengths": [
+      "Compassion",
+      "Creativity",
+      "Wisdom",
+      "Generosity",
+      "Global vision"
+     ]
+    },
+    "lifePath": {
+     "career": [
+      "Engineer",
+      "Accountant",
+      "Architect",
+      "Project manager",
+      "Banker",
+      "Builder"
+     ],
+     "challenges": [
+      "Rigidity",
+      "Stubbornness",
+      "Workaholism",
+      "Missing the big picture"
+     ],
+     "description": "Builder, disciplined, methodical approach. You create lasting foundations.",
+     "keywords": "Stability, Structure, Practicality",
+     "lifeLesson": "Learn flexibility and trust that security comes from within.",
+     "luckyColors": [
+      "Green",
+      "Brown",
+      "Grey"
+     ],
+     "luckyNumbers": [
+      4,
+      13,
+      22,
+      31
+     ],
+     "number": 4,
+     "relationships": "You are loyal and dependable but need to balance work with quality time.",
+     "strengths": [
+      "Discipline",
+      "Reliability",
+      "Hard work",
+      "Organization",
+      "Practicality"
+     ]
+    },
+    "maturity": {
+     "career": [
+      "Engineer",
+      "Accountant",
+      "Architect",
+      "Project manager",
+      "Banker",
+      "Builder"
+     ],
+     "challenges": [
+      "Rigidity",
+      "Stubbornness",
+      "Workaholism",
+      "Missing the big picture"
+     ],
+     "description": "Builder, disciplined, methodical approach. You create lasting foundations.",
+     "keywords": "Stability, Structure, Practicality",
+     "lifeLesson": "Learn flexibility and trust that security comes from within.",
+     "luckyColors": [
+      "Green",
+      "Brown",
+      "Grey"
+     ],
+     "luckyNumbers": [
+      4,
+      13,
+      22,
+      31
+     ],
+     "number": 4,
+     "relationships": "You are loyal and dependable but need to balance work with quality time.",
+     "strengths": [
+      "Discipline",
+      "Reliability",
+      "Hard work",
+      "Organization",
+      "Practicality"
+     ]
+    },
+    "personality": {
+     "career": [
+      "Humanitarian",
+      "Healer",
+      "Teacher",
+      "Artist",
+      "Philosopher",
+      "Non-profit work"
+     ],
+     "challenges": [
+      "Aloofness",
+      "Scattered energy",
+      "Emotional distance",
+      "Martyrdom"
+     ],
+     "description": "Universal love, completion cycles, old soul. You are here to serve humanity.",
+     "keywords": "Humanitarianism, Completion, Wisdom",
+     "lifeLesson": "Learn to release the past and embrace new beginnings with wisdom.",
+     "luckyColors": [
+      "Gold",
+      "Yellow",
+      "Bronze"
+     ],
+     "luckyNumbers": [
+      9,
+      18,
+      27,
+      36
+     ],
+     "number": 9,
+     "relationships": "You love unconditionally but need grounding in personal relationships.",
+     "strengths": [
+      "Compassion",
+      "Creativity",
+      "Wisdom",
+      "Generosity",
+      "Global vision"
+     ]
+    },
+    "soulUrge": {
+     "career": [
+      "Humanitarian",
+      "Healer",
+      "Teacher",
+      "Artist",
+      "Philosopher",
+      "Non-profit work"
+     ],
+     "challenges": [
+      "Aloofness",
+      "Scattered energy",
+      "Emotional distance",
+      "Martyrdom"
+     ],
+     "description": "Universal love, completion cycles, old soul. You are here to serve humanity.",
+     "keywords": "Humanitarianism, Completion, Wisdom",
+     "lifeLesson": "Learn to release the past and embrace new beginnings with wisdom.",
+     "luckyColors": [
+      "Gold",
+      "Yellow",
+      "Bronze"
+     ],
+     "luckyNumbers": [
+      9,
+      18,
+      27,
+      36
+     ],
+     "number": 9,
+     "relationships": "You love unconditionally but need grounding in personal relationships.",
+     "strengths": [
+      "Compassion",
+      "Creativity",
+      "Wisdom",
+      "Generosity",
+      "Global vision"
+     ]
+    }
+   },
+   "name": "Asha Rao",
+   "system": "pythagorean"
+  },
+  "meta": {
+   "source": "vedika-ephemeris",
+   "engine": "vedika-intelligence",
+   "version": "2.1.0"
+  }
+ },
+ "dashas": {
+  "success": true,
+  "data": {
+   "current_dasha": {
+    "antar_dasha": {
+     "end_date": "2028-06-29",
+     "planet": "Jupiter",
+     "start_date": "2025-12-17",
+     "vedic_name": "Guru"
+    },
+    "antar_interpretation": {
+     "combined_theme": "Saturn-Jupiter Period",
+     "primary_influence": "Saturn",
+     "secondary_influence": "Jupiter",
+     "summary": "During Shani Maha Dasha with Guru Antar Dasha, the themes of Discipline, Karma, and Transformation combine with Wisdom, Fortune, and Expansion. This creates a unique period of growth and challenges."
+    },
+    "interpretation": {
+     "advice": [
+      "Embrace discipline and routine",
+      "Serve the underprivileged",
+      "Practice patience with delays",
+      "Focus on long-term goals rather than quick gains"
+     ],
+     "areas_of_focus": [
+      "Career building",
+      "Service and duty",
+      "Discipline and structure",
+      "Long-term goals",
+      "Karmic lessons"
+     ],
+     "career": "Hard work is essential and rewarded. Government service, law, agriculture, real estate, oil, iron, and labor-intensive industries are favored. Slow but steady progress. Senior positions through perseverance.",
+     "challenges": [
+      "Delays and obstacles",
+      "Health issues (joints, bones)",
+      "Depression tendency",
+      "Separation from loved ones",
+      "Financial restrictions"
+     ],
+     "health": "Joints, bones, teeth, and chronic conditions need attention. Vata-related disorders common. Regular routine and discipline aid health. Avoid cold exposure.",
+     "opportunities": [
+      "Career stability",
+      "Real estate gains",
+      "Iron/oil businesses",
+      "Long-term investments",
+      "Maturity and wisdom"
+     ],
+     "relationships": "Relationships are tested. Those based on duty and commitment survive. May bring distance from family. Respect for elders increases. Marriage requires patience and commitment.",
+     "remedies": [
+      "Worship Lord Shani or Hanuman on Saturdays",
+      "Wear Blue Sapphire only after proper consultation",
+      "Donate black sesame, oil, iron on Saturdays",
+      "Feed crows and black dogs",
+      "Serve the elderly and disabled"
+     ],
+     "spiritual": "Deep karmic cleansing occurs. Service-oriented spirituality (karma yoga) is emphasized. Understanding of life's deeper purpose. Detachment naturally develops. Shani teaches through challenges.",
+     "summary": "Saturn Maha Dasha (19 years) is a transformative period of discipline, karma, and maturity. Saturn represents work, service, longevity, and life lessons. While often challenging, this period builds character, teaches patience, and rewards hard work. Those with well-placed Saturn benefit greatly.",
+     "theme": "Discipline, Karma, and Transformation"
+    },
+    "maha_dasha": {
+     "end_date": "2028-06-29",
+     "planet": "Saturn",
+     "start_date": "2009-06-29",
+     "vedic_name": "Shani"
+    },
+    "pratyantar_dasha": {
+     "end_date": "2027-01-22",
+     "planet": "Mercury",
+     "start_date": "2026-09-12",
+     "vedic_name": "Budha"
+    }
+   },
+   "dasha_balance": {
+    "days": 14,
+    "elapsed_percentage": 83.11,
+    "months": 0,
+    "planet": "Rahu",
+    "vedic_name": "Rahu",
+    "years": 3
+   },
+   "guidance": {
+    "current_phase": "You are in Saturn (Shani) Maha Dasha",
+    "key_advice": [
+     "Embrace discipline and routine",
+     "Serve the underprivileged",
+     "Practice patience with delays"
+    ],
+    "recommended_remedies": [
+     "Worship Lord Shani or Hanuman on Saturdays",
+     "Wear Blue Sapphire only after proper consultation",
+     "Donate black sesame, oil, iron on Saturdays"
+    ],
+    "theme": "Discipline, Karma, and Transformation",
+    "time_remaining": "1 year, 6 months remaining"
+   },
+   "maha_dasha": [
+    {
+     "antar_dasha": [
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 0.49,
+       "end_date": "1990-12-11",
+       "is_current": false,
+       "planet": "Sun",
+       "start_date": "1990-06-15",
+       "vedic_name": "Surya"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 1.5,
+       "end_date": "1992-06-11",
+       "is_current": false,
+       "planet": "Moon",
+       "start_date": "1990-12-11",
+       "vedic_name": "Chandra"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 1.05,
+       "end_date": "1993-06-29",
+       "is_current": false,
+       "planet": "Mars",
+       "start_date": "1992-06-11",
+       "vedic_name": "Mangal"
+      }
+     ],
+     "dignity": "neutral",
+     "dignity_strength": 1.0,
+     "duration_years": 3.04,
+     "end_date": "1993-06-29",
+     "is_current": false,
+     "planet": "Rahu",
+     "start_date": "1990-06-15",
+     "vedic_name": "Rahu"
+    },
+    {
+     "antar_dasha": [
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 2.13,
+       "end_date": "1995-08-17",
+       "is_current": false,
+       "planet": "Jupiter",
+       "start_date": "1993-06-29",
+       "vedic_name": "Guru"
+      },
+      {
+       "dignity": "own",
+       "dignity_strength": 1.25,
+       "duration_years": 2.53,
+       "end_date": "1998-02-28",
+       "is_current": false,
+       "planet": "Saturn",
+       "start_date": "1995-08-17",
+       "vedic_name": "Shani"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 2.27,
+       "end_date": "2000-06-05",
+       "is_current": false,
+       "planet": "Mercury",
+       "start_date": "1998-02-28",
+       "vedic_name": "Budha"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 0.93,
+       "end_date": "2001-05-11",
+       "is_current": false,
+       "planet": "Ketu",
+       "start_date": "2000-06-05",
+       "vedic_name": "Ketu"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 2.67,
+       "end_date": "2004-01-10",
+       "is_current": false,
+       "planet": "Venus",
+       "start_date": "2001-05-11",
+       "vedic_name": "Shukra"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 0.8,
+       "end_date": "2004-10-29",
+       "is_current": false,
+       "planet": "Sun",
+       "start_date": "2004-01-10",
+       "vedic_name": "Surya"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 1.33,
+       "end_date": "2006-02-28",
+       "is_current": false,
+       "planet": "Moon",
+       "start_date": "2004-10-29",
+       "vedic_name": "Chandra"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 0.93,
+       "end_date": "2007-02-04",
+       "is_current": false,
+       "planet": "Mars",
+       "start_date": "2006-02-28",
+       "vedic_name": "Mangal"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 2.4,
+       "end_date": "2009-06-29",
+       "is_current": false,
+       "planet": "Rahu",
+       "start_date": "2007-02-04",
+       "vedic_name": "Rahu"
+      }
+     ],
+     "dignity": "neutral",
+     "dignity_strength": 1.0,
+     "duration_years": 16.0,
+     "end_date": "2009-06-29",
+     "is_current": false,
+     "planet": "Jupiter",
+     "start_date": "1993-06-29",
+     "vedic_name": "Guru"
+    },
+    {
+     "antar_dasha": [
+      {
+       "dignity": "own",
+       "dignity_strength": 1.25,
+       "duration_years": 3.01,
+       "end_date": "2012-07-02",
+       "is_current": false,
+       "planet": "Saturn",
+       "start_date": "2009-06-29",
+       "vedic_name": "Shani"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 2.69,
+       "end_date": "2015-03-12",
+       "is_current": false,
+       "planet": "Mercury",
+       "start_date": "2012-07-02",
+       "vedic_name": "Budha"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 1.11,
+       "end_date": "2016-04-20",
+       "is_current": false,
+       "planet": "Ketu",
+       "start_date": "2015-03-12",
+       "vedic_name": "Ketu"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 3.17,
+       "end_date": "2019-06-20",
+       "is_current": false,
+       "planet": "Venus",
+       "start_date": "2016-04-20",
+       "vedic_name": "Shukra"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 0.95,
+       "end_date": "2020-06-01",
+       "is_current": false,
+       "planet": "Sun",
+       "start_date": "2019-06-20",
+       "vedic_name": "Surya"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 1.58,
+       "end_date": "2022-01-01",
+       "is_current": false,
+       "planet": "Moon",
+       "start_date": "2020-06-01",
+       "vedic_name": "Chandra"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 1.11,
+       "end_date": "2023-02-10",
+       "is_current": false,
+       "planet": "Mars",
+       "start_date": "2022-01-01",
+       "vedic_name": "Mangal"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 2.85,
+       "end_date": "2025-12-17",
+       "is_current": false,
+       "planet": "Rahu",
+       "start_date": "2023-02-10",
+       "vedic_name": "Rahu"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 2.53,
+       "end_date": "2028-06-29",
+       "is_current": true,
+       "planet": "Jupiter",
+       "start_date": "2025-12-17",
+       "vedic_name": "Guru"
+      }
+     ],
+     "dignity": "own",
+     "dignity_strength": 1.25,
+     "duration_years": 19.0,
+     "end_date": "2028-06-29",
+     "is_current": true,
+     "planet": "Saturn",
+     "start_date": "2009-06-29",
+     "vedic_name": "Shani"
+    },
+    {
+     "antar_dasha": [
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 2.41,
+       "end_date": "2030-11-25",
+       "is_current": false,
+       "planet": "Mercury",
+       "start_date": "2028-06-29",
+       "vedic_name": "Budha"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 0.99,
+       "end_date": "2031-11-23",
+       "is_current": false,
+       "planet": "Ketu",
+       "start_date": "2030-11-25",
+       "vedic_name": "Ketu"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 2.83,
+       "end_date": "2034-09-23",
+       "is_current": false,
+       "planet": "Venus",
+       "start_date": "2031-11-23",
+       "vedic_name": "Shukra"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 0.85,
+       "end_date": "2035-07-30",
+       "is_current": false,
+       "planet": "Sun",
+       "start_date": "2034-09-23",
+       "vedic_name": "Surya"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 1.42,
+       "end_date": "2036-12-28",
+       "is_current": false,
+       "planet": "Moon",
+       "start_date": "2035-07-30",
+       "vedic_name": "Chandra"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 0.99,
+       "end_date": "2037-12-26",
+       "is_current": false,
+       "planet": "Mars",
+       "start_date": "2036-12-28",
+       "vedic_name": "Mangal"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 2.55,
+       "end_date": "2040-07-14",
+       "is_current": false,
+       "planet": "Rahu",
+       "start_date": "2037-12-26",
+       "vedic_name": "Rahu"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 2.27,
+       "end_date": "2042-10-20",
+       "is_current": false,
+       "planet": "Jupiter",
+       "start_date": "2040-07-14",
+       "vedic_name": "Guru"
+      },
+      {
+       "dignity": "own",
+       "dignity_strength": 1.25,
+       "duration_years": 2.69,
+       "end_date": "2045-06-29",
+       "is_current": false,
+       "planet": "Saturn",
+       "start_date": "2042-10-20",
+       "vedic_name": "Shani"
+      }
+     ],
+     "dignity": "neutral",
+     "dignity_strength": 1.0,
+     "duration_years": 17.0,
+     "end_date": "2045-06-29",
+     "is_current": false,
+     "planet": "Mercury",
+     "start_date": "2028-06-29",
+     "vedic_name": "Budha"
+    },
+    {
+     "antar_dasha": [
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 0.41,
+       "end_date": "2045-11-25",
+       "is_current": false,
+       "planet": "Ketu",
+       "start_date": "2045-06-29",
+       "vedic_name": "Ketu"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 1.17,
+       "end_date": "2047-01-25",
+       "is_current": false,
+       "planet": "Venus",
+       "start_date": "2045-11-25",
+       "vedic_name": "Shukra"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 0.35,
+       "end_date": "2047-06-02",
+       "is_current": false,
+       "planet": "Sun",
+       "start_date": "2047-01-25",
+       "vedic_name": "Surya"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 0.58,
+       "end_date": "2048-01-01",
+       "is_current": false,
+       "planet": "Moon",
+       "start_date": "2047-06-02",
+       "vedic_name": "Chandra"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 0.41,
+       "end_date": "2048-05-29",
+       "is_current": false,
+       "planet": "Mars",
+       "start_date": "2048-01-01",
+       "vedic_name": "Mangal"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 1.05,
+       "end_date": "2049-06-17",
+       "is_current": false,
+       "planet": "Rahu",
+       "start_date": "2048-05-29",
+       "vedic_name": "Rahu"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 0.93,
+       "end_date": "2050-05-24",
+       "is_current": false,
+       "planet": "Jupiter",
+       "start_date": "2049-06-17",
+       "vedic_name": "Guru"
+      },
+      {
+       "dignity": "own",
+       "dignity_strength": 1.25,
+       "duration_years": 1.11,
+       "end_date": "2051-07-03",
+       "is_current": false,
+       "planet": "Saturn",
+       "start_date": "2050-05-24",
+       "vedic_name": "Shani"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 0.99,
+       "end_date": "2052-06-29",
+       "is_current": false,
+       "planet": "Mercury",
+       "start_date": "2051-07-03",
+       "vedic_name": "Budha"
+      }
+     ],
+     "dignity": "neutral",
+     "dignity_strength": 1.0,
+     "duration_years": 7.0,
+     "end_date": "2052-06-29",
+     "is_current": false,
+     "planet": "Ketu",
+     "start_date": "2045-06-29",
+     "vedic_name": "Ketu"
+    },
+    {
+     "antar_dasha": [
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 3.33,
+       "end_date": "2055-10-29",
+       "is_current": false,
+       "planet": "Venus",
+       "start_date": "2052-06-29",
+       "vedic_name": "Shukra"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 1.0,
+       "end_date": "2056-10-29",
+       "is_current": false,
+       "planet": "Sun",
+       "start_date": "2055-10-29",
+       "vedic_name": "Surya"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 1.67,
+       "end_date": "2058-06-29",
+       "is_current": false,
+       "planet": "Moon",
+       "start_date": "2056-10-29",
+       "vedic_name": "Chandra"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 1.17,
+       "end_date": "2059-08-29",
+       "is_current": false,
+       "planet": "Mars",
+       "start_date": "2058-06-29",
+       "vedic_name": "Mangal"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 3.0,
+       "end_date": "2062-08-29",
+       "is_current": false,
+       "planet": "Rahu",
+       "start_date": "2059-08-29",
+       "vedic_name": "Rahu"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 2.67,
+       "end_date": "2065-04-29",
+       "is_current": false,
+       "planet": "Jupiter",
+       "start_date": "2062-08-29",
+       "vedic_name": "Guru"
+      },
+      {
+       "dignity": "own",
+       "dignity_strength": 1.25,
+       "duration_years": 3.17,
+       "end_date": "2068-06-29",
+       "is_current": false,
+       "planet": "Saturn",
+       "start_date": "2065-04-29",
+       "vedic_name": "Shani"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 2.83,
+       "end_date": "2071-04-30",
+       "is_current": false,
+       "planet": "Mercury",
+       "start_date": "2068-06-29",
+       "vedic_name": "Budha"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 1.17,
+       "end_date": "2072-06-29",
+       "is_current": false,
+       "planet": "Ketu",
+       "start_date": "2071-04-30",
+       "vedic_name": "Ketu"
+      }
+     ],
+     "dignity": "neutral",
+     "dignity_strength": 1.0,
+     "duration_years": 20.0,
+     "end_date": "2072-06-29",
+     "is_current": false,
+     "planet": "Venus",
+     "start_date": "2052-06-29",
+     "vedic_name": "Shukra"
+    },
+    {
+     "antar_dasha": [
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 0.3,
+       "end_date": "2072-10-16",
+       "is_current": false,
+       "planet": "Sun",
+       "start_date": "2072-06-29",
+       "vedic_name": "Surya"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 0.5,
+       "end_date": "2073-04-17",
+       "is_current": false,
+       "planet": "Moon",
+       "start_date": "2072-10-16",
+       "vedic_name": "Chandra"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 0.35,
+       "end_date": "2073-08-23",
+       "is_current": false,
+       "planet": "Mars",
+       "start_date": "2073-04-17",
+       "vedic_name": "Mangal"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 0.9,
+       "end_date": "2074-07-18",
+       "is_current": false,
+       "planet": "Rahu",
+       "start_date": "2073-08-23",
+       "vedic_name": "Rahu"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 0.8,
+       "end_date": "2075-05-06",
+       "is_current": false,
+       "planet": "Jupiter",
+       "start_date": "2074-07-18",
+       "vedic_name": "Guru"
+      },
+      {
+       "dignity": "own",
+       "dignity_strength": 1.25,
+       "duration_years": 0.95,
+       "end_date": "2076-04-17",
+       "is_current": false,
+       "planet": "Saturn",
+       "start_date": "2075-05-06",
+       "vedic_name": "Shani"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 0.85,
+       "end_date": "2077-02-21",
+       "is_current": false,
+       "planet": "Mercury",
+       "start_date": "2076-04-17",
+       "vedic_name": "Budha"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 0.35,
+       "end_date": "2077-06-29",
+       "is_current": false,
+       "planet": "Ketu",
+       "start_date": "2077-02-21",
+       "vedic_name": "Ketu"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 1.0,
+       "end_date": "2078-06-29",
+       "is_current": false,
+       "planet": "Venus",
+       "start_date": "2077-06-29",
+       "vedic_name": "Shukra"
+      }
+     ],
+     "dignity": "neutral",
+     "dignity_strength": 1.0,
+     "duration_years": 6.0,
+     "end_date": "2078-06-29",
+     "is_current": false,
+     "planet": "Sun",
+     "start_date": "2072-06-29",
+     "vedic_name": "Surya"
+    },
+    {
+     "antar_dasha": [
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 0.83,
+       "end_date": "2079-04-30",
+       "is_current": false,
+       "planet": "Moon",
+       "start_date": "2078-06-29",
+       "vedic_name": "Chandra"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 0.58,
+       "end_date": "2079-11-29",
+       "is_current": false,
+       "planet": "Mars",
+       "start_date": "2079-04-30",
+       "vedic_name": "Mangal"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 1.5,
+       "end_date": "2081-05-30",
+       "is_current": false,
+       "planet": "Rahu",
+       "start_date": "2079-11-29",
+       "vedic_name": "Rahu"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 1.33,
+       "end_date": "2082-09-29",
+       "is_current": false,
+       "planet": "Jupiter",
+       "start_date": "2081-05-30",
+       "vedic_name": "Guru"
+      },
+      {
+       "dignity": "own",
+       "dignity_strength": 1.25,
+       "duration_years": 1.58,
+       "end_date": "2084-04-29",
+       "is_current": false,
+       "planet": "Saturn",
+       "start_date": "2082-09-29",
+       "vedic_name": "Shani"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 1.42,
+       "end_date": "2085-09-28",
+       "is_current": false,
+       "planet": "Mercury",
+       "start_date": "2084-04-29",
+       "vedic_name": "Budha"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 0.58,
+       "end_date": "2086-04-29",
+       "is_current": false,
+       "planet": "Ketu",
+       "start_date": "2085-09-28",
+       "vedic_name": "Ketu"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 1.67,
+       "end_date": "2087-12-29",
+       "is_current": false,
+       "planet": "Venus",
+       "start_date": "2086-04-29",
+       "vedic_name": "Shukra"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 0.5,
+       "end_date": "2088-06-29",
+       "is_current": false,
+       "planet": "Sun",
+       "start_date": "2087-12-29",
+       "vedic_name": "Surya"
+      }
+     ],
+     "dignity": "neutral",
+     "dignity_strength": 1.0,
+     "duration_years": 10.0,
+     "end_date": "2088-06-29",
+     "is_current": false,
+     "planet": "Moon",
+     "start_date": "2078-06-29",
+     "vedic_name": "Chandra"
+    },
+    {
+     "antar_dasha": [
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 0.41,
+       "end_date": "2088-11-25",
+       "is_current": false,
+       "planet": "Mars",
+       "start_date": "2088-06-29",
+       "vedic_name": "Mangal"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 1.05,
+       "end_date": "2089-12-14",
+       "is_current": false,
+       "planet": "Rahu",
+       "start_date": "2088-11-25",
+       "vedic_name": "Rahu"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 0.93,
+       "end_date": "2090-11-19",
+       "is_current": false,
+       "planet": "Jupiter",
+       "start_date": "2089-12-14",
+       "vedic_name": "Guru"
+      },
+      {
+       "dignity": "own",
+       "dignity_strength": 1.25,
+       "duration_years": 1.11,
+       "end_date": "2091-12-29",
+       "is_current": false,
+       "planet": "Saturn",
+       "start_date": "2090-11-19",
+       "vedic_name": "Shani"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 0.99,
+       "end_date": "2092-12-25",
+       "is_current": false,
+       "planet": "Mercury",
+       "start_date": "2091-12-29",
+       "vedic_name": "Budha"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 0.41,
+       "end_date": "2093-05-24",
+       "is_current": false,
+       "planet": "Ketu",
+       "start_date": "2092-12-25",
+       "vedic_name": "Ketu"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 1.17,
+       "end_date": "2094-07-24",
+       "is_current": false,
+       "planet": "Venus",
+       "start_date": "2093-05-24",
+       "vedic_name": "Shukra"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 0.35,
+       "end_date": "2094-11-29",
+       "is_current": false,
+       "planet": "Sun",
+       "start_date": "2094-07-24",
+       "vedic_name": "Surya"
+      },
+      {
+       "dignity": "neutral",
+       "dignity_strength": 1.0,
+       "duration_years": 0.58,
+       "end_date": "2095-06-30",
+       "is_current": false,
+       "planet": "Moon",
+       "start_date": "2094-11-29",
+       "vedic_name": "Chandra"
+      }
+     ],
+     "dignity": "neutral",
+     "dignity_strength": 1.0,
+     "duration_years": 7.0,
+     "end_date": "2095-06-30",
+     "is_current": false,
+     "planet": "Mars",
+     "start_date": "2088-06-29",
+     "vedic_name": "Mangal"
+    }
+   ],
+   "nakshatra": {
+    "id": 24,
+    "lord": "Rahu",
+    "name": "Shatabhisha",
+    "pada": 4
+   }
+  },
+  "meta": {
+   "source": "vedika-ephemeris",
+   "engine": "vedika-intelligence",
+   "version": "2.1.0"
+  }
+ },
+ "unified_match": {
+  "success": true,
+  "data": {
+   "ashtakoota": {
+    "maxScore": 36,
+    "scores": [
+     {
+      "description": "Spiritual compatibility",
+      "koota": "Varna",
+      "maxScore": 1,
+      "obtained": 1.0
+     },
+     {
+      "description": "Dominance compatibility",
+      "koota": "Vasya",
+      "maxScore": 2,
+      "obtained": 2.0
+     },
+     {
+      "description": "Birth star compatibility",
+      "koota": "Tara",
+      "maxScore": 3,
+      "obtained": 3.0
+     },
+     {
+      "description": "Physical compatibility",
+      "koota": "Yoni",
+      "maxScore": 4,
+      "obtained": 1.0
+     },
+     {
+      "description": "Mental compatibility",
+      "koota": "Graha Maitri",
+      "maxScore": 5,
+      "obtained": 5.0
+     },
+     {
+      "description": "Temperament compatibility",
+      "koota": "Gana",
+      "maxScore": 6,
+      "obtained": 6.0
+     },
+     {
+      "description": "Love compatibility",
+      "koota": "Bhakoot",
+      "maxScore": 7,
+      "obtained": 7.0
+     },
+     {
+      "description": "Health compatibility",
+      "koota": "Nadi",
+      "maxScore": 8,
+      "obtained": 8.0
+     }
+    ],
+    "totalScore": 33.0
+   },
+   "dashakoota": {
+    "maxScore": 10,
+    "scores": [
+     {
+      "description": "Good longevity and health compatibility",
+      "koota": "Dina",
+      "maxScore": 3,
+      "obtained": 3,
+      "satisfied": true
+     },
+     {
+      "description": "Same temperament - excellent compatibility",
+      "koota": "Gana",
+      "maxScore": 3,
+      "obtained": 3,
+      "satisfied": true
+     },
+     {
+      "description": "Neutral compatibility",
+      "koota": "Yoni",
+      "maxScore": 4,
+      "obtained": 2,
+      "satisfied": true
+     },
+     {
+      "description": "Excellent rasi compatibility",
+      "koota": "Rasi",
+      "maxScore": 7,
+      "obtained": 7,
+      "satisfied": true
+     },
+     {
+      "description": "Excellent lord compatibility",
+      "koota": "Rasyadhipati",
+      "maxScore": 5,
+      "obtained": 5,
+      "satisfied": true
+     },
+     {
+      "description": "No Rajju dosha - safe match",
+      "koota": "Rajju",
+      "satisfied": true
+     },
+     {
+      "description": "No Vedha dosha - compatible nakshatras",
+      "koota": "Vedha",
+      "satisfied": true
+     },
+     {
+      "description": "Strong mutual attraction",
+      "koota": "Vasya",
+      "maxScore": 2,
+      "obtained": 2,
+      "satisfied": true
+     },
+     {
+      "description": "Mahendra Porutham absent - not a critical factor",
+      "koota": "Mahendra",
+      "satisfied": false
+     },
+     {
+      "description": "Stree Dhirgha absent - minor consideration",
+      "koota": "Stree Dhirgha",
+      "satisfied": false
+     }
+    ],
+    "totalScore": 8
+   },
+   "doshas": [
+    {
+     "cancellationRules": [
+      "For Cancer/Leo lagna, Mars is yogakaraka — not malefic"
+     ],
+     "cancelled": true,
+     "doshaName": "Mangal Dosha",
+     "explanation": "Mangal Dosha present but cancelled by 1 condition(s).",
+     "present": true,
+     "severity": "mild"
+    },
+    {
+     "cancellationRules": [],
+     "cancelled": false,
+     "doshaName": "Nadi Dosha",
+     "explanation": "Nakshatras are different Nadi groups — no Nadi Dosha.",
+     "present": false,
+     "severity": "none"
+    },
+    {
+     "cancellationRules": [],
+     "cancelled": false,
+     "doshaName": "Bhakoot Dosha",
+     "explanation": "Moon signs are compatible — no Bhakoot Dosha.",
+     "present": false,
+     "severity": "none"
+    }
+   ],
+   "frame": {
+    "ayanamsa": "Lahiri",
+    "degrees": 23.727286
+   },
+   "narrative": "Overall compatibility: 92%. Guna Milan: 33/36. Mangal: Dosha present but cancelled — acceptable. Navamsa: 50%. Dasha: mixed. Verdict: Excellent match.",
+   "overallScore": 92,
+   "verdict": "excellent"
+  },
+  "meta": {
+   "source": "vedika-ephemeris",
+   "engine": "vedika-intelligence",
+   "version": "2.1.0"
+  }
+ },
+ "dosha_cancellation": {
+  "success": true,
+  "data": [
+   {
+    "cancellationRules": [
+     "For Cancer/Leo lagna, Mars is yogakaraka — not malefic"
+    ],
+    "cancelled": true,
+    "doshaName": "Mangal Dosha",
+    "explanation": "Mangal Dosha present but cancelled by 1 condition(s).",
+    "present": true,
+    "severity": "mild"
+   },
+   {
+    "cancellationRules": [],
+    "cancelled": false,
+    "doshaName": "Nadi Dosha",
+    "explanation": "Nakshatras are different Nadi groups — no Nadi Dosha.",
+    "present": false,
+    "severity": "none"
+   },
+   {
+    "cancellationRules": [],
+    "cancelled": false,
+    "doshaName": "Bhakoot Dosha",
+    "explanation": "Moon signs are compatible — no Bhakoot Dosha.",
+    "present": false,
+    "severity": "none"
+   }
+  ],
+  "meta": {
+   "source": "vedika-ephemeris",
+   "engine": "vedika-intelligence",
+   "version": "2.1.0"
+  }
+ },
+ "kua": {
+  "success": true,
+  "data": {
+   "auspicious": [
+    "SW",
+    "NW",
+    "W",
+    "NE"
+   ],
+   "birthYear": 1990,
+   "female": {
+    "auspicious": [
+     "SW",
+     "NW",
+     "W",
+     "NE"
+    ],
+    "fuWei": "NE",
+    "group": "West",
+    "huoHai": "S",
+    "inauspicious": [
+     "S",
+     "N",
+     "E",
+     "SE"
+    ],
+    "jueMing": "SE",
+    "kuaNumber": 8,
+    "liuSha": "E",
+    "shengQi": "SW",
+    "tianYi": "NW",
+    "wuGui": "N",
+    "yanNian": "W"
+   },
+   "fuWei": "NE",
+   "gender": "female",
+   "group": "West",
+   "huoHai": "S",
+   "inauspicious": [
+    "S",
+    "N",
+    "E",
+    "SE"
+   ],
+   "jueMing": "SE",
+   "kuaNumber": 8,
+   "liuSha": "E",
+   "male": {
+    "auspicious": [
+     "SE",
+     "E",
+     "S",
+     "N"
+    ],
+    "fuWei": "N",
+    "group": "East",
+    "huoHai": "W",
+    "inauspicious": [
+     "W",
+     "NE",
+     "NW",
+     "SW"
+    ],
+    "jueMing": "SW",
+    "kuaNumber": 1,
+    "liuSha": "NW",
+    "shengQi": "SE",
+    "tianYi": "E",
+    "wuGui": "NE",
+    "yanNian": "S"
+   },
+   "note": "Kua is sex-specific; pick male or female by the person's gender.",
+   "shengQi": "SW",
+   "solarYear": 1990,
+   "source": "Ba Zhai (Eight Mansions / 八宅) — classical East/West group table",
+   "system": "chinese",
+   "tianYi": "NW",
+   "wuGui": "N",
+   "yanNian": "W"
+  },
+  "meta": {
+   "source": "vedika-ephemeris",
+   "engine": "vedika-intelligence",
+   "version": "2.1.0"
+  }
+ },
+ "iching_cast": {
+  "success": true,
+  "data": {
+   "changingLines": [],
+   "hexagram": {
+    "chineseName": "睽",
+    "element": "Fire",
+    "image": "(The trigram representing) fire above, and that for (the waters of) a marsh below, form Khwei. The superior man, in accordance with this, where there is a general agreement, yet admits diversity.",
+    "judgment": "Khwei indicates that, (notwithstanding the condition of things which it denotes), in small matters there will (still) be good success.",
+    "keywords": [
+     "opposition",
+     "difference",
+     "individuality"
+    ],
+    "name": "Opposition",
+    "number": 38,
+    "trigrams": {
+     "lower": "Dui",
+     "upper": "Li"
+    }
+   },
+   "lines": [
+    7,
+    7,
+    8,
+    7,
+    8,
+    7
+   ],
+   "method": "three-coin",
+   "system": "iching"
+  },
+  "meta": {
+   "source": "vedika-ephemeris",
+   "engine": "vedika-intelligence",
+   "version": "2.1.0"
+  }
+ },
+ "iching_daily": {
+  "success": true,
+  "data": {
+   "changingLines": [],
+   "date": "2026-12-25",
+   "hexagram": {
+    "chineseName": "巽",
+    "element": "Wood",
+    "image": "(Two trigrams representing) wind, following each other, form Sun. The superior man, in accordance with this, reiterates his orders, and secures the practice of his affairs.",
+    "judgment": "Sun intimates that (under the conditions which it denotes) there will be some little attainment and progress. There will be advantage in movement onward in whatever direction. It will be advantageous (also) to see the great man.",
+    "keywords": [
+     "penetration",
+     "gentleness",
+     "influence"
+    ],
+    "name": "The Gentle",
+    "number": 57,
+    "trigrams": {
+     "lower": "Xun",
+     "upper": "Xun"
+    }
+   },
+   "lines": [
+    8,
+    7,
+    7,
+    8,
+    7,
+    7
+   ],
+   "monthHexagram": {
+    "chineseName": "復",
+    "endDate": "2027-01-04",
+    "judgment": "Fû indicates that there will be free course and progress (in what it denotes). (The subject of it) finds no one to distress him in his exits and entrances; friends come to him, and no error is committed . He will return and repeat his (proper) course. In seven days comes his return. There will be advantage in whatever direction movement is made.",
+    "monthBranch": "Zi",
+    "monthBranchChinese": "子",
+    "name": "Return",
+    "number": 24,
+    "sovereignSeries": "twelve sovereign hexagrams",
+    "startDate": "2026-12-07",
+    "startsAtTerm": "Da Xue"
+   },
+   "period": "daily",
+   "question": null,
+   "resultingHexagram": null,
+   "seed": null,
+   "system": "iching"
+  },
+  "meta": {
+   "source": "vedika-ephemeris",
+   "engine": "vedika-intelligence",
+   "version": "2.1.0"
+  }
+ },
+ "crystals": {
+  "success": true,
+  "data": {
+   "crystals": [
+    {
+     "chakras": [
+      "heart",
+      "root"
+     ],
+     "color": "red",
+     "description": "King of gemstones. Strengthens Sun energy, leadership, and vitality.",
+     "element": "fire",
+     "hardness": 9.0,
+     "healingProperties": [
+      "passion",
+      "vitality",
+      "courage",
+      "leadership"
+     ],
+     "name": "Ruby",
+     "planets": [
+      "sun",
+      "mars"
+     ],
+     "zodiacSigns": [
+      "leo",
+      "aries",
+      "cancer",
+      "scorpio"
+     ]
+    },
+    {
+     "chakras": [
+      "root",
+      "sacral"
+     ],
+     "color": "red-orange",
+     "description": "Stone of Mars. Strengthens courage, stamina, and physical energy.",
+     "element": "fire",
+     "hardness": 3.5,
+     "healingProperties": [
+      "courage",
+      "energy",
+      "vitality",
+      "protection"
+     ],
+     "name": "Red Coral",
+     "planets": [
+      "mars"
+     ],
+     "zodiacSigns": [
+      "aries",
+      "scorpio"
+     ]
+    }
+   ],
+   "sign": "aries"
+  },
+  "meta": {
+   "source": "vedika-ephemeris",
+   "engine": "vedika-intelligence",
+   "version": "2.1.0"
+  }
+ },
+ "zodiac_animal": {
+  "success": true,
+  "data": {
+   "animal": "Horse",
+   "element": "Metal",
+   "polarity": "Yang",
+   "system": "chinese",
+   "year": 1990
+  },
+  "meta": {
+   "source": "vedika-ephemeris",
+   "engine": "vedika-intelligence",
+   "version": "2.1.0"
+  }
+ },
+ "bazi": {
+  "success": true,
+  "data": {
+   "chart": {
+    "conventions": {
+     "hourMethod": "wu-shu-dun",
+     "lunarYearBoundary": "chinese-new-year",
+     "monthBoundary": "jie-solar-terms",
+     "solarTermClock": "birth-zone-offset",
+     "yearBoundary": "lichun"
+    },
+    "dayMaster": {
+     "chinese": "辛",
+     "element": "Metal",
+     "name": "Xin",
+     "polarity": "Yin"
+    },
+    "dayPillar": {
+     "branch": {
+      "animal": "Pig",
+      "chinese": "亥",
+      "element": "Water",
+      "name": "Hai",
+      "polarity": "Yin"
+     },
+     "hanzi": "辛亥",
+     "hiddenStems": [
+      {
+       "chinese": "壬",
+       "element": "Water",
+       "name": "Ren",
+       "polarity": "Yang",
+       "role": "main",
+       "tenGod": "Hurting Officer (Shang Guan)"
+      },
+      {
+       "chinese": "甲",
+       "element": "Wood",
+       "name": "Jia",
+       "polarity": "Yang",
+       "role": "middle",
+       "tenGod": "Direct Wealth (Zheng Cai)"
+      }
+     ],
+     "label": "Xin Hai",
+     "naYin": "Hairpin Gold (Chai Chuan Jin)",
+     "pinyin": "Xin Hai",
+     "stem": {
+      "chinese": "辛",
+      "element": "Metal",
+      "name": "Xin",
+      "polarity": "Yin"
+     },
+     "tenGod": "Day Master"
+    },
+    "dominantElement": "Water",
+    "elementBalance": {
+     "Earth": 0,
+     "Fire": 3,
+     "Metal": 2,
+     "Water": 3,
+     "Wood": 0
+    },
+    "hourPillar": {
+     "branch": {
+      "animal": "Snake",
+      "chinese": "巳",
+      "element": "Fire",
+      "name": "Si",
+      "polarity": "Yin"
+     },
+     "hanzi": "癸巳",
+     "hiddenStems": [
+      {
+       "chinese": "丙",
+       "element": "Fire",
+       "name": "Bing",
+       "polarity": "Yang",
+       "role": "main",
+       "tenGod": "Direct Officer (Zheng Guan)"
+      },
+      {
+       "chinese": "庚",
+       "element": "Metal",
+       "name": "Geng",
+       "polarity": "Yang",
+       "role": "middle",
+       "tenGod": "Rob Wealth (Jie Cai)"
+      },
+      {
+       "chinese": "戊",
+       "element": "Earth",
+       "name": "Wu",
+       "polarity": "Yang",
+       "role": "residual",
+       "tenGod": "Direct Resource (Zheng Yin)"
+      }
+     ],
+     "label": "Gui Si",
+     "naYin": "Long Flowing Water (Chang Liu Shui)",
+     "pinyin": "Gui Si",
+     "stem": {
+      "chinese": "癸",
+      "element": "Water",
+      "name": "Gui",
+      "polarity": "Yin"
+     },
+     "tenGod": "Eating God (Shi Shen)"
+    },
+    "interactions": {
+     "branchClashes": [
+      "Hai-Si (Liu Chong)"
+     ],
+     "branchSixHarmonies": [],
+     "stemCombinations": []
+    },
+    "jieSolarTerm": "Mang Zhong (Grain in Ear)",
+    "lunarYearPillar": {
+     "branch": {
+      "animal": "Horse",
+      "chinese": "午",
+      "element": "Fire",
+      "name": "Wu",
+      "polarity": "Yang"
+     },
+     "hanzi": "庚午",
+     "hiddenStems": [
+      {
+       "chinese": "丁",
+       "element": "Fire",
+       "name": "Ding",
+       "polarity": "Yin",
+       "role": "main",
+       "tenGod": "Seven Killings (Qi Sha)"
+      },
+      {
+       "chinese": "己",
+       "element": "Earth",
+       "name": "Ji",
+       "polarity": "Yin",
+       "role": "middle",
+       "tenGod": "Indirect Resource (Pian Yin)"
+      }
+     ],
+     "label": "Geng Wu",
+     "naYin": "Roadside Earth (Lu Pang Tu)",
+     "pinyin": "Geng Wu",
+     "stem": {
+      "chinese": "庚",
+      "element": "Metal",
+      "name": "Geng",
+      "polarity": "Yang"
+     },
+     "tenGod": "Rob Wealth (Jie Cai)"
+    },
+    "monthPillar": {
+     "branch": {
+      "animal": "Horse",
+      "chinese": "午",
+      "element": "Fire",
+      "name": "Wu",
+      "polarity": "Yang"
+     },
+     "hanzi": "壬午",
+     "hiddenStems": [
+      {
+       "chinese": "丁",
+       "element": "Fire",
+       "name": "Ding",
+       "polarity": "Yin",
+       "role": "main",
+       "tenGod": "Seven Killings (Qi Sha)"
+      },
+      {
+       "chinese": "己",
+       "element": "Earth",
+       "name": "Ji",
+       "polarity": "Yin",
+       "role": "middle",
+       "tenGod": "Indirect Resource (Pian Yin)"
+      }
+     ],
+     "label": "Ren Wu",
+     "naYin": "Willow Wood (Yang Liu Mu)",
+     "pinyin": "Ren Wu",
+     "stem": {
+      "chinese": "壬",
+      "element": "Water",
+      "name": "Ren",
+      "polarity": "Yang"
+     },
+     "tenGod": "Hurting Officer (Shang Guan)"
+    },
+    "solarTermLongitude": 83.85,
+    "solarYearPillar": {
+     "branch": {
+      "animal": "Horse",
+      "chinese": "午",
+      "element": "Fire",
+      "name": "Wu",
+      "polarity": "Yang"
+     },
+     "hanzi": "庚午",
+     "hiddenStems": [
+      {
+       "chinese": "丁",
+       "element": "Fire",
+       "name": "Ding",
+       "polarity": "Yin",
+       "role": "main",
+       "tenGod": "Seven Killings (Qi Sha)"
+      },
+      {
+       "chinese": "己",
+       "element": "Earth",
+       "name": "Ji",
+       "polarity": "Yin",
+       "role": "middle",
+       "tenGod": "Indirect Resource (Pian Yin)"
+      }
+     ],
+     "label": "Geng Wu",
+     "naYin": "Roadside Earth (Lu Pang Tu)",
+     "pinyin": "Geng Wu",
+     "stem": {
+      "chinese": "庚",
+      "element": "Metal",
+      "name": "Geng",
+      "polarity": "Yang"
+     },
+     "tenGod": "Rob Wealth (Jie Cai)"
+    },
+    "yearPillar": {
+     "branch": {
+      "animal": "Horse",
+      "chinese": "午",
+      "element": "Fire",
+      "name": "Wu",
+      "polarity": "Yang"
+     },
+     "hanzi": "庚午",
+     "hiddenStems": [
+      {
+       "chinese": "丁",
+       "element": "Fire",
+       "name": "Ding",
+       "polarity": "Yin",
+       "role": "main",
+       "tenGod": "Seven Killings (Qi Sha)"
+      },
+      {
+       "chinese": "己",
+       "element": "Earth",
+       "name": "Ji",
+       "polarity": "Yin",
+       "role": "middle",
+       "tenGod": "Indirect Resource (Pian Yin)"
+      }
+     ],
+     "label": "Geng Wu",
+     "naYin": "Roadside Earth (Lu Pang Tu)",
+     "pinyin": "Geng Wu",
+     "stem": {
+      "chinese": "庚",
+      "element": "Metal",
+      "name": "Geng",
+      "polarity": "Yang"
+     },
+     "tenGod": "Rob Wealth (Jie Cai)"
+    }
+   },
+   "system": "chinese"
+  },
+  "meta": {
+   "source": "vedika-ephemeris",
+   "engine": "vedika-intelligence",
+   "version": "2.1.0"
+  }
+ },
+ "body_graph": {
+  "success": true,
+  "data": {
+   "activationTable": {
+    "design": [
+     {
+      "base": 4,
+      "center": "SolarPlexus",
+      "color": 3,
+      "degreeInSign": 25.85,
+      "gate": 36,
+      "gateName": "Darkening of Light",
+      "iChingHexagram": 36,
+      "line": 4,
+      "longitude": 355.85,
+      "planet": "Sun",
+      "side": "Design",
+      "tone": 4,
+      "zodiacSign": "Pisces"
+     }
+    ],
+    "personality": [
+     {
+      "base": 1,
+      "center": "Throat",
+      "color": 2,
+      "degreeInSign": 23.85,
+      "gate": 12,
+      "gateName": "Standstill",
+      "iChingHexagram": 12,
+      "line": 2,
+      "longitude": 83.85,
+      "planet": "Sun",
+      "side": "Personality",
+      "tone": 6,
+      "zodiacSign": "Gemini"
+     }
+    ]
+   },
+   "activeChannels": [
+    {
+     "fromCenter": "G",
+     "gates": [
+      13,
+      33
+     ],
+     "id": "13-33",
+     "name": "The Prodigal",
+     "toCenter": "Throat",
+     "type": "Collective"
+    }
+   ],
+   "activeGates": [
+    {
+     "center": "Throat",
+     "color": 2,
+     "iChingHexagram": 12,
+     "line": 2,
+     "name": "Standstill",
+     "number": 12
+    },
+    {
+     "center": "Ajna",
+     "color": 2,
+     "iChingHexagram": 11,
+     "line": 2,
+     "name": "Peace",
+     "number": 11
+    },
+    {
+     "center": "SolarPlexus",
+     "color": 3,
+     "iChingHexagram": 36,
+     "line": 4,
+     "name": "Darkening of Light",
+     "number": 36
+    },
+    {
+     "center": "SolarPlexus",
+     "color": 3,
+     "iChingHexagram": 6,
+     "line": 4,
+     "name": "Conflict",
+     "number": 6
+    },
+    {
+     "center": "Root",
+     "color": 4,
+     "iChingHexagram": 19,
+     "line": 1,
+     "name": "Approach",
+     "number": 19
+    },
+    {
+     "center": "Throat",
+     "color": 4,
+     "iChingHexagram": 33,
+     "line": 1,
+     "name": "Retreat",
+     "number": 33
+    },
+    {
+     "center": "G",
+     "color": 4,
+     "iChingHexagram": 13,
+     "line": 3,
+     "name": "Fellowship",
+     "number": 13
+    },
+    {
+     "center": "G",
+     "color": 4,
+     "iChingHexagram": 7,
+     "line": 3,
+     "name": "The Army",
+     "number": 7
+    },
+    {
+     "center": "Head",
+     "color": 1,
+     "iChingHexagram": 63,
+     "line": 1,
+     "name": "After Completion",
+     "number": 63
+    },
+    {
+     "center": "Ajna",
+     "color": 4,
+     "iChingHexagram": 43,
+     "line": 6,
+     "name": "Breakthrough",
+     "number": 43
+    },
+    {
+     "center": "Throat",
+     "color": 3,
+     "iChingHexagram": 20,
+     "line": 6,
+     "name": "Contemplation",
+     "number": 20
+    },
+    {
+     "center": "G",
+     "color": 4,
+     "iChingHexagram": 2,
+     "line": 6,
+     "name": "The Receptive",
+     "number": 2
+    },
+    {
+     "center": "Heart",
+     "color": 3,
+     "iChingHexagram": 21,
+     "line": 2,
+     "name": "Biting Through",
+     "number": 21
+    },
+    {
+     "center": "Root",
+     "color": 6,
+     "iChingHexagram": 41,
+     "line": 2,
+     "name": "Decrease",
+     "number": 41
+    },
+    {
+     "center": "Root",
+     "color": 5,
+     "iChingHexagram": 53,
+     "line": 1,
+     "name": "Development",
+     "number": 53
+    },
+    {
+     "center": "G",
+     "color": 3,
+     "iChingHexagram": 15,
+     "line": 4,
+     "name": "Modesty",
+     "number": 15
+    },
+    {
+     "center": "Head",
+     "color": 4,
+     "iChingHexagram": 61,
+     "line": 4,
+     "name": "Inner Truth",
+     "number": 61
+    },
+    {
+     "center": "Root",
+     "color": 4,
+     "iChingHexagram": 58,
+     "line": 5,
+     "name": "The Joyous",
+     "number": 58
+    },
+    {
+     "center": "Root",
+     "color": 4,
+     "iChingHexagram": 38,
+     "line": 5,
+     "name": "Opposition",
+     "number": 38
+    },
+    {
+     "center": "G",
+     "color": 2,
+     "iChingHexagram": 1,
+     "line": 3,
+     "name": "The Creative",
+     "number": 1
+    }
+   ],
+   "authority": "Self-Projected",
+   "bodygraphSvg": "(drawing left out)",
+   "definedCenters": [
+    {
+     "defined": true,
+     "gates": [
+      12,
+      33,
+      20
+     ],
+     "name": "Throat",
+     "theme": "Consistent communication"
+    },
+    {
+     "defined": true,
+     "gates": [
+      13,
+      7,
+      2,
+      15,
+      1
+     ],
+     "name": "G",
+     "theme": "Fixed identity/direction"
+    }
+   ],
+   "definition": "Single Definition",
+   "designSun": {
+    "center": "SolarPlexus",
+    "color": 3,
+    "iChingHexagram": 36,
+    "line": 4,
+    "name": "Darkening of Light",
+    "number": 36
+   },
+   "incarnationCross": "Right Angle Cross of Standstill (12/11 | 36/6)",
+   "personalitySun": {
+    "center": "Throat",
+    "color": 2,
+    "iChingHexagram": 12,
+    "line": 2,
+    "name": "Standstill",
+    "number": 12
+   },
+   "profile": {
+    "description": "Natural talent recognized by others",
+    "line1": 2,
+    "line2": 4,
+    "name": "Hermit / Opportunist"
+   },
+   "strategy": "Wait for the invitation",
+   "system": "human-design",
+   "type": "Projector",
+   "undefinedCenters": [
+    {
+     "defined": false,
+     "gates": [
+      63,
+      61
+     ],
+     "name": "Head",
+     "theme": "Amplified inspiration"
+    },
+    {
+     "defined": false,
+     "gates": [
+      11,
+      43
+     ],
+     "name": "Ajna",
+     "theme": "Open-minded"
+    },
+    {
+     "defined": false,
+     "gates": [
+      21
+     ],
+     "name": "Heart",
+     "theme": "No need to prove"
+    },
+    {
+     "defined": false,
+     "gates": [],
+     "name": "Sacral",
+     "theme": "No consistent energy"
+    },
+    {
+     "defined": false,
+     "gates": [
+      36,
+      6
+     ],
+     "name": "SolarPlexus",
+     "theme": "Emotional amplifier"
+    },
+    {
+     "defined": false,
+     "gates": [],
+     "name": "Spleen",
+     "theme": "Amplified fears"
+    },
+    {
+     "defined": false,
+     "gates": [
+      19,
+      41,
+      53,
+      58,
+      38
+     ],
+     "name": "Root",
+     "theme": "Amplified pressure"
+    }
+   ]
+  },
+  "meta": {
+   "source": "vedika-ephemeris",
+   "engine": "vedika-intelligence",
+   "version": "2.1.0"
+  }
+ },
+ "hd_type": {
+  "success": true,
+  "data": {
+   "notSelfTheme": "Bitterness",
+   "signature": "Success",
+   "strategy": "Wait for the invitation",
+   "system": "human-design",
+   "type": "Projector"
+  },
+  "meta": {
+   "source": "vedika-ephemeris",
+   "engine": "vedika-intelligence",
+   "version": "2.1.0"
+  }
+ },
+ "mantra": {
+  "success": true,
+  "data": [
+   {
+    "bestDay": "Sunday",
+    "deity": "Lord Rama",
+    "direction": "East",
+    "mantra": "Om Hraam Hreem Hraum Sah Suryaya Namah",
+    "planet": "Sun",
+    "repetitions": 7000
+   }
+  ],
+  "meta": {
+   "source": "vedika-ephemeris",
+   "engine": "vedika-intelligence",
+   "version": "2.1.0"
+  }
+ },
+ "deity": {
+  "success": true,
+  "data": {
+   "ishtaDevata": {
+    "atmakaraka": "Venus",
+    "deity": "Goddess Durga",
+    "derivedFrom": "Atmakaraka Venus at 24.7 deg Aries -> Navamsa Scorpio",
+    "navamsaSign": "Scorpio"
+   },
+   "mantra": {
+    "bestDay": "Sunday",
+    "mantra": "Om Hraam Hreem Hraum Sah Suryaya Namah",
+    "planet": "Sun",
+    "reason": "Sun is weak in chart - strengthening recommended",
+    "repetitions": 7000
+   },
+   "meditation": {
+    "description": "Alternate nostril breathing (Nadi Shodhana)",
+    "element": "Air",
+    "meditationType": "Pranayama (Breath Work)",
+    "moonSign": "Aquarius"
+   },
+   "spiritualHouses": [
+    {
+     "domain": "Past-life merit (Purva Punya)",
+     "house": 5,
+     "lord": "Jupiter",
+     "sign": "Sagittarius"
+    },
+    {
+     "domain": "Dharma & higher learning",
+     "house": 9,
+     "lord": "Mars",
+     "sign": "Aries"
+    },
+    {
+     "domain": "Moksha & spiritual liberation",
+     "house": 12,
+     "lord": "Moon",
+     "sign": "Cancer"
+    }
+   ]
+  },
+  "meta": {
+   "source": "vedika-ephemeris",
+   "engine": "vedika-intelligence",
+   "version": "2.1.0"
+  }
+ },
+ "past_life": {
+  "success": true,
+  "data": {
+   "d60Insight": "Full D60 (Shashtiamsa) analysis available via /v2/astrology/shashtiamsa",
+   "karmicLesson": "Nurture emotional bonds and family",
+   "ketuHouse": 12,
+   "ketuSign": "Cancer",
+   "pastLifeTheme": "Authoritarian / emotionally cold",
+   "rahuHouse": 6,
+   "rahuSign": "Capricorn",
+   "summary": "Rahu in Capricorn, Ketu in Cancer. Authoritarian / emotionally cold. Lesson: Nurture emotional bonds and family."
+  },
+  "meta": {
+   "source": "vedika-ephemeris",
+   "engine": "vedika-intelligence",
+   "version": "2.1.0"
+  }
+ },
+ "health": {
+  "success": true,
+  "data": {
+   "debilitatedPlanets": [],
+   "healingPeriods": [
+    {
+     "advice": "Best period for treatments, surgeries, and health recovery",
+     "description": "Jupiter transit through benefic houses (1,5,9)",
+     "planet": "Jupiter"
+    },
+    {
+     "advice": "Good for rejuvenation, spa therapies, and hormone balance",
+     "description": "Venus transit favoring comfort and healing",
+     "planet": "Venus"
+    }
+   ],
+   "system": "health-astrology",
+   "vulnerabilities": [
+    {
+     "bodyArea": "Knees & Bones",
+     "bodyParts": [
+      "arthritis",
+      "knee problems",
+      "dental issues"
+     ],
+     "description": "6th house in Capricorn: prone to arthritis",
+     "house": 6,
+     "severity": "moderate",
+     "source": "6th House"
+    },
+    {
+     "bodyArea": "Feet & Lymphatic",
+     "bodyParts": [
+      "foot problems",
+      "allergies",
+      "immune sensitivity"
+     ],
+     "description": "8th house in Pisces: watch for foot problems",
+     "house": 8,
+     "severity": "high",
+     "source": "8th House"
+    },
+    {
+     "bodyArea": "blood",
+     "bodyParts": [
+      "blood",
+      "muscles",
+      "head",
+      "marrow",
+      "adrenals"
+     ],
+     "description": "Mars in 8th house stresses blood",
+     "house": 8,
+     "severity": "high",
+     "source": "Mars in house 8"
+    },
+    {
+     "bodyArea": "bones",
+     "bodyParts": [
+      "bones",
+      "teeth",
+      "knees",
+      "joints",
+      "chronic conditions"
+     ],
+     "description": "Saturn in 6th house stresses bones",
+     "house": 6,
+     "severity": "moderate",
+     "source": "Saturn in house 6"
+    },
+    {
+     "bodyArea": "phobias",
+     "bodyParts": [
+      "phobias",
+      "mysterious ailments",
+      "skin disorders",
+      "infections"
+     ],
+     "description": "Rahu in 6th house stresses phobias",
+     "house": 6,
+     "severity": "moderate",
+     "source": "Rahu in house 6"
+    }
+   ]
+  },
+  "meta": {
+   "source": "vedika-ephemeris",
+   "engine": "vedika-intelligence",
+   "version": "2.1.0"
+  }
+ },
+ "career": {
+  "success": true,
+  "data": {
+   "careerIndicators": [
+    {
+     "house": 10,
+     "planet": "Mercury",
+     "role": "Communication, IT, or commerce"
+    }
+   ],
+   "careerTiming": [
+    {
+     "influence": "New opportunities through networking",
+     "period": "Q1",
+     "rating": 7
+    },
+    {
+     "influence": "Potential leadership role or promotion",
+     "period": "Q2",
+     "rating": 9
+    },
+    {
+     "influence": "Jupiter transit favoring career expansion",
+     "period": "Q3",
+     "rating": 8
+    },
+    {
+     "influence": "Saturn stability - consolidation phase",
+     "period": "Q4",
+     "rating": 6
+    }
+   ],
+   "houseAnalysis": [
+    {
+     "area": "Wealth & Speech",
+     "house": 2,
+     "impact": "Earning capacity, accumulated wealth",
+     "lord": "Mercury",
+     "sign": "Virgo"
+    },
+    {
+     "area": "Service & Routine",
+     "house": 6,
+     "impact": "Daily work environment, competitors",
+     "lord": "Saturn",
+     "sign": "Capricorn"
+    },
+    {
+     "area": "Partnerships",
+     "house": 7,
+     "impact": "Business partnerships, contracts",
+     "lord": "Saturn",
+     "sign": "Aquarius"
+    },
+    {
+     "area": "Career & Status",
+     "house": 10,
+     "impact": "Primary profession, public image",
+     "lord": "Venus",
+     "sign": "Taurus"
+    },
+    {
+     "area": "Gains & Networks",
+     "house": 11,
+     "impact": "Income from profession, aspirations",
+     "lord": "Mercury",
+     "sign": "Gemini"
+    }
+   ],
+   "lagnaSign": "Leo",
+   "primaryCareers": [
+    "Arts",
+    "Entertainment",
+    "Fashion",
+    "Luxury goods",
+    "Diplomacy"
+   ],
+   "secondaryCareers": [
+    "Spirituality",
+    "Research",
+    "Metaphysics"
+   ],
+   "system": "career-astrology",
+   "tenthHouseSign": "Taurus",
+   "tenthLord": "Venus",
+   "workStyle": "Creative and social - needs beauty and harmony in work"
+  },
+  "meta": {
+   "source": "vedika-ephemeris",
+   "engine": "vedika-intelligence",
+   "version": "2.1.0"
+  }
+ }
+}

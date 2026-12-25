@@ -76,7 +76,7 @@ def api(*replies):
 def test_a_question_can_search_the_web(question):
     with api((200, {"success": True, "response": "At 4.", "webSearch": SEARCHED})) as (client, seen):
         answer = client.ask_question(question, BIRTH, speed="pro-ultra", web_search=True)
-    assert seen[0][2] == {"question": question, "birthDetails": BIRTH, "language": "en", "speed": "pro-ultra", "webSearch": True}
+    assert seen[0][2] == {"question": question, "birthDetails": BIRTH, "speed": "pro-ultra", "webSearch": True}
     assert answer.web_search == SEARCHED
 
 
@@ -88,7 +88,7 @@ def test_your_own_instructions_go_out_as_written_and_an_empty_one_is_still_sent(
         )
         client.ask_question("q", BIRTH, system_prompt="", web_search=False)
         answer = client.ask_question("q", BIRTH)
-    plain = {"question": "q", "birthDetails": BIRTH, "language": "en"}
+    plain = {"question": "q", "birthDetails": BIRTH}
     assert seen[0][2] == {
         **plain, "systemPrompt": "Answer in two lines.", "promptSystem": "kp", "responseFormat": "json_schema", "responseSchema": schema,
     }
@@ -103,7 +103,7 @@ def test_a_stream_sends_every_option_and_names_what_the_search_found():
         include_remedies=False, category="career", system_prompt="Be brief.", prompt_system="kp",
     )
     sent = {
-        "question": "q", "birthDetails": BIRTH, "language": "en", "speed": "pro-ultra", "webSearch": True, "thinkingSummary": True,
+        "question": "q", "birthDetails": BIRTH, "speed": "pro-ultra", "webSearch": True, "thinkingSummary": True,
         "system": "kp", "partnerBirthDetails": BIRTH, "includeRemedies": False, "category": "career", "systemPrompt": "Be brief.", "promptSystem": "kp",
     }
     with api((200, STREAM)) as (client, seen):
@@ -151,7 +151,7 @@ def test_a_count_sends_the_question_as_an_ask_would_and_is_tried_again_because_i
         count = client.count_tokens("मेरा करियर?", speed="pro-ultra", conversation_id="conv_1", system_prompt="Be brief.")
     assert (count["inputTokens"], count["savedChatMessages"]) == (812, 6)
     body = {
-        "question": "मेरा करियर?", "language": "en", "speed": "pro-ultra", "conversationId": "conv_1", "systemPrompt": "Be brief.",
+        "question": "मेरा करियर?", "speed": "pro-ultra", "conversationId": "conv_1", "systemPrompt": "Be brief.",
     }
     assert seen == [("POST", "/api/v1/models/count-tokens", body)] * 2
 

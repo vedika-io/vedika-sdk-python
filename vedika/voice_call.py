@@ -21,10 +21,14 @@ def voice_call_body(
     conversation_id: Optional[str] = None,
     birth: Optional[Dict[str, Any]] = None,
     ttl_seconds: Optional[int] = None,
+    agent: Optional[str] = None,
+    voice: Optional[str] = None,
+    model: Optional[str] = None,
+    speed: Optional[float] = None,
 ) -> Dict[str, Any]:
     """The JSON body of a live voice call link request: camelCase keys, unset fields left out.
 
-    The API refuses any field it does not know, so only these five are ever sent.
+    The API refuses any field it does not know, so only these nine are ever sent.
     """
     fields = {
         "tier": tier,
@@ -32,6 +36,10 @@ def voice_call_body(
         "conversationId": conversation_id,
         "birth": birth,
         "ttlSeconds": ttl_seconds,
+        "agent": agent,
+        "voice": voice,
+        "model": model,
+        "speed": speed,
     }
     return {name: value for name, value in fields.items() if value is not None}
 
@@ -88,6 +96,10 @@ class VoiceCallMixin:
         conversation_id: Optional[str] = None,
         birth: Optional[Dict[str, Any]] = None,
         ttl_seconds: Optional[int] = None,
+        agent: Optional[str] = None,
+        voice: Optional[str] = None,
+        model: Optional[str] = None,
+        speed: Optional[float] = None,
     ) -> Dict[str, Any]:
         """
         Make a live voice call link.
@@ -104,10 +116,16 @@ class VoiceCallMixin:
             conversation_id: Continue an existing voice conversation
             birth: Birth details (datetime, latitude, longitude) for chart-bound answers
             ttl_seconds: How long the link works, 60 to 3600 (default 1800)
+            agent: Id of a saved agent of your account
+            voice: Voice id from ``GET /api/v1/voice/voices``; it names its tier
+            model: Speech model id from ``GET /api/v1/voice/models``
+            speed: 0.7 to 1.2, 1 is the usual pace; only for a model that offers it
 
         Returns:
             The link: ``url``, ``token``, ``room``, ``expiresAt`` and ``tier``. Treat the token
             as a credential and do not log it.
         """
-        body = voice_call_body(tier, language, conversation_id, birth, ttl_seconds)
+        body = voice_call_body(
+            tier, language, conversation_id, birth, ttl_seconds, agent, voice, model, speed
+        )
         return self._request("POST", VOICE_CALL_PATH, data=body)

@@ -29,7 +29,8 @@ def test_six_images_or_a_file_path_are_refused_before_sending():
     client = VedikaClient(api_key="vk_test_local")
     with mock.patch.object(client, "_request") as send:
         with pytest.raises(InvalidInputError):
-            client.ask_question("q", BIRTH, images=["https://example.com/a.jpg"] * 6)
+            # test-change-ok: the limit moved to the model API's own
+            client.ask_question("q", BIRTH, images=["https://example.com/a.jpg"] * 601)
         with pytest.raises(InvalidInputError):
             client.ask_question("q", BIRTH, images=["./kundli.jpg"])
     send.assert_not_called()

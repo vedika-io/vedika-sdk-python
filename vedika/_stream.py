@@ -19,7 +19,7 @@ from .exceptions import NetworkError, TimeoutError, VedikaAPIError
 _KNOWN = frozenset(
     {
         "started", "step", "stage_started", "stage_completed", "progress", "safety", "thinking_progress",
-        "clause", "thinking_summary", "chart", "card", "answer_limited", "tool_use", "ask_user",
+        "clause", "thinking_summary", "chart", "card", "file", "answer_limited", "tool_use_delta", "tool_use", "ask_user",
         "completed", "billing_completed", "billing_error", "web_search", "data_sources", "error",
     }
 )
@@ -93,7 +93,9 @@ class StreamEvent:
     ``step``, ``stage_started``, ``stage_completed``, ``progress``, ``safety``
     (support text to show at once and keep on screen, in
     ``data["metadata"]["safety"]["supportCard"]``), ``thinking_progress``, ``clause``,
-    ``thinking_summary``, ``chart``, ``card``, ``answer_limited``, ``tool_use``,
+    ``thinking_summary``, ``chart``, ``card``, ``file``, ``answer_limited``, ``tool_use_delta``
+    (``id``, ``name`` and ``partialJson``, a tool's input as it is written; run
+    calls only from ``tool_use``), ``tool_use``,
     ``ask_user``, ``completed``, ``billing_completed``, ``billing_error``,
     ``web_search``, ``data_sources`` and ``error``. ``data`` is the parsed
     JSON (an :class:`AskUser` for ``ask_user``), or the raw text when the frame
@@ -133,15 +135,24 @@ class FinalAnswer:
     billing: Optional[Dict[str, Any]] = None
     request_id: Optional[str] = None
     #: Set when the model called your tools instead of finishing: ``stopReason``,
-    #: ``toolTurnId`` and ``toolUses`` (each ``id``, ``name`` and ``input``).
+    #: ``toolTurnId`` and ``toolUses`` (each ``id``, ``name`` and ``input``, and
+    #: ``toolsetName`` for a call of a toolset).
     tool_calls: Optional[Dict[str, Any]] = None
-    #: The charts the turn drew (``type``, ``title``, ``alt``, ``mimeType``, ``dataUrl``).
+    #: With ``show``: the pictures the turn drew (``type``, ``title``, ``alt``, ``mimeType``, ``dataUrl``).
     charts: List[Dict[str, Any]] = field(default_factory=list)
     #: With ``web_search=True``: ``searches``, ``pagesRead``, ``priceUsd``,
     #: ``usageUncertain`` and ``sources`` (each ``url`` and ``title``).
     web_search: Optional[Dict[str, Any]] = None
     #: With ``thinking_summary=True``: a short note on how the model reasoned, when the turn had one.
     thinking_summary: Optional[str] = None
+    #: With ``show``: the cards the turn chose to show, each ``tool`` and ``data``.
+    cards: List[Dict[str, Any]] = field(default_factory=list)
+    #: With ``show=["file"]``: the files the turn made. Each is ``format``
+    #: ("excel" with ``title``, ``columns`` and ``rows``, or "word" with ``title``
+    #: and ``text`` in markdown). Your app builds the file.
+    files: List[Dict[str, Any]] = field(default_factory=list)
+    #: Set when the answer was written at a limit, so it may be less complete. ``reason`` says which.
+    answer_limited: Optional[Dict[str, Any]] = None
 
 
 def parse_stream_event(event: str, data: str) -> StreamEvent:
@@ -209,6 +220,9 @@ class QuestionStream:
         self._ask: Optional[AskUser] = None
         self._calls: Optional[Dict[str, Any]] = None
         self._charts: List[Dict[str, Any]] = []
+        self._cards: List[Dict[str, Any]] = []
+        self._files: List[Dict[str, Any]] = []
+        self._limited: Optional[Dict[str, Any]] = None
         self._web_search: Optional[Dict[str, Any]] = None
         self._thinking_summary: Optional[str] = None
         self._billing: Optional[Dict[str, Any]] = None
@@ -239,6 +253,12 @@ class QuestionStream:
             self._calls = event.data
         elif event.type == "chart" and isinstance(event.data, dict):
             self._charts.append(event.data)
+        elif event.type == "card" and isinstance(event.data, dict):
+            self._cards.append(event.data)
+        elif event.type == "file" and isinstance(event.data, dict):
+            self._files.append(event.data)
+        elif event.type == "answer_limited" and isinstance(event.data, dict):
+            self._limited = event.data
         elif event.type == "web_search" and isinstance(event.data, dict):
             self._web_search = event.data
         elif event.type == "thinking_summary" and isinstance(event.data, dict):
@@ -257,13 +277,16 @@ class QuestionStream:
 
     def final_answer(self) -> FinalAnswer:
         """Read the stream to the end and return the answer. Raises
-        :class:`VedikaAPIError` when the server sent an ``error`` event, and
+        :class:`VedikaAPIError` when the server sent an ``error`` event, or a
+        ``billing_error`` event, which takes the answer back, and
         :class:`NetworkError` when the stream ended without a ``completed``
         event (the answer is not complete and the call may have been charged;
         the text so far is on ``partial_answer``)."""
         for event in self:
-            if event.type == "error":
+            if event.type in ("error", "billing_error"):
                 d: Dict[str, Any] = event.data if isinstance(event.data, dict) else {}
+                if isinstance(d.get("error"), dict):
+                    d = {**d, **d["error"], "error": None}
                 message = d.get("message") if isinstance(d.get("message"), str) else (
                     d.get("error") if isinstance(d.get("error"), str) else "The stream ended with an error"
                 )
@@ -271,6 +294,8 @@ class QuestionStream:
                 status = d.get("statusCode") if isinstance(d.get("statusCode"), int) else (
                     d.get("status") if isinstance(d.get("status"), int) else None
                 )
+                if status is None and event.type == "billing_error":
+                    status = 402 if d.get("code") == "INSUFFICIENT_BALANCE" else 500
                 error = VedikaAPIError(
                     message,
                     status_code=status,
@@ -295,6 +320,9 @@ class QuestionStream:
             request_id=self.request_id,
             tool_calls=self._calls,
             charts=self._charts,
+            cards=self._cards,
+            files=self._files,
+            answer_limited=self._limited,
             web_search=self._web_search,
             thinking_summary=self._thinking_summary,
         )

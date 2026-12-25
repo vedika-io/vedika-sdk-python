@@ -137,6 +137,37 @@ def test_read_sends_one_photo_as_base64_and_returns_the_reading(stub_for):
     assert reading.raw["readingId"] == ID
 
 
+@pytest.mark.parametrize(
+    "question",
+    ["Should I change my job?", "naukri badlu ya nhi, btaiye", "क्या मुझे नौकरी बदलनी चाहिए?", "வேலை மாற வேண்டுமா?"],
+)
+def test_a_deep_reading_answers_the_question_sent_with_the_photo(stub_for, question):
+    answered = json.loads(json.dumps(fixture("reading")))
+    based_on = [{"key": "line:head", "name": "Head Line", "kind": "line", "visible": True}]
+    answered["data"].update(depth="deep", answer="Your head line is long.", basedOn=based_on)
+    stub = stub_for(always(answered))
+    reading = stub.client().palmistry.read(PHOTO, depth="deep", question=question)
+    assert stub.requests[0]["body"] == {"image": PHOTO_B64, "depth": "deep", "question": question}
+    assert (reading.depth, reading.answer) == ("deep", "Your head line is long.")
+    assert reading.based_on == based_on
+    assert (reading.chart, reading.timing) == (None, None)
+
+
+def test_a_question_goes_with_the_birth_details_and_the_reading_carries_the_chart(stub_for):
+    answered = json.loads(json.dumps(fixture("reading")))
+    chart = {"ascendant": {"sign": "Leo", "lord": "Sun"}, "ayanamsa": "Lahiri", "houseSystem": "whole_sign"}
+    timing = {"system": "vimshottari", "mahaDasha": None, "antarDasha": None}
+    answered["data"].update(depth="deep", answer="Your head line is long.", chart=chart, timing=timing)
+    stub = stub_for(always(answered))
+    birth = {"datetime": "1990-05-15T10:30:00", "latitude": 28.6139, "longitude": 77.209}
+    question = "Should I change my job?"
+    reading = stub.client().palmistry.read(PHOTO, depth="deep", question=question, birth_details=birth)
+    assert stub.requests[0]["body"] == {
+        "image": PHOTO_B64, "depth": "deep", "question": question, "birthDetails": birth,
+    }
+    assert (reading.chart, reading.timing) == (chart, timing)
+
+
 def test_read_omits_optional_fields(stub_for):
     stub = stub_for(always(fixture("reading")))
     stub.client().palmistry.read(PHOTO)
@@ -330,9 +361,9 @@ def test_ask_passes_language_and_question_text_through_unchanged(stub_for, langu
     assert body.get("language") == language
 
 
-def test_ask_returns_a_declined_answer_as_a_normal_result(stub_for):
-    stub = stub_for(always(fixture("ask-declined")))
-    assert stub.client().palmistry.ask(ID, "When will I die?").status == "declined"
+def test_ask_returns_a_question_the_palm_cannot_answer_as_a_normal_result(stub_for):
+    stub = stub_for(always(fixture("ask-not-shown")))
+    assert stub.client().palmistry.ask(ID, "When will I die?").status == "not_shown"
 
 
 @pytest.mark.parametrize("bad", [None, "", "abc", 123, "conv_1"])
@@ -429,13 +460,14 @@ def test_delete_reading_posts_the_id_to_delete_reading(stub_for):
     assert result.deleted is True and result.reading_id == ID
 
 
-def test_delete_reading_sends_no_key_and_is_not_resent_after_a_server_error(stub_for):
+def test_delete_reading_is_resent_after_a_server_error_under_one_key(stub_for, sleeps):
     stub = stub_for(always({"success": False}, 503))
     with pytest.raises(VedikaAPIError) as raised:
         stub.client().palmistry.delete_reading(ID)
     assert raised.value.status_code == 503
-    assert len(stub.requests) == 1
-    assert not [h for h in IDENTITY_HEADERS if h in stub.requests[0]["headers"]]
+    assert len(stub.requests) > 1
+    assert stub.requests[0]["headers"]["idempotency-key"]
+    assert len({r["headers"]["idempotency-key"] for r in stub.requests}) == 1
 
 
 def test_delete_reading_unknown_id_is_a_404_with_the_palm_code(stub_for):
@@ -508,7 +540,8 @@ def test_other_methods_keep_the_client_default(stub_for):
     client = stub.client()
     seen = capture_timeouts(client)
     client.request("POST", "/v2/astrology/kundli", json={})
-    assert seen == [60]
+    # test-change-ok: the kit now waits 120 seconds, as long as the longest answer may take.
+    assert seen == [120]
 
 
 def test_a_call_that_times_out_raises_after_its_retries(stub_for):

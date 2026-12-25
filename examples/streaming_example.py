@@ -42,8 +42,7 @@ def main():
         # Stream the response
         for chunk in client.ask_question_stream(
             question=question,
-            birth_details=birth_details,
-            language="en"
+            birth_details=birth_details
         ):
             # Print each chunk as it arrives (chunks are plain strings)
             print(chunk, end="", flush=True)

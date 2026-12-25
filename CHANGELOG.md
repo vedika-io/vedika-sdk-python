@@ -1,6 +1,42 @@
 # Changelog
 
-## [Unreleased]
+## [4.3.0] - 2026-12-25
+
+### Changed
+
+- A request now waits 120 seconds by default, not 60. A long Pro Ultra answer that is not streamed may take up to 110 seconds.
+
+### Fixed
+
+- The reading methods gave back zeros and empty fields although the reply was complete and paid for. They now read the reply the API sends: `get_birth_chart()`, `check_compatibility()`, `detect_yogas()`, `analyze_doshas()`, `get_muhurtha()`, `get_numerology()`, and the readings under `chinese`, `iching`, `crystals`, `human_design`, `matrimony`, `spiritual`, `health` and `career`.
+- `get_birth_chart()` uses the `ayanamsa` you ask for. Every chart was drawn with `lahiri`.
+- `crystals.by_zodiac()`, `crystals.catalog()`, `spiritual.mantra()` and `matrimony.dosha_cancellation()` no longer fail or come back empty.
+- `raw` holds the whole reply on `BirthChart` and `CompatibilityResponse` too.
+- `sade_sati.present` is `None` on `analyze_doshas()`, which does not check it. It used to be `False`. Use `get_sade_sati()`.
+- `detect_yogas()` finds the Jaimini rajayogas of a chart. The text said "300+ yogas".
+- `final_answer()` raises when a stream ends with `billing_error`: the answer could not be paid for, so it is taken back. It used to come back as a cut stream.
+- A question no longer carries `language="en"` when you never chose a language, so a Hindi, Hinglish or Tamil question was answered in English. `language` is now sent only when you set it on the client or on the call. Leave it out and the answer comes in the question's own language.
+
+### Added
+
+- `ask_question()`, `stream_question()` and `ask_question_stream()` take `idempotency_key=`, your own retry key.
+- `ask_question_stream()` takes `tools`, `tool_turn_id`, `tool_results` and `tool_choice`, as the other two calls do.
+- The computer and browser toolsets go in `tools` with no `name`, and each of their calls carries `toolsetName`.
+- `show` on a question also takes `file`. The files come back as `files` on the answer and on `final_answer()`.
+- `show` also takes `questions`: up to three next questions for the person to tap, in the answer's language, in the reply as `followUps`.
+- A stream names two more events: `file` (the content of a file your app builds) and `tool_use_delta` (a tool's input as it is written).
+- `QuestionErrorCode.INVALID_TOOLS` and `QuestionErrorCode.INVALID_TOOL_RESULTS`.
+- `attachments` on a question: up to 5 files for a Pro Ultra answer to read, such as an old reading as a PDF. Pass each as `{"data": ..., "media_type": ..., "title": ...}`. `encode_question_file()` and `ATTACHMENT_INPUT_ERROR_CODES` are exported.
+- `show` on a question names what your app can show beside a Pro Ultra answer: `chart`, `art` and `card`. The cards come back as `cards` on the answer and on `final_answer()`.
+- `memory_user_id` on a question, and `get_memory()`, `replace_memory()` and `delete_memory()` for what is saved for one of your end users.
+- `ask_user` and `answer_limited` on the answer of `ask_question()`, and `answer_limited` on `final_answer()`.
+- `QuestionErrorCode.ANSWER_DECLINED` and `QuestionErrorCode.INVALID_SHOW`.
+- `depth="deep"` on a palm reading (`palmistry.read()`) reads the palm more closely, at its own price. With it, `question` is what the person wants to know, and the reading answers it in `answer`, with `based_on`. Add `birth_details` and the answer uses the person's birth chart too; the reading then carries `chart` and `timing`.
+
+### API
+
+- Your own tools (`tools`, `tool_turn_id`, `tool_results`) work on every Pro Ultra question. They were a preview for some keys. A chart is drawn only when the question names it in `show`.
+- A palm follow-up question (`palmistry.ask()`) on illness, death or danger is now answered. `status` is `answered`, `not_shown` or `safety`; `declined` is no longer sent.
 
 ## [4.2.0] - 2026-12-22
 

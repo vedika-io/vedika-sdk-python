@@ -79,6 +79,7 @@ from .palmistry import (
     decode_palm_pdf,
 )
 
+from ._question_files import ATTACHMENT_INPUT_ERROR_CODES, encode_question_file
 from ._stream import (
     AskOption,
     AskQuestion,
@@ -96,6 +97,8 @@ __url__ = "https://vedika.io"
 __all__ = [
     "IMAGE_INPUT_ERROR_CODES",
     "encode_question_image",
+    "ATTACHMENT_INPUT_ERROR_CODES",
+    "encode_question_file",
     "VedikaClient",
     # Answer stream
     "QuestionStream",

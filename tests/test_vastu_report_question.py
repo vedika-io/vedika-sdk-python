@@ -48,6 +48,6 @@ def test_sends_the_report_and_reuses_it_by_conversation():
     assert first.conversation_id == "conv_1"
     assert first.vastu_context["citedItems"] == ["D1"]
     assert bodies[0] == ("/api/v1/astrology/query",
-                         {"question": "What first?", "language": "en", "vastuContext": {"report": report}})
-    assert bodies[1][1] == {"question": "And then?", "language": "en", "conversationId": "conv_1", "speed": "fast"}
+                         {"question": "What first?", "vastuContext": {"report": report}})
+    assert bodies[1][1] == {"question": "And then?", "conversationId": "conv_1", "speed": "fast"}
     assert len(bodies) == 2

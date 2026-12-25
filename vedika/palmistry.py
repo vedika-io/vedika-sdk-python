@@ -90,7 +90,7 @@ def _unreadable_photo_message(text: Any) -> str:
     return "Cannot read the photo file: %s (%d characters). %s" % (shown, len(text), hint)
 
 
-MAX_QUESTION_IMAGES = 5
+MAX_QUESTION_IMAGES = 600
 _QUESTION_BASE64 = re.compile(r"^[A-Za-z0-9+/\r\n]{16,}={0,2}$")
 
 
@@ -180,6 +180,9 @@ def build_palm_read_body(
     dominant_hand: Optional[str] = None,
     language: Optional[str] = None,
     overlay: Optional[bool] = None,
+    depth: Optional[str] = None,
+    question: Optional[str] = None,
+    birth_details: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """The JSON body of an ``ai-reading`` call."""
     if (image is None) == (images is None):
@@ -201,6 +204,12 @@ def build_palm_read_body(
         body["language"] = language
     if overlay is not None:
         body["overlay"] = overlay
+    if depth is not None:
+        body["depth"] = depth
+    if question is not None:
+        body["question"] = question
+    if birth_details is not None:
+        body["birthDetails"] = dict(birth_details)
     return body
 
 
@@ -256,6 +265,16 @@ class PalmReading:
     disclaimer: str = ""
     billing: Optional[Dict[str, Any]] = field(default=None, repr=False)
     raw: Dict[str, Any] = field(default_factory=dict, repr=False)
+    depth: Optional[str] = None
+    """Which reading this is, and which one was charged: ``"standard"`` or ``"deep"``."""
+    answer: Optional[str] = None
+    """The answer to the ``question`` you sent with a deep reading."""
+    based_on: List[Dict[str, Any]] = field(default_factory=list)
+    """What ``answer`` rests on."""
+    chart: Optional[Dict[str, Any]] = None
+    """The birth chart ``answer`` used, when you sent ``birth_details``."""
+    timing: Optional[Dict[str, Any]] = None
+    """The running periods of that chart."""
 
     @classmethod
     def from_response(cls, result: Any) -> "PalmReading":
@@ -278,6 +297,11 @@ class PalmReading:
             disclaimer=str(data.get("disclaimer", "")),
             billing=_billing(result),
             raw=data,
+            depth=data.get("depth"),
+            answer=data.get("answer"),
+            based_on=list(data.get("basedOn") or []),
+            chart=data.get("chart") if isinstance(data.get("chart"), dict) else None,
+            timing=data.get("timing") if isinstance(data.get("timing"), dict) else None,
         )
 
 
@@ -285,8 +309,8 @@ class PalmReading:
 class PalmAnswer:
     """The answer to a follow-up question.
 
-    ``status`` is ``answered``, ``not_shown`` (the palm does not show it),
-    ``declined`` or a safety reply.
+    ``status`` is ``answered``, ``not_shown`` (the palm does not show it)
+    or ``safety`` (a refused question).
     """
 
     reading_id: str
@@ -448,9 +472,9 @@ class PalmistryDomain:
 
     Palm calls are slow, so they wait at least 180 seconds by default (or the
     client's ``timeout``, if that is longer). Pass ``timeout=`` (seconds) to
-    change it for one call. The paid calls carry a retry key (made for you, or
+    change it for one call. Every call carries a retry key (made for you, or
     pass ``idempotency_key=``), so a resend after a dropped connection or a 5xx
-    is never charged twice. ``delete_reading`` is not resent automatically.
+    is never charged twice.
     """
 
     def __init__(self, client: Any):
@@ -483,6 +507,9 @@ class PalmistryDomain:
         dominant_hand: Optional[str] = None,
         language: Optional[str] = None,
         overlay: Optional[bool] = None,
+        depth: Optional[str] = None,
+        question: Optional[str] = None,
+        birth_details: Optional[Dict[str, Any]] = None,
         timeout: Optional[float] = None,
         idempotency_key: Optional[str] = None,
     ) -> PalmReading:
@@ -495,12 +522,24 @@ class PalmistryDomain:
             dominant_hand: The hand the person writes with (default ``"right"``).
             language: Reading language: any palm language code, for example ``"en"``, ``"hi"``, ``"ta"`` or ``"hinglish"``.
             overlay: Also trace the lines on the photo (one photo only).
+            depth: ``"deep"`` for a closer, longer reading at its own price; it can take up to 110 seconds.
+            question: What the person wants to know. With ``depth="deep"`` the reading answers it in ``answer``.
+            birth_details: ``{"datetime", "latitude", "longitude"}`` and optionally ``"timezone"`` of the person who
+                asks; ``question`` is then answered from the palm and their birth chart.
 
         A photo that is not a palm, or too unclear, raises ``ValidationError``
         (422, not charged); its ``retake_tips`` say how to take a better one.
         """
         body = build_palm_read_body(
-            image, hand=hand, images=images, dominant_hand=dominant_hand, language=language, overlay=overlay
+            image,
+            hand=hand,
+            images=images,
+            dominant_hand=dominant_hand,
+            language=language,
+            overlay=overlay,
+            depth=depth,
+            question=question,
+            birth_details=birth_details,
         )
         return PalmReading.from_response(self._post("/v2/palmistry/ai-reading", body, timeout, idempotency_key))
 

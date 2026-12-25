@@ -45,7 +45,7 @@ response = client.ask_question(
         "longitude": 77.2090,
         "timezone": "+05:30"
     },
-    language="en",  # See the language codes and route-specific coverage below
+    # language="hi",  # Leave it out and the answer comes in the question's own language.
     speed="standard"  # 'fast', 'standard' (default), 'eco' or 'pro-ultra'; availability varies by route and plan
 )
 
@@ -129,7 +129,7 @@ print(f"Compatibility: {compatibility.compatibility_level}")
 ### 🌟 Yoga Detection
 
 ```python
-# Detect 300+ astrological yogas
+# Jaimini rajayogas of a birth chart (the list is often empty)
 yogas = client.detect_yogas(birth_details=birth_info)
 
 print(f"Found {len(yogas.yogas)} yogas:")
@@ -140,7 +140,7 @@ for yoga in yogas.yogas:
 ### ⚠️ Dosha Analysis
 
 ```python
-# Check for Kaal Sarp, Mangal, Sade Sati doshas
+# Check for Kaal Sarp, Mangal and Pitra dosha (for Sade Sati: client.get_sade_sati)
 doshas = client.analyze_doshas(birth_details=birth_info)
 
 if doshas.kaal_sarp_dosha.present:
@@ -159,8 +159,9 @@ muhurtha = client.get_muhurtha(
     event_type="wedding"
 )
 
-print(f"Auspicious times: {muhurtha.good_times}")
-print(f"Inauspicious times: {muhurtha.bad_times}")
+print(f"Best time: {muhurtha.best_time}")
+for window in muhurtha.good_times:
+    print(f"{window.start_time} to {window.end_time}: {window.reason}")
 ```
 
 ### 🔢 Numerology
@@ -417,9 +418,9 @@ open("palm-report.pdf", "wb").write(pdf)
 client.palmistry.delete_reading(reading_id)  # free
 ```
 
-- **Photos**: pass bytes, a path (`str` or `pathlib.Path`), an open binary file, a `data:` URI or `{"base64": "..."}`. JPEG, PNG, WebP and GIF up to 5 MB each. The SDK does the base64 encoding.
+- **Photos**: pass bytes, a path (`str` or `pathlib.Path`), an open binary file, a `data:` URI or `{"base64": "..."}`. JPEG, PNG, WebP and GIF up to 5 MB each for palm readings (a Pro Ultra question takes up to 600 photos, 10 MB each as base64, in a 25 MB request). The SDK does the base64 encoding.
 - **Timeout**: palm calls are slow, so they wait up to 180 seconds by default (or the client `timeout`, if that is longer). Pass `timeout=` (seconds) to change it for one call.
-- **Retries**: the paid palm calls carry a retry key (made for you, or pass `idempotency_key=`), so a resend after a dropped connection or a 5xx is never charged twice. `delete_reading` is not resent automatically.
+- **Retries**: every palm call carries a retry key (made for you, or pass `idempotency_key=`), so a resend after a dropped connection or a 5xx is never charged twice.
 - **Errors**: a photo that is not a palm, or too unclear, raises `ValidationError` (422, not charged) with `code` `PALM_NOT_DETECTED` or `PALM_IMAGE_UNCLEAR`; `e.retake_tips` has tips for a better photo. A bad language is a 400 `INVALID_LANG_PARAM`, an oversized request a 413 `PAYLOAD_TOO_LARGE`, an unknown, expired or foreign id a 404 `PALM_READING_NOT_FOUND` (all `VedikaAPIError` with `status_code` and `code`; the codes are in `PalmErrorCode`). A 429 is a `RateLimitError`.
 - **Billing**: the charge is on each result, for example `reading.billing`. `reading.raw` holds the whole response data.
 - **Test free in the sandbox**: the typed methods call the live routes and need a live key; a `vk_sandbox_` key gets `403 SANDBOX_KEY_SCOPE` from them. To try palm without a charge, send the same bodies to the sandbox routes (`/sandbox/v2/palmistry/ai-reading`, `ask`, `compatibility`, `with-chart`, `report-pdf` and `delete-reading`) with `client.request`. They return sample readings and charge nothing:
@@ -464,6 +465,8 @@ response = client.ask_question(
 - 🌍 Other: English (`en`), Spanish (`es`), French (`fr`), German (`de`), Italian (`it`),
   Portuguese (`pt`), Russian (`ru`), Arabic (`ar`), Persian (`fa`), Chinese (`zh`),
   Japanese (`ja`), Korean (`ko`), Vietnamese (`vi`), Indonesian (`id`), Malay (`ms`)
+
+Leave it out and the answer comes in the question's own language.
 
 Pass one of the codes above. An unrecognised code is not rejected, and the language of the
 answer is then not guaranteed, so validate the code on your side.
@@ -511,6 +514,8 @@ link = client.create_voice_call(language="hi", ttl_seconds=600)
 # The token is a credential: do not log it.
 ```
 
+A link can also name a saved `agent`, a `voice`, a speech `model` and a `speed` (0.7 to 1.2).
+
 `ask_voice()` takes `persona` to pick the voice of a spoken answer.
 
 ### Speed Modes
@@ -545,7 +550,7 @@ all the controls in this table except `effort`.
 | `version` | Standard only. The legacy labels `"2.5"` and `"2"` both use the same unified engine as an unversioned Standard request. |
 | `detail` | Answer length. Choose `"brief"`, `"standard"` or `"detailed"`. Without an explicit `effort`, Pro Ultra also uses `detail` to choose reasoning depth. |
 | `effort` | Reasoning depth for questions on Pro Ultra and Standard on the unified engine, including Standard with `version="2.5"`. Choose `"low"`, `"medium"`, `"high"` or `"max"`. Omit it to keep the tier's rule. |
-| `max_tokens` | Integer output-token limit, 1 to 4000 (1 to 8192 on `"eco"`), sent as `maxTokens`. Default 2500 (2000 on `"fast"`, 8192 on `"eco"`) when you set neither `max_tokens` nor `detail`. A whole number outside the range is clamped to it. |
+| `max_tokens` | Integer output-token limit, 1 to 4000 (1 to 8192 on `"eco"`, 1 to 128,000 on `"pro-ultra"`), sent as `maxTokens`. Default 2500 (2000 on `"fast"`, 8192 on `"eco"` and `"pro-ultra"`) when you set neither `max_tokens` nor `detail`. A whole number outside the range is clamped to it. |
 | `stop` | One string, or 1 to 4 strings of 1 to 64 characters each. All tiers accept it, including Standard with either version label. |
 | `seed` | Integer sampling hint for `"fast"` and `"eco"`. Identical output is not guaranteed. Standard accepts and ignores it with or without a version. Pro Ultra refuses it. |
 
@@ -650,11 +655,10 @@ if answer.truncated:
     print(f"Cut off ({answer.finish_reason}); not charged. Retry with a higher max_tokens.")
 ```
 
-On Pro Ultra, `max_tokens` is the answer budget and the service adds room for
-reasoning on top of it. Reasoning is billed as output only when it is used, so
-one request can bill up to `max_tokens` plus 8,192 output tokens;
-`answer.raw["metadata"]` has the `usage` and `cost` that were actually used. A
-question that uses even that room before any text is written is never charged:
+On Pro Ultra, `max_tokens` covers the written answer and goes up to 128,000. Thinking
+is extra and billed as output; the two together never pass 128,000.
+`answer.raw["metadata"]` has the `usage` and `cost` that were actually used. A question that spends all its
+tokens on thinking, before any text is written, is never charged:
 with a birth chart you get the response above (`budget_truncated`, with a
 chart-only answer), without one the 400 `OUTPUT_BUDGET_EXHAUSTED`.
 
@@ -678,7 +682,7 @@ if answer.web_search:
 | --- | --- |
 | `web_search` | `True` lets the answer search the web and read pages. The model decides on each turn whether a search helps, so `searches` can be 0. Each search costs USD 0.02, at most 5 for one answer. Works on Pro Ultra; the other speeds ignore it. |
 | `system_prompt` | Your own instructions for the assistant (Enterprise). Leave it out to use the default saved on your key or account; send `""` to skip that default. |
-| `prompt_system` | The answer style: `"vedic"`, `"kp"`, `"western"`, `"vastu"`, `"numerology"`, `"faith"` or `"general"`. Without it the style is picked from the question. |
+| `prompt_system` | The answer style: `"vedic"`, `"kp"`, `"western"`, `"vastu"`, `"numerology"`, `"faith"` or `"general"`. Without it the style is picked from the question. On Pro Ultra `"vedic"`, `"western"`, `"kp"` and `"vastu"` also pick the chart system when `system` is not set, and it is kept with the chat. |
 | `thinking_summary` | Streams only. `True` adds a short note on how the model reasoned. Standard and Pro Ultra give one, though not on every turn. |
 
 ### Models, prices and token counts
@@ -749,7 +753,7 @@ for buffered calls and streams alike; both are `VedikaAPIError`s.
 
 #### When the model asks you a question (`ask_user`)
 
-In agent mode the model may ask the person a question instead of guessing. The
+On Pro Ultra the model may ask the person a question instead of guessing. The
 `ask_user` event carries 1 to 4 questions, each with 2 to 4 options (`label` up
 to 40 characters, optional `description`, `recommended` and `preview`). Show
 them, then send the pick as the next question on the same conversation; the
@@ -764,14 +768,79 @@ if first.ask_user:
     print(reply.final_answer().answer)
 ```
 
-#### Your own tools, and charts (agent mode preview)
+#### Files with a question
 
-Agent mode is a preview that Vedika switches on per API key. On any other key
-the API ignores `tools`, and no `chart` or `tool_use` event is sent.
+Send files, such as an old reading as a PDF, and the answer uses them. A file is
+a PDF or plain text (`text/plain`, `text/csv`, `text/markdown` or
+`application/json`). There is no limit on the number of files or pages beyond the
+25 MB request body, and all of it must fit in what one question holds (1,000,000
+tokens). Send a larger PDF by https link: a block with
+`source: {type: "url", url: ...}`. Needs speed `pro-ultra`. A refused file is not
+charged; `ATTACHMENT_INPUT_ERROR_CODES` names the reasons.
 
-Name up to 16 tools with a question. When the answer needs one, the turn stops
+```python
+reading = client.ask_question(
+    "What did this reading say about my career, and does my chart agree?",
+    birth_info,
+    speed="pro-ultra",
+    attachments=[{
+        "data": Path("reading-2024.pdf").read_bytes(),
+        "media_type": "application/pdf",
+        "title": "reading-2024.pdf",
+    }],
+)
+```
+
+#### Charts, drawings and cards beside the answer
+
+Name what your app can show in `show`: `chart` (a drawn birth, transit or dasha
+chart), `art` (a drawn planet or sign) and `card` (the result of one
+calculation). The model makes one only when you name it and it helps the answer.
+With `file` it makes a sheet or document when the person asks for one. You get its
+content in `files`, and your app builds the .xlsx or .docx.
+Leave `show` out and the answer is words only. Needs `speed="pro-ultra"`.
+
+```python
+shown = client.ask_question(
+    "Show me my birth chart and explain my Moon",
+    birth_info,
+    speed="pro-ultra",
+    show=["chart", "card"],
+)
+for chart in shown.charts:
+    show_image(chart["dataUrl"], chart["alt"])   # an SVG data URL
+for card in shown.cards:
+    show_card(card["tool"], card["data"])        # the calculation's own result
+```
+
+On a stream they arrive as `chart`, `card` and `file` events before `completed`, and on
+`final_answer()`. A `tool_use_delta` event shows a tool's input as it is written;
+run calls only from `tool_use`.
+
+#### Memory for each of your users
+
+Send your own id for the end user as `memory_user_id`. With cross-chat memory on
+for the key (dashboard, AI defaults), the next chat can use what was saved for that
+id. You can read, correct and delete it:
+
+```python
+client.ask_question(question, birth_info, speed="pro-ultra", memory_user_id="user_42")
+
+saved = client.get_memory("user_42")             # memoryUserId, text, updatedAt
+client.replace_memory("user_42", "Prefers short answers in Hindi.")
+client.delete_memory("user_42")                  # works with memory off too
+```
+
+#### Your own tools
+
+Tools need speed `pro-ultra`. Name your tools with a question: names are 1 to 128
+letters, digits, `_` or `-`, and the input schema can be any schema the model API
+takes. `tool_choice` says which tool the model may or must call. You can also send the model
+API's own tools that your app runs, with a `type` that starts with `bash_`,
+`text_editor_`, `computer_`, `browser_`, `memory_` or `wait_`, and with their own keys, which are sent as written.
+The `computer_toolset_20260801` and `browser_toolset_20260801` toolsets take no `name`, and their calls carry `toolsetName`. When the answer needs a tool, the turn stops
 and the call comes back; run it in your app and ask the same question again with
-the result. `input` always matches your `inputSchema`. A turn waits one hour for
+the result. `input` is what the model wrote: check it before you use it. A turn waits one hour for
 its results. Each request is charged for its own answer work only; your tool's
 run is never charged.
 
@@ -793,13 +862,9 @@ while result.tool_calls:
         tool_turn_id=result.tool_calls["toolTurnId"], tool_results=results,
     ).final_answer()
 print(result.answer)
-for chart in result.charts:
-    show_image(chart["dataUrl"], chart["alt"])
 ```
 
-Ask for a chart ("show me my kundli", "draw my transits", "show my dasha
-periods") and the picture arrives as a `chart` event, an SVG data URL, before
-`completed`. `ask_question` returns the same data as `charts` and `tool_calls`.
+`ask_question` returns the same calls as `tool_calls`.
 
 Read one conversation back with `client.get_conversation(conversation_id)`.
 Every failed call carries `error.request_id` and `error.rate_limit`.
@@ -820,6 +885,10 @@ results = client.batch_process(queries)
 ### Caching
 
 Vedika caches repeated identical queries. How a cached answer is billed is on the pricing page: https://vedika.io/pricing
+
+On Pro Ultra every new request gets a new answer. Only a repeat of the same
+request with the same `Idempotency-Key` within 6 hours returns the same answer, free.
+Pass your own as `idempotency_key=` to `ask_question`, `stream_question` or `ask_question_stream`.
 
 ## 📖 Complete Documentation
 
@@ -856,11 +925,11 @@ export VEDIKA_API_URL="https://api.vedika.io"  # Optional
 ```python
 client = VedikaClient(
     api_key="vk_live_...",
-    timeout=60,  # Request timeout in seconds
+    timeout=120,  # Request timeout in seconds
     max_retries=3,  # Retries for 429 rate limits and for calls that are safe to resend
     max_retry_wait=60,  # Longest pause between retries, in seconds
     cache_enabled=True,  # No effect; caching is automatic
-    language="en",  # Default language for responses
+    # language="hi",  # Default language for responses. Leave it out and the answer comes in the question's own language.
     allow_insecure_http=False  # Legacy option; cannot enable custom origins or remote HTTP
 )
 ```
@@ -924,7 +993,7 @@ https://github.com/vedika-io/vedika-sdk-python/tree/main/examples
 - `compatibility_checker.py` - Marriage compatibility analysis
 - `dosha_detector.py` - Comprehensive dosha analysis
 - `streaming_example.py` - Real-time streaming responses
-- `ask_user.py` - Agent mode: answer the model's question and continue the conversation
+- `ask_user.py` - Answer the model's question and continue the conversation
 - `vastu_audit.py` - Vastu mandala projection, room placement, audit and scoring
 - `room_scan.py` - Upload a finished room scan and show the floor merge rule (a dry run unless you pass `--live`)
 - `palmistry.py` - Read a palm photo, ask in Hinglish, save the PDF report and delete the reading
@@ -983,7 +1052,7 @@ except InsufficientCreditsError as e:
 For complex queries, increase timeout:
 
 ```python
-client = VedikaClient(api_key="...", timeout=120)  # 2 minutes
+client = VedikaClient(api_key="...", timeout=180)  # 3 minutes
 ```
 
 ### "Rate Limit Exceeded"
@@ -1003,7 +1072,7 @@ except RateLimitError as e:
 
 ### Retries and idempotency
 
-A call is resent after a 5xx or a timeout only when that cannot charge you twice: GET and DELETE calls, and calls that carry an idempotency key. A 400 is never retried, whatever its code (`CONTROL_UNSUPPORTED_FOR_TIER`, `DETAIL_BUDGET_CONFLICT`, `OUTPUT_BUDGET_EXHAUSTED` and the rest), and the client never changes your settings to make a retry fit: the request was refused before billing, so change it and send it again. A 503 `PRO_ULTRA_UNAVAILABLE` is retried like any other 503: `ask_question` and `ask_vastu_report` carry a key, so they are sent again, always on Pro Ultra, waiting the API's `Retry-After`; after the last retry it is raised as `ProUltraUnavailableError`. `ask_question_stream` is never retried. The client generates a key by itself only for the operations the API documents as accepting one (for example `ask_question` and the property, archive, quote and job Vastu operations); it never sends one elsewhere, because the API refuses a key on the other billed routes. To make any other call safe to repeat yourself, pass `idempotency_key=` where a method offers it. For an operation without a named method, use the generic call:
+A call is resent after a 5xx or a timeout only when that cannot charge you twice: every call carries an idempotency key that stays the same across its retries, and the API charges a key once. A 400 is never retried, whatever its code (`CONTROL_UNSUPPORTED_FOR_TIER`, `DETAIL_BUDGET_CONFLICT`, `OUTPUT_BUDGET_EXHAUSTED` and the rest), and the client never changes your settings to make a retry fit: the request was refused before billing, so change it and send it again. A 503 `PRO_ULTRA_UNAVAILABLE` is retried like any other 503: `ask_question` and `ask_vastu_report` carry a key, so they are sent again, always on Pro Ultra, waiting the API's `Retry-After`; after the last retry it is raised as `ProUltraUnavailableError`. `ask_question_stream` is never retried. The client makes that `Idempotency-Key` for each call; the Vastu scan operations are the exception, since they are identified by `scanId` or `requestId` in the body. To make a call you resend from your own code count once, keep your own key and pass it as `idempotency_key=` where a method offers it. For an operation without a named method, use the generic call:
 
 ```python
 data = client.request("POST", "/v2/astrology/kundli", json={"datetime": "1990-06-15T14:30:00", "latitude": 28.6139, "longitude": 77.209, "timezone": "+05:30"})
@@ -1067,6 +1136,6 @@ JSON responses and SSE `completed` events may include optional `metadata.safety`
 
 This marker describes actual current or earlier owned **user** crisis context. Model-output refusal, generic filtering, and classifier outage alone do not create it. `source` is `current_user` or `prior_user`; `imminent` is a boolean. Existing consumers may ignore this optional field.
 
-For a new ordinary question after earlier user distress, the normal answer and receipt are preserved. On a complete answer, `supportCard` contains the existing full localized support copy; show it as a separate nonblocking card alongside the answer. Do not append it to the answer, replace the answer, or infer a charge from this metadata. Current crisis and neutral follow-ups return the full free card in the primary response, with no `supportCard` duplication.
+For a new ordinary question after earlier user distress, the normal answer and receipt are preserved. On a complete answer, `supportCard` contains the existing full localized support copy; show it as a separate nonblocking card alongside the answer. Do not append it to the answer, replace the answer, or infer a charge from this metadata. Current crisis and neutral follow-ups return the full free card in the primary response, with no `supportCard` duplication. Vedika Pro Ultra (`speed: "pro-ultra"`) sends no such card and no `metadata.safety`: the model answers the message itself.
 
 JavaScript reads `response.metadata?.safety`; Python reads `response.safety` (also retained under `response.raw["metadata"]["safety"]`). SSE callers read the same object from the raw `completed` payload. A crisis card returned during conversation-store failure carries `metadata.degradedReason="conversation_memory_unavailable"`; the API does not claim the crisis counter was saved. A neutral request whose conversation authority cannot be read fails with `CONVERSATION_STORE_UNAVAILABLE` and no answer charge.

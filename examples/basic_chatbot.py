@@ -75,8 +75,7 @@ def main():
             # Ask the question
             response = client.ask_question(
                 question=question,
-                birth_details=birth_details,
-                language="en"  # Try "hi" for Hindi!
+                birth_details=birth_details  # No language set: the answer comes in the question's own language.
             )
 
             # Display results

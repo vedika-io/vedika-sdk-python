@@ -1,4 +1,4 @@
-"""Agent mode preview: your own tools on a question, and the charts a turn draws."""
+"""Your own tools on a question, and what a turn gives beside its words."""
 
 from __future__ import annotations
 
@@ -17,12 +17,16 @@ TOOLS = [
         "name": "order_status",
         "description": "Where an order is.",
         "inputSchema": {"type": "object", "additionalProperties": False, "properties": {"order": {"type": "string"}}},
-    }
+    },
+    {"type": "computer_toolset_20260801"},
 ]
 CALLS = {
     "stopReason": "tool_use",
     "toolTurnId": "turn_1",
-    "toolUses": [{"id": "call_1", "name": "order_status", "input": {"order": "A-7"}}],
+    "toolUses": [
+        {"id": "call_1", "name": "order_status", "input": {"order": "A-7"}},
+        {"id": "call_2", "name": "left_click", "toolsetName": "computer", "input": {}},
+    ],
 }
 CHART = {"type": "natal", "title": "Birth chart", "alt": "Saturn in house 10", "dataUrl": "data:image/svg+xml;base64,PHN2Zy8+"}
 
@@ -67,6 +71,7 @@ def test_ask_question_sends_the_fields_only_when_set():
     answer = client.ask_question("q", BIRTH, speed="pro-ultra", tools=TOOLS)
     assert client._request.call_args.kwargs["data"]["tools"] == TOOLS
     assert (answer.tool_calls, answer.charts) == (CALLS, [CHART])
+    assert answer.tool_calls["toolUses"][1]["toolsetName"] == "computer"
     client.ask_question("q", BIRTH)
     assert not {"tools", "toolTurnId", "toolResults"} & set(client._request.call_args.kwargs["data"])
 

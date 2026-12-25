@@ -68,7 +68,6 @@ def test_ask_question_pro_ultra_with_controls():
         {
             "question": "What are my career prospects?",
             "birthDetails": BIRTH,
-            "language": "en",
             "speed": "pro-ultra",
             "detail": "brief",
             "maxTokens": 600,
@@ -82,11 +81,11 @@ def test_ask_question_standard_version_seed_and_single_stop():
         client.ask_question("q", BIRTH, speed="standard", version="2", seed=0, stop="END", detail="detailed")
         client.ask_question("q", BIRTH, version="2.5", seed=42, stop=("A", "B"))
     assert seen[0][1] == {
-        "question": "q", "birthDetails": BIRTH, "language": "en",
+        "question": "q", "birthDetails": BIRTH,
         "speed": "standard", "version": "2", "detail": "detailed", "stop": "END", "seed": 0,
     }
     assert seen[1][1] == {
-        "question": "q", "birthDetails": BIRTH, "language": "en", "version": "2.5", "seed": 42, "stop": ["A", "B"],
+        "question": "q", "birthDetails": BIRTH, "version": "2.5", "seed": 42, "stop": ["A", "B"],
     }
 
 
@@ -117,7 +116,7 @@ def test_typed_stream_preserves_effort_alongside_zero_seed_and_stop_sequences():
         ) as stream:
             list(stream)
     assert seen[0][1] == {
-        "question": "q", "birthDetails": BIRTH, "language": "en",
+        "question": "q", "birthDetails": BIRTH,
         "speed": "standard", "effort": "max", "seed": 0, "stop": ["END", "STOP"],
     }
 
@@ -134,7 +133,7 @@ def test_no_controls_sends_none_of_them():
         client.ask_question("q", BIRTH)
         client.ask_question("q", BIRTH, speed=None, version=None, detail=None, max_tokens=None, stop=None, seed=None)
     for _, body in seen:
-        assert body == {"question": "q", "birthDetails": BIRTH, "language": "en"}
+        assert body == {"question": "q", "birthDetails": BIRTH}
 
 
 def test_other_options_keep_going_out_beside_the_controls():
@@ -144,7 +143,7 @@ def test_other_options_keep_going_out_beside_the_controls():
             response_format="json", speed="pro-ultra", max_tokens=800,
         )
     assert seen[0][1] == {
-        "question": "q", "birthDetails": BIRTH, "language": "en", "system": "kp", "conversationId": "conv_1",
+        "question": "q", "birthDetails": BIRTH, "system": "kp", "conversationId": "conv_1",
         "includeRemedies": False, "category": "career", "responseFormat": "json",
         "speed": "pro-ultra", "maxTokens": 800,
     }
@@ -163,14 +162,14 @@ def test_ask_vastu_report_sends_the_same_controls():
         client.ask_vastu_report("And then?", conversation_id="conv_1", speed="standard", version="2.5", seed=7)
         client.ask_vastu_report("Plain", report)
     assert seen[0][1] == {
-        "question": "What first?", "language": "en", "vastuContext": {"report": report},
+        "question": "What first?", "vastuContext": {"report": report},
         "speed": "pro-ultra", "detail": "brief", "maxTokens": 500, "stop": "END",
     }
     assert seen[1][1] == {
-        "question": "And then?", "language": "en", "conversationId": "conv_1",
+        "question": "And then?", "conversationId": "conv_1",
         "speed": "standard", "version": "2.5", "seed": 7,
     }
-    assert seen[2][1] == {"question": "Plain", "language": "en", "vastuContext": {"report": report}}
+    assert seen[2][1] == {"question": "Plain", "vastuContext": {"report": report}}
 
 
 def test_ask_question_stream_sends_the_same_controls():
@@ -183,8 +182,8 @@ def test_ask_question_stream_sends_the_same_controls():
     assert seen[0] == (
         "/api/v1/astrology/query/stream",
         {
-            "question": "q", "birthDetails": BIRTH, "language": "en",
+            "question": "q", "birthDetails": BIRTH,
             "speed": "pro-ultra", "detail": "detailed", "maxTokens": 1200, "stop": ["END"],
         },
     )
-    assert seen[1][1] == {"question": "q", "birthDetails": BIRTH, "language": "en"}
+    assert seen[1][1] == {"question": "q", "birthDetails": BIRTH}

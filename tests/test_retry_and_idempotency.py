@@ -1,16 +1,16 @@
 """Retry + idempotency tests.
 
-The client attaches an idempotency key on its own only for the operations the
-live API lists as accepting one (`vedika/_idempotency.py`). Every other operation
-answers 422 IDEMPOTENCY_NOT_SUPPORTED to a key, so none is generated there, and a
-POST without a key is never resent after a 5xx (the first attempt may already
-have been charged). These tests pin both halves: certified calls are retried
-under one stable key, uncertified ones carry no key and are not resent.
+Every billed route takes a caller retry key, and a resend under the same key is
+charged once. So the client puts an ``Idempotency-Key`` on every call except the
+Vastu scan operations, and a retry keeps it. These tests pin that on the wire.
 """
 
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+import pytest
+
+from vedika import VedikaAPIError
 from vedika.client import VastuOperation, VedikaClient
 
 
@@ -64,57 +64,79 @@ def test_certified_post_is_retried_on_503_with_a_stable_idempotency_key():
     assert seen_keys[0], "Idempotency-Key must actually be set"
 
 
-def test_billed_vastu_get_sends_no_key_and_is_retried_on_503():
-    seen = []
+IDENTITY = ("idempotency-key", "x-idempotency-key", "x-request-id")
+
+
+def _flaky(seen, failures=1):
+    """A server that answers 503 ``failures`` times, then 200, and records identity headers."""
 
     class Handler(BaseHTTPRequestHandler):
-        def do_GET(self):
-            seen.append({k.lower(): v for k, v in self.headers.items()})
-            if len(seen) == 1:
-                self.send_response(503)
-                self.send_header("Content-Length", "0")
-                self.end_headers()
-                return
-            payload = b'{"ok": true}'
-            self.send_response(200)
+        def _handle(self):
+            seen.append({k.lower(): v for k, v in self.headers.items() if k.lower() in IDENTITY})
+            self.rfile.read(int(self.headers.get("Content-Length", 0) or 0))
+            failed = len(seen) <= failures
+            payload = b"{}" if failed else b'{"ok": true}'
+            self.send_response(503 if failed else 200)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(payload)))
+            self.send_header("Retry-After", "0")
             self.end_headers()
             self.wfile.write(payload)
+
+        do_GET = do_POST = _handle
 
         def log_message(self, *args):
             pass
 
-    server = _serve(Handler)
-    port = server.server_address[1]
+    return _serve(Handler)
+
+
+def _run(call, failures=1):
+    seen = []
+    server = _flaky(seen, failures)
     try:
-        client = VedikaClient(api_key="vk_test_x", base_url=f"http://127.0.0.1:{port}")
-        assert client.vastu_reference("reference/directions/8") == {"ok": True}
+        client = VedikaClient(api_key="vk_test_x", base_url=f"http://127.0.0.1:{server.server_address[1]}")
+        result = call(client)
     finally:
         server.shutdown()
-
-    assert len(seen) == 2, "a GET is safe to resend"
-    for headers in seen:
-        assert not {"idempotency-key", "x-idempotency-key", "x-request-id"} & set(headers), headers
+    return seen, result
 
 
-def test_billed_vastu_get_inventory_sends_no_generated_key_but_keeps_caller_headers():
+@pytest.mark.parametrize("method,path", [
+    ("GET", "/v2/astrology/panchang"),
+    ("GET", "/v2/vastu/reference/directions/8"),
+    ("GET", "/v2/calculators/flames/Asha/Ravi"),
+    ("POST", "/v2/astrology/kundli"),
+    ("POST", "/api/v1/chart"),
+    ("POST", "/api/v1/astrology/query"),
+    ("POST", "/v2/astrology/karana"),
+    ("POST", "/v2/reports/prebuilt/generate"),
+])
+def test_a_billed_call_is_retried_on_503_under_the_same_key(method, path):
+    seen, result = _run(lambda c: c.request(method, path, json={} if method == "POST" else None))
+    assert result == {"ok": True}
+    assert len(seen) == 2
+    assert list(seen[0]) == ["idempotency-key"] and seen[0]["idempotency-key"]
+    assert seen[1] == seen[0]
+
+
+def test_a_key_the_caller_put_in_the_body_is_repeated_in_the_header():
+    seen, _ = _run(lambda c: c.request("POST", "/v2/reports/prebuilt/generate", json={"idempotencyKey": "order-123"}))
+    assert seen == [{"idempotency-key": "order-123"}] * 2
+
+
+def test_a_body_key_no_header_can_carry_gets_no_second_key_and_is_not_resent():
+    def call(client):
+        with pytest.raises(VedikaAPIError):
+            client.request("POST", "/v2/astrology/kundli", json={"idempotency_key": "आदेश-१२३"})
+
+    seen, _ = _run(call)
+    assert seen == [{}]
+
+
+def test_every_billed_vastu_get_carries_a_key_and_caller_headers_are_kept():
     seen = []
-
-    class Handler(BaseHTTPRequestHandler):
-        def do_GET(self):
-            seen.append({name.lower(): value for name, value in self.headers.items()
-                         if name.lower() in ("idempotency-key", "x-idempotency-key", "x-request-id")})
-            payload = b'{"ok": true}'
-            self.send_response(200)
-            self.send_header("Content-Length", str(len(payload)))
-            self.end_headers()
-            self.wfile.write(payload)
-
-        def log_message(self, *args):
-            pass
-
-    server = _serve(Handler)
+    server = _flaky(seen, failures=0)
     try:
         client = VedikaClient(api_key="vk_test_x", base_url=f"http://127.0.0.1:{server.server_address[1]}")
         operations = [op for op, contract in client.VASTU_OPERATION_CONTRACTS.items()
@@ -124,22 +146,15 @@ def test_billed_vastu_get_inventory_sends_no_generated_key_but_keeps_caller_head
         for prefix in ("/v2/vastu/", "/v2/astrology/vastu/"):
             for operation in operations:
                 client._request("GET", prefix + operation, params={"lat": 18.5, "lon": 73.8})
-        # The live API answers 422 IDEMPOTENCY_NOT_SUPPORTED to a key on these
-        # reads, so none is generated.
         assert len(seen) == 24
-        assert all(headers == {} for headers in seen)
+        assert all(list(headers) == ["idempotency-key"] for headers in seen)
+        assert len({headers["idempotency-key"] for headers in seen}) == 24
 
         for header in ("Idempotency-Key", "x-IDEMPOTENCY-key", "X-Request-ID"):
             client.session.headers[header] = "caller-get-key"
             client.vastu_reference("reference/directions/8")
             assert seen[-1] == {header.lower(): "caller-get-key"}
             del client.session.headers[header]
-
-        free_reads = [prefix + operation for prefix in ("/v2/vastu/", "/v2/astrology/vastu/")
-                      for operation in ("rules/versions", "jobs/vjob_123", "jobs/vjob_123/results")]
-        for path in ["/health", "/sandbox/vastu/reference/directions/8", "/v2/vastu/reference/unknown", "/v2/vastu/audit/floor-plan", *free_reads]:
-            client._request("GET", path)
-            assert seen[-1] == {}
     finally:
         server.shutdown()
 

@@ -16,11 +16,12 @@ class _Recorder:
 
     def __init__(self):
         self.seen = []
+        self.bodies = []
         outer = self
 
         class Handler(BaseHTTPRequestHandler):
             def _record(self):
-                self.rfile.read(int(self.headers.get("Content-Length", 0) or 0))
+                outer.bodies.append(self.rfile.read(int(self.headers.get("Content-Length", 0) or 0)))
                 outer.seen.append((self.command, self.path, self.headers.get("Authorization")))
                 payload = json.dumps({"success": True, "data": {}}).encode()
                 self.send_response(200)
@@ -61,6 +62,8 @@ BIRTH = {"datetime": "1990-06-15T14:30:00+05:30", "latitude": 28.6, "longitude":
 # Every method that puts a single value into the path.
 SINGLE = {
     "delete_conversation": lambda c, v: c.delete_conversation(v),
+    "extend_conversation": lambda c, v: c.extend_conversation(v),
+    "compact_conversation": lambda c, v: c.compact_conversation(v),
     "get_conversation": lambda c, v: c.get_conversation(v),
     "horoscope_sign": lambda c, v: c.get_horoscope(v),
     "horoscope_period": lambda c, v: c.get_horoscope("aries", period=v),
@@ -129,6 +132,19 @@ def _sent(server, call):
 ])
 def test_a_valid_value_gives_the_same_url_as_before(server, call, path):
     assert _sent(server, call) == path
+
+
+# The API refuses an extension with no JSON body (400 INVALID_JSON).
+@pytest.mark.parametrize("given, sent", [({}, 24), ({"hours": 72}, 72)])
+def test_a_chat_is_kept_for_the_hours_asked(server, given, sent):
+    _client(server).extend_conversation("conv_1", **given)
+    assert [row[:2] for row in server.seen] == [("POST", "/api/v1/conversations/conv_1/extend")]
+    assert json.loads(server.bodies[0]) == {"hours": sent}
+
+
+def test_a_chat_is_made_smaller_on_its_own_address(server):
+    _client(server).compact_conversation("conv_1")
+    assert [row[:2] for row in server.seen] == [("POST", "/api/v1/conversations/conv_1/compact")]
 
 
 @pytest.mark.parametrize("value, encoded", [
