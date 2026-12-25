@@ -124,8 +124,7 @@ def test_pro_ultra_unavailable_is_resent_only_under_the_same_key_and_always_on_p
     # One attempt and three retries, each waiting the API's Retry-After.
     assert len(seen) == 4 and sleeps == [5.0, 5.0, 5.0]
     keys = [idem(request) for request in seen]
-    assert set(keys[0]) == {"x-idempotency-key", "idempotency-key"} and keys[0]["x-idempotency-key"]
-    assert keys[0]["x-idempotency-key"] == keys[0]["idempotency-key"]
+    assert set(keys[0]) == {"idempotency-key"} and keys[0]["idempotency-key"]
     assert all(key == keys[0] for key in keys)
     for request in seen:
         assert request["path"] == "/api/v1/astrology/query"
@@ -208,6 +207,12 @@ def test_question_error_codes_name_every_code_the_controls_can_return():
         "PRO_ULTRA_UNAVAILABLE": "PRO_ULTRA_UNAVAILABLE",
         "ECO_UNAVAILABLE": "ECO_UNAVAILABLE",
         "VERSION_UNAVAILABLE": "VERSION_UNAVAILABLE",
+        "ANSWER_DECLINED": "ANSWER_DECLINED",
+        "INVALID_SHOW": "INVALID_SHOW",
+        "INVALID_TOOLS": "INVALID_TOOLS",
+        "INVALID_TOOL_RESULTS": "INVALID_TOOL_RESULTS",
+        "TOOL_RESULT_REFUSED": "TOOL_RESULT_REFUSED",
+        "TOOL_REQUEST_REJECTED": "TOOL_REQUEST_REJECTED",
     }
     for name in ("ProUltraUnavailableError", "OutputBudgetExhaustedError", "QuestionErrorCode", "ServerError"):
         assert name in vedika.__all__ and getattr(vedika, name) is not None

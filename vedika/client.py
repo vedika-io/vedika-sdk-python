@@ -58,7 +58,6 @@ from .exceptions import (
     OutputBudgetExhaustedError,
     QuestionErrorCode,
 )
-from ._idempotency import certified_headers
 from ._questions import _QuestionMixin
 from ._sse import iter_sse_data  # noqa: F401 (kept for callers that read it from here)
 from .palmistry import PalmistryDomain
@@ -475,6 +474,13 @@ def _offset_from_datetime(dt):
     m = re.search(r'([+-]\d{2}:?\d{2}|Z)$', dt or '')
     return m.group(1) if m else None
 
+def _v2_list(result):
+    """The list of a V2 reply whose ``data`` is a list; any other reply as ``_v2_payload`` gives it."""
+    if isinstance(result, dict) and isinstance(result.get("data"), list):
+        return result["data"]
+    return _v2_payload(result)
+
+
 def _v2_payload(result):
     """Unwrap a V2 envelope response ({success, data, billing, meta}) to its
     payload. V2 endpoints (Jun 2026 route migration) wrap the body; the legacy
@@ -548,6 +554,19 @@ _IDEMPOTENCY_HEADER_NAMES = ("idempotency-key", "x-idempotency-key", "x-request-
 _NO_IDEMPOTENCY = {"Idempotency-Key": None, "X-Idempotency-Key": None, "X-Request-Id": None}
 _RETRY_SAFE_METHODS = frozenset(["GET", "HEAD", "OPTIONS", "DELETE", "PUT"])
 _RETRYABLE_SERVER_STATUSES = frozenset([500, 502, 503, 504])
+# A retry key that can travel in a header: visible ASCII only.
+_HEADER_KEY = re.compile(r"[\x21-\x7e]+")
+
+
+def _body_retry_key(data):
+    """The retry key the caller put in a JSON body, if any."""
+    if isinstance(data, dict):
+        key = data.get("idempotencyKey") or data.get("idempotency_key")
+        if isinstance(key, str) and key.strip():
+            return key.strip()
+    return None
+
+
 # 429 codes that a short wait cannot fix: the allowance resets later, so a retry
 # only burns calls. Anything else on a 429 is treated as a per-minute limit.
 # MONTHLY_SPEND_LIMIT_REACHED clears only when the UTC month rolls over or the
@@ -694,10 +713,11 @@ class VedikaClient(_QuestionMixin, VoiceCallMixin):
             it is treated as a credential leak rather than a configuration
             choice. To route through your own gateway, proxy server-side and
             keep the key on your server.
-        timeout: Request timeout in seconds (default: 60)
+        timeout: Request timeout in seconds (default: 120)
         max_retries: Maximum number of retries for failed requests (default: 3)
         cache_enabled: No effect; caching is automatic (default: True)
-        language: Default language for responses (default: "en")
+        language: Default language for responses. Leave it out and the answer
+            comes in the question's own language.
         sandbox: Use the free keyless sandbox (default: False). No API key is
             needed and none is ever sent: ``/v2/astrology/...`` calls are sent
             to ``/sandbox/astrology/...`` on the same origin. Calls that have
@@ -727,10 +747,10 @@ class VedikaClient(_QuestionMixin, VoiceCallMixin):
         self,
         api_key: Optional[str] = None,
         base_url: str = "https://api.vedika.io",
-        timeout: int = 60,
+        timeout: int = 120,
         max_retries: int = 3,
         cache_enabled: bool = True,
-        language: str = "en",
+        language: Optional[str] = None,
         allow_insecure_http: bool = False,
         max_retry_wait: float = 60.0,
         sandbox: bool = False,
@@ -884,6 +904,20 @@ class VedikaClient(_QuestionMixin, VoiceCallMixin):
             return min(self.max_retry_wait, wait) if wait is not None else backoff
         return None
 
+    def _retry_key_headers(self, data=None) -> Optional[Dict[str, str]]:
+        """The retry key header of one call that got no ``idempotency_key``.
+
+        None when the caller set an identity header on the session (it is never
+        replaced), or named a body key that no header can carry. A body key is
+        otherwise repeated in the header, so no second key sits beside it.
+        """
+        if any(name.lower() in _IDEMPOTENCY_HEADER_NAMES for name in self.session.headers):
+            return None
+        own = _body_retry_key(data)
+        if own is None:
+            return {"Idempotency-Key": str(uuid.uuid4())}
+        return {"Idempotency-Key": own} if _HEADER_KEY.fullmatch(own) else None
+
     def _request(
         self,
         method: str,
@@ -897,11 +931,10 @@ class VedikaClient(_QuestionMixin, VoiceCallMixin):
     ) -> Dict[str, Any]:
         """Make HTTP request to the API.
 
-        Idempotency: a key is sent only when the caller passes one, or when the
-        operation is listed as accepting one (``_idempotency``) and the caller
-        set none. Any other operation answers 422 IDEMPOTENCY_NOT_SUPPORTED to a
-        key and treats ``X-Request-Id`` as a key too, so none is generated.
-        The key is created once per logical call and reused by every retry.
+        Idempotency: every call carries an ``Idempotency-Key`` (the caller's,
+        else a new one), so a resend of a billed call is charged once. Vastu
+        scan operations are the exception: the API refuses a key there. The key
+        is created once per logical call and reused by every retry.
         """
         method = method.upper()
         if self.sandbox:
@@ -922,7 +955,6 @@ class VedikaClient(_QuestionMixin, VoiceCallMixin):
         # the body (scanId or requestId); the server answers 422 to any retry
         # header, including one set on the session, so all three are removed.
         body_identity = _uses_body_identity(endpoint)
-        header_names = certified_headers(method, path)
         headers: Optional[Dict[str, Any]] = None
         if body_identity:
             if idempotency_key is not None:
@@ -931,12 +963,9 @@ class VedikaClient(_QuestionMixin, VoiceCallMixin):
                 )
             headers = dict(_NO_IDEMPOTENCY)
         elif idempotency_key is not None:
-            headers = {name: idempotency_key for name in (header_names or ("Idempotency-Key",))}
-        elif header_names and not any(
-            name.lower() in _IDEMPOTENCY_HEADER_NAMES for name in self.session.headers
-        ):
-            generated = str(uuid.uuid4())
-            headers = {name: generated for name in header_names}
+            headers = {"Idempotency-Key": idempotency_key}
+        else:
+            headers = self._retry_key_headers(data)
 
         raw_body = None
         if files is not None:
@@ -958,7 +987,6 @@ class VedikaClient(_QuestionMixin, VoiceCallMixin):
         repeatable = method in _RETRY_SAFE_METHODS or body_identity or path == "/api/v1/models/count-tokens"
         retry_safe = repeatable or keyed
         attempt = 0
-        key_dropped = False
         while True:
             try:
                 response = self.session.request(
@@ -987,21 +1015,6 @@ class VedikaClient(_QuestionMixin, VoiceCallMixin):
             if response.status_code < 400:
                 return response.json()
 
-            body = _error_body(response)
-            if (
-                response.status_code == 422
-                and _error_code(body) == "IDEMPOTENCY_NOT_SUPPORTED"
-                and keyed and not key_dropped
-            ):
-                # Not certified for idempotency and no charge was attempted:
-                # resend once without any key. With no key the call is no longer
-                # safe to resend on 5xx or timeouts.
-                headers = {**(headers or {}), **_NO_IDEMPOTENCY}
-                key_dropped = True
-                keyed = False
-                retry_safe = repeatable
-                continue
-
             delay = self._retry_delay(response, attempt, retry_safe)
             if delay is None:
                 _raise_api_error(response, self.api_key)
@@ -1024,8 +1037,9 @@ class VedikaClient(_QuestionMixin, VoiceCallMixin):
         refused so the API key can only travel to ``base_url``. Returns the
         decoded JSON body, or raises the same typed errors as the named methods.
 
-        Pass ``idempotency_key`` only for operations that document an idempotency
-        header; the client sends it unchanged on every retry of this call.
+        A new ``Idempotency-Key`` is made for the call and kept across its
+        retries. Pass ``idempotency_key`` to make a resend from your own code a
+        retry of the same call.
         """
         if not isinstance(path, str) or not path.startswith("/") or path.startswith("//") or "://" in path or "\\" in path:
             raise ValueError("path must be a path on the API origin such as '/v2/astrology/kundli'")
@@ -1088,7 +1102,9 @@ class VedikaClient(_QuestionMixin, VoiceCallMixin):
             raise ValueError('report_ref must be {"type": "upload", "id": "vup_..."} from upload_vastu_report')
         if report is None and report_ref is None and not conversation_id:
             raise ValueError("ask_vastu_report needs a report, a report_ref or a conversation_id that already holds one")
-        data: Dict[str, Any] = {"question": question, "language": language or self.language}
+        data: Dict[str, Any] = {"question": question}
+        if language or self.language:
+            data["language"] = language or self.language
         if report is not None:
             data["vastuContext"] = {"report": report}
         if report_ref is not None:
@@ -1125,13 +1141,14 @@ class VedikaClient(_QuestionMixin, VoiceCallMixin):
                 "datetime": datetime,
                 "latitude": latitude,
                 "longitude": longitude,
-                "timezone": timezone
+                "timezone": timezone,
+                "ayanamsa": ayanamsa
             },
             "ayanamsa": ayanamsa
         }
 
         result = self._request("POST", "/api/v1/chart", data=data)
-        return BirthChart.from_dict(result)
+        return BirthChart.from_dict(result, ayanamsa=ayanamsa)
 
     def get_dashas(
         self,
@@ -1206,13 +1223,13 @@ class VedikaClient(_QuestionMixin, VoiceCallMixin):
         birth_details: Dict[str, Any]
     ) -> YogaResponse:
         """
-        Detect 300+ astrological yogas.
+        Find the Jaimini rajayogas of a birth chart.
 
         Args:
             birth_details: Birth information
 
         Returns:
-            YogaResponse with detected yogas and descriptions
+            YogaResponse with the rajayogas the chart forms. The list is often empty.
         """
         result = _v2_payload(self._request("POST", "/v2/astrology/jaimini/rajayogas", data=birth_details))
         obj = YogaResponse.from_dict(result)
@@ -1224,7 +1241,9 @@ class VedikaClient(_QuestionMixin, VoiceCallMixin):
         birth_details: Dict[str, Any]
     ) -> DoshaResponse:
         """
-        Analyze doshas (Kaal Sarp, Mangal, Sade Sati, etc.).
+        Analyze doshas (Kaal Sarp, Mangal, Pitra and others).
+
+        Sade Sati is not part of it: use ``get_sade_sati()``.
 
         Args:
             birth_details: Birth information
@@ -1262,7 +1281,7 @@ class VedikaClient(_QuestionMixin, VoiceCallMixin):
         }
 
         result = _v2_payload(self._request("POST", "/v2/astrology/muhurta", data=data))
-        obj = MuhurthaResponse.from_dict(result)
+        obj = MuhurthaResponse.from_dict(result, date=date, event_type=event_type)
         obj.raw = result
         return obj
 
@@ -2597,6 +2616,53 @@ class VedikaClient(_QuestionMixin, VoiceCallMixin):
         """
         self._request("DELETE", f"/api/v1/conversations/{_path_segment('conversation_id', conversation_id)}")
 
+    def extend_conversation(self, conversation_id: str, hours: int = 24) -> None:
+        """Keep a conversation for that many hours more, 1 to 8760. Free.
+
+        One that has already expired is not reopened: the error's code is
+        ``CONVERSATION_EXPIRED``.
+        """
+        self._request(
+            "POST",
+            f"/api/v1/conversations/{_path_segment('conversation_id', conversation_id)}/extend",
+            data={"hours": hours},
+        )
+
+    def compact_conversation(self, conversation_id: str) -> Dict[str, Any]:
+        """Make the older messages of a long conversation into a summary now. Free.
+
+        The API does it by itself when a conversation needs it. ``reason`` is
+        ``compacted``, ``nothing_to_compact``, ``not_available`` or ``failed``.
+        """
+        return self._request(
+            "POST", f"/api/v1/conversations/{_path_segment('conversation_id', conversation_id)}/compact"
+        )
+
+    def get_memory(self, memory_user_id: str) -> Dict[str, Any]:
+        """Read what is saved for one of your end users. Free.
+
+        ``memory_user_id`` is the id you send with their questions. Returns
+        ``memoryUserId``, ``text`` and ``updatedAt``. A 404 with code
+        ``MEMORY_NOT_FOUND`` means nothing is saved.
+        """
+        return self._request("GET", f"/api/v1/memory/{_path_segment('memory_user_id', memory_user_id)}")
+
+    def replace_memory(self, memory_user_id: str, text: str) -> Dict[str, Any]:
+        """Replace what is saved for one of your end users, up to 6,000 characters. Free.
+
+        Cross-chat memory must be on for the key (dashboard, AI defaults).
+        """
+        return self._request(
+            "PUT", f"/api/v1/memory/{_path_segment('memory_user_id', memory_user_id)}", data={"text": text}
+        )
+
+    def delete_memory(self, memory_user_id: str) -> Dict[str, Any]:
+        """Delete what is saved for one of your end users. Free, and works with memory off too.
+
+        Returns ``memoryUserId`` and ``deleted`` (False when nothing was saved).
+        """
+        return self._request("DELETE", f"/api/v1/memory/{_path_segment('memory_user_id', memory_user_id)}")
+
     def get_usage(self) -> Dict[str, Any]:
         """Get wallet usage and balance."""
         return self._request("GET", "/api/v1/usage/wallet")
@@ -2702,14 +2768,13 @@ class VedikaClient(_QuestionMixin, VoiceCallMixin):
             # followed — a top-level requests.post() would follow a 307 and resend
             # the private body to another origin. Content-Type:
             # None drops the session's JSON default so requests sets the multipart
-            # boundary; the session still supplies auth headers. /api/v1/voice is
-            # not an idempotency-certified operation: a key would be answered with
-            # 422, so none is sent. The call is made once and never resent.
+            # boundary; the session still supplies auth headers. The call carries a
+            # retry key like every billed call, and is made once, never resent.
             response = self.session.post(
                 url,
                 files=files,
                 data=data,
-                headers=voice_headers(persona),
+                headers={**voice_headers(persona), **(self._retry_key_headers() or {})},
                 timeout=self.timeout,
             )
 
@@ -2931,14 +2996,14 @@ class VedikaClient(_QuestionMixin, VoiceCallMixin):
             result = self._c._request("GET", f"/v2/crystals/by-zodiac/{_path_segment('sign', sign)}")
             if isinstance(result, list):
                 return [Crystal.from_dict(c) for c in result]
-            return [Crystal.from_dict(c) for c in result.get("crystals", result.get("data", []))]
+            return [Crystal.from_dict(c) for c in _v2_payload(result).get("crystals", [])]
 
         def catalog(self) -> list:
             """Get full crystal catalog."""
             result = self._c._request("GET", "/v2/crystals/catalog")
             if isinstance(result, list):
                 return [Crystal.from_dict(c) for c in result]
-            return [Crystal.from_dict(c) for c in result.get("crystals", result.get("data", []))]
+            return [Crystal.from_dict(c) for c in _v2_payload(result).get("crystals", [])]
 
     class _HumanDesignDomain:
         def __init__(self, client: 'VedikaClient'):
@@ -2998,8 +3063,8 @@ class VedikaClient(_QuestionMixin, VoiceCallMixin):
                 person1: dict with datetime, latitude, longitude, timezone
                 person2: dict with datetime, latitude, longitude, timezone
             """
-            _r = _v2_payload(self._c._request("POST", "/v2/matrimony/dosha-cancellation",
-                                              data={"person1": person1, "person2": person2}))
+            _r = _v2_list(self._c._request("POST", "/v2/matrimony/dosha-cancellation",
+                                           data={"person1": person1, "person2": person2}))
             _o = DoshaMatchResult.from_dict(_r)
             _o.raw = _r
             return _o
@@ -3014,7 +3079,7 @@ class VedikaClient(_QuestionMixin, VoiceCallMixin):
             Args:
                 birth_details: dict with datetime, latitude, longitude, timezone
             """
-            _r = _v2_payload(self._c._request("POST", "/v2/spiritual/mantra", data=birth_details))
+            _r = _v2_list(self._c._request("POST", "/v2/spiritual/mantra", data=birth_details))
             _o = MantraResult.from_dict(_r)
             try: _o.raw = _r
             except Exception: pass

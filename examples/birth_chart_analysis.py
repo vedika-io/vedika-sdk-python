@@ -21,7 +21,7 @@ def print_planet(planet):
 def print_house(house):
     """Pretty print house information."""
     print(f"  House {house.number:2d} → {house.sign:12s} "
-          f"| {house.degree:.2f}° | Lord: {house.lord}")
+          f"| Lord: {house.lord}")
 
 
 def main():
@@ -68,7 +68,7 @@ def main():
             print_planet(planet)
 
         # Houses
-        print("\n🏠 House Cusps:")
+        print("\n🏠 Houses:")
         print("  " + "-" * 56)
         for house in chart.houses:
             print_house(house)

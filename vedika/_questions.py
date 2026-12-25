@@ -11,6 +11,7 @@ from typing import Any, Dict, Iterator, List, Optional, Union
 import requests
 
 from ._answer_tools import answer_tool_fields
+from ._question_files import encode_question_files
 from ._sse import iter_sse_data, iter_sse_events
 from ._stream import QuestionStream, ask_user_reply_text, guard_stream, read_response_meta
 from .exceptions import InvalidInputError, NetworkError, TimeoutError, VedikaAPIError
@@ -23,15 +24,18 @@ _QUESTION_FIELDS = {
     "partner_birth_details": "partnerBirthDetails", "include_remedies": "includeRemedies", "category": "category",
     "response_format": "responseFormat", "response_schema": "responseSchema", "web_search": "webSearch",
     "system_prompt": "systemPrompt", "prompt_system": "promptSystem", "thinking_summary": "thinkingSummary",
+    "show": "show", "memory_user_id": "memoryUserId", "tool_choice": "tool_choice",
 }
 
 
-def _question_body(question, birth_details, language, *, images=None, tools=None, tool_turn_id=None, tool_results=None, **options):
+def _question_body(question, birth_details, language, *, images=None, attachments=None, tools=None, tool_turn_id=None, tool_results=None, **options):
     """The body of a question. An option left at None is not sent; ``0``, ``False`` and ``""`` are."""
     unknown = sorted(set(options) - set(_QUESTION_FIELDS))
     if unknown:
         raise TypeError(f"unexpected keyword argument {unknown[0]!r}")
-    data = {"question": question, "language": language}
+    data = {"question": question}
+    if language:
+        data["language"] = language
     if birth_details is not None:
         data["birthDetails"] = birth_details
     data.update({_QUESTION_FIELDS[name]: value for name, value in options.items() if value is not None})
@@ -41,6 +45,8 @@ def _question_body(question, birth_details, language, *, images=None, tools=None
         from .palmistry import encode_question_images
 
         data["images"] = encode_question_images(images)
+    if attachments:
+        data["attachments"] = encode_question_files(attachments)
     data.update(answer_tool_fields(tools, tool_turn_id, tool_results))
     return data
 
@@ -72,7 +78,12 @@ class _QuestionMixin:
         system_prompt: Optional[str] = None,
         prompt_system: Optional[str] = None,
         images: Optional[List[Any]] = None,
-        tools: Optional[List[dict]] = None, tool_turn_id: Optional[str] = None, tool_results: Optional[List[dict]] = None
+        attachments: Optional[List[dict]] = None,
+        show: Optional[List[str]] = None,
+        memory_user_id: Optional[str] = None,
+        tools: Optional[List[dict]] = None, tool_turn_id: Optional[str] = None, tool_results: Optional[List[dict]] = None,
+        tool_choice: Optional[dict] = None,
+        idempotency_key: Optional[str] = None
     ) -> QuestionResponse:
         """
         Ask a conversational astrology question.
@@ -82,7 +93,8 @@ class _QuestionMixin:
         Args:
             question: Your astrology question in natural language
             birth_details: Birth information (datetime, latitude, longitude, timezone)
-            language: Response language (default: client's default language)
+            language: Response language (default: the client's). Leave both out and
+                the answer comes in the question's own language.
             system: Astrology system — "vedic", "western", or "kp"
             speed: Delivery tier — "standard" (default), "fast", "eco" or
                 "pro-ultra". ("quality" was never an accepted value; the API rejects
@@ -99,14 +111,15 @@ class _QuestionMixin:
                 ``max_tokens`` below 384 is a 400 DETAIL_BUDGET_CONFLICT (not on
                 "eco").
             max_tokens: Output-token limit for this answer, an integer. Sent as
-                ``maxTokens``. It runs from 1 to 4000 (1 to 8192 on "eco"); a
+                ``maxTokens``. It runs from 1 to 4000 (1 to 8192 on "eco", 1 to 128,000 on "pro-ultra"); a
                 whole number outside the range is clamped to it, not refused.
                 Without ``max_tokens`` and ``detail`` the limit is 2500 (2000 on
-                "fast", 8192 on "eco"); with ``detail="brief"`` or "detailed" it
-                follows the length that detail asks for (on "eco" it stays 8192).
+                "fast", 8192 on "eco" and "pro-ultra"); with ``detail="brief"`` or
+                "detailed" it follows the length that detail asks for (on "eco" and
+                "pro-ultra" it is never below 8192).
                 The limit includes reasoning on every tier except "pro-ultra",
-                where it is the answer budget and reasoning headroom is added on
-                top, billed only when used.
+                where it covers the written answer and thinking comes on top,
+                billed as output.
             stop: One stop sequence, or a list of 1 to 4, each 1 to 64 characters.
                 All tiers accept it, including Standard with either version label.
             seed: Integer sampling hint for "fast" and "eco". Identical output is
@@ -139,11 +152,34 @@ class _QuestionMixin:
             prompt_system: The answer style, instead of the one picked from the
                 question: "vedic", "kp", "western", "vastu", "numerology", "faith"
                 or "general".
-            images: Up to 5 photos to read with the question, such as a kundli
+            images: Up to 600 photos, 10 MB each as base64, such as a kundli
                 chart: bytes, a data URI, base64 or an https URL. Needs
                 speed="pro-ultra"; a refused photo is not charged (see
                 ``IMAGE_INPUT_ERROR_CODES``).
-            tools, tool_turn_id, tool_results: Agent mode preview; see ``vedika._answer_tools``.
+            attachments: Files to read with the question, such as an old
+                reading as a PDF, each
+                ``{"data": ..., "media_type": "application/pdf", "title": ...}``.
+                Needs speed="pro-ultra"; see :func:`vedika.encode_question_file`.
+                A refused file is not charged (see
+                ``ATTACHMENT_INPUT_ERROR_CODES``).
+            show: What your app can show beside the answer: "chart" (a drawn
+                birth, transit or dasha chart), "art" (a drawn planet or sign),
+                "card" (the result of one calculation), "file" (a sheet or document,
+                only when the person asks for one) and "questions" (up to three next
+                questions to tap, as ``followUps``). The model makes one only
+                when you name it here and it helps the answer. They come back as
+                ``charts``, ``cards`` and ``files``. Needs speed="pro-ultra".
+            memory_user_id: Your own id for the end user, up to 128 characters.
+                With cross-chat memory on for the key, the answer can use what is
+                saved for this id. Ignored when memory is off.
+            idempotency_key: Your own retry key, sent as ``Idempotency-Key``. The
+                same key with the same question within 6 hours gives back the
+                first answer, free of charge.
+            tool_choice: Which tool the model may or must call, in the model
+                API's own shape, such as ``{"type": "auto"}``.
+            tools, tool_turn_id, tool_results: Your own tools, which the model
+                calls when it needs them. Needs speed="pro-ultra"; see
+                ``vedika._answer_tools``.
 
         The API checks the tier and generation controls (``version``, ``detail``,
         ``max_tokens``, ``stop``, ``seed``, ``effort``) before anything is billed
@@ -211,9 +247,10 @@ class _QuestionMixin:
             conversation_id=conversation_id, partner_birth_details=partner_birth_details, include_remedies=include_remedies,
             category=category, response_format=response_format, response_schema=response_schema, web_search=web_search,
             system_prompt=system_prompt, prompt_system=prompt_system, images=images,
-            tools=tools, tool_turn_id=tool_turn_id, tool_results=tool_results,
+            attachments=attachments, show=show, memory_user_id=memory_user_id,
+            tools=tools, tool_turn_id=tool_turn_id, tool_results=tool_results, tool_choice=tool_choice,
         )
-        result = self._request("POST", "/api/v1/astrology/query", data=data)
+        result = self._request("POST", "/api/v1/astrology/query", data=data, idempotency_key=idempotency_key)
         return QuestionResponse.from_dict(result)
 
     def ask_question_stream(
@@ -240,7 +277,13 @@ class _QuestionMixin:
         system_prompt: Optional[str] = None,
         prompt_system: Optional[str] = None,
         thinking_summary: Optional[bool] = None,
-        images: Optional[List[Any]] = None
+        images: Optional[List[Any]] = None,
+        attachments: Optional[List[dict]] = None,
+        show: Optional[List[str]] = None,
+        memory_user_id: Optional[str] = None,
+        tools: Optional[List[dict]] = None, tool_turn_id: Optional[str] = None, tool_results: Optional[List[dict]] = None,
+        tool_choice: Optional[dict] = None,
+        idempotency_key: Optional[str] = None
     ) -> Iterator[str]:
         """
         Stream conversational astrology question response in real-time.
@@ -293,12 +336,14 @@ class _QuestionMixin:
             conversation_id=conversation_id, partner_birth_details=partner_birth_details, include_remedies=include_remedies,
             category=category, response_format=response_format, response_schema=response_schema, web_search=web_search,
             system_prompt=system_prompt, prompt_system=prompt_system, images=images,
+            attachments=attachments, show=show, memory_user_id=memory_user_id,
+            tools=tools, tool_turn_id=tool_turn_id, tool_results=tool_results, tool_choice=tool_choice,
         )
 
         # Route through self.session (a _VedikaSession) so redirects are never
         # followed — a top-level requests.post() would follow a 307 and resend
         # the private body to another origin.
-        with self._post_stream(data) as response:
+        with self._post_stream(data, idempotency_key) as response:
             self._check_stream(response)
 
             yield from guard_stream(iter_sse_data(response.iter_content(chunk_size=512)))
@@ -308,11 +353,17 @@ class _QuestionMixin:
             self._sandbox_endpoint("/api/v1/astrology/query/stream")
         return _question_body(question, birth_details, language or self.language, **options)
 
-    def _post_stream(self, data):
+    def _post_stream(self, data, idempotency_key=None):
         """Open the stream request; a timeout or a dropped connection becomes a typed error."""
         url = f"{self.base_url}/api/v1/astrology/query/stream"
+        if idempotency_key is None:
+            headers = self._retry_key_headers(data)
+        elif isinstance(idempotency_key, str) and idempotency_key.strip():
+            headers = {"Idempotency-Key": idempotency_key}
+        else:
+            raise ValueError("A nonblank caller-retained Idempotency-Key is required")
         try:
-            return self.session.post(url, json=data, stream=True, timeout=self.timeout)
+            return self.session.post(url, json=data, headers=headers, stream=True, timeout=self.timeout)
         except requests.exceptions.Timeout:
             raise TimeoutError(
                 "Request timed out. For complex queries, try increasing timeout.", status_code=None
@@ -355,7 +406,12 @@ class _QuestionMixin:
         prompt_system: Optional[str] = None,
         thinking_summary: Optional[bool] = None,
         images: Optional[List[Any]] = None,
-        tools: Optional[List[dict]] = None, tool_turn_id: Optional[str] = None, tool_results: Optional[List[dict]] = None
+        attachments: Optional[List[dict]] = None,
+        show: Optional[List[str]] = None,
+        memory_user_id: Optional[str] = None,
+        tools: Optional[List[dict]] = None, tool_turn_id: Optional[str] = None, tool_results: Optional[List[dict]] = None,
+        tool_choice: Optional[dict] = None,
+        idempotency_key: Optional[str] = None
     ):
         """Open the answer stream and read it as typed events.
 
@@ -382,9 +438,10 @@ class _QuestionMixin:
             conversation_id=conversation_id, partner_birth_details=partner_birth_details, include_remedies=include_remedies,
             category=category, response_format=response_format, response_schema=response_schema, web_search=web_search,
             system_prompt=system_prompt, prompt_system=prompt_system, images=images,
-            tools=tools, tool_turn_id=tool_turn_id, tool_results=tool_results,
+            attachments=attachments, show=show, memory_user_id=memory_user_id,
+            tools=tools, tool_turn_id=tool_turn_id, tool_results=tool_results, tool_choice=tool_choice,
         )
-        cm = self._post_stream(data)
+        cm = self._post_stream(data, idempotency_key)
         response = cm.__enter__()
         try:
             self._check_stream(response)

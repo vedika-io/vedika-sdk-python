@@ -387,6 +387,16 @@ class QuestionErrorCode:
     - ``PRO_ULTRA_UNAVAILABLE`` (503): see :class:`ProUltraUnavailableError`.
     - ``ECO_UNAVAILABLE`` (503): the "eco" tier cannot serve right now.
     - ``VERSION_UNAVAILABLE`` (503): the "2.5" standard version cannot serve right now.
+    - ``ANSWER_DECLINED`` (400): the model would not answer this message. Change it, or
+      take it out of the conversation, because the same message ends the same way. On a
+      stream it arrives as an ``error`` event.
+    - ``INVALID_SHOW`` (400): ``show`` holds something other than "chart", "art", "card", "file" or "questions".
+    - ``INVALID_TOOLS`` (400): a tool definition is not valid.
+    - ``INVALID_TOOL_RESULTS`` (400): ``tool_results`` does not hold exactly one result
+      for each call.
+    - ``TOOL_RESULT_REFUSED`` (400): a result of one of your tools was refused.
+    - ``TOOL_REQUEST_REJECTED`` (400): the model did not accept the request with your
+      tools, such as a schema it cannot read.
 
     None of these is charged. A ``version`` sent with a speed other than
     standard, or a ``version`` other than "2" or "2.5", is a 400 with code
@@ -402,6 +412,12 @@ class QuestionErrorCode:
     PRO_ULTRA_UNAVAILABLE = "PRO_ULTRA_UNAVAILABLE"
     ECO_UNAVAILABLE = "ECO_UNAVAILABLE"
     VERSION_UNAVAILABLE = "VERSION_UNAVAILABLE"
+    ANSWER_DECLINED = "ANSWER_DECLINED"
+    INVALID_SHOW = "INVALID_SHOW"
+    INVALID_TOOLS = "INVALID_TOOLS"
+    INVALID_TOOL_RESULTS = "INVALID_TOOL_RESULTS"
+    TOOL_RESULT_REFUSED = "TOOL_RESULT_REFUSED"
+    TOOL_REQUEST_REJECTED = "TOOL_REQUEST_REJECTED"
 
 
 class PalmErrorCode:
@@ -410,7 +426,8 @@ class PalmErrorCode:
     * 422 ``PALM_NOT_DETECTED``, ``PALM_IMAGE_UNCLEAR``: a photo that is not a palm or
       cannot be read (a ``ValidationError``; not charged; see ``e.retake_tips``).
     * 400 ``INVALID_LANG_PARAM``, ``INVALID_INPUT``: a value the API refuses (not charged).
-    * 400 ``PROMPT_INJECTION_BLOCKED``: a question the API will not answer (not charged).
+    * 400 ``PROMPT_INJECTION_BLOCKED``: no palm route sends this any more; it stays so that code
+      which compares with it still runs.
     * 400 ``READING_ID_REQUIRED``, ``NAME_INVALID``, ``BRANDING_INVALID``,
       ``BRANDING_LOGO_INVALID``, ``BRANDING_LOGO_UNSUPPORTED``, ``BRANDING_ACCENT_INVALID``,
       ``INVALID_BIRTH_DETAILS``: a value the PDF report refuses (not charged).

@@ -112,10 +112,6 @@ def main():
             print("  Low compatibility. This match may face challenges.")
             print("  Consider consulting an astrologer for remedies.")
 
-        # Mangal Dosha check
-        if compatibility.mangal_dosha_check:
-            print(f"\n⚠️  Mangal Dosha: {compatibility.mangal_dosha_check}")
-
         print("\n" + "=" * 60)
         print("\n✅ Compatibility analysis complete!")
 

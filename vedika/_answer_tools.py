@@ -1,14 +1,17 @@
-"""Agent mode preview: the request fields for your own tools.
+"""The request fields for your own tools. They need ``speed="pro-ultra"``.
 
-Vedika switches agent mode on per API key; on any other key the API ignores
-these fields. They need ``speed="pro-ultra"``.
-
-``tools`` is a list of up to 16 dicts with ``name``, ``description`` and
-``inputSchema`` (a JSON Schema object, every object with
-``additionalProperties`` False). A turn that stops on your tools returns
+``tools`` is a list of dicts with ``name`` (1 to 128 letters, digits, ``_`` or
+``-``), ``description`` and ``inputSchema`` (any schema the model API takes).
+A tool of the model API that your app runs has a ``type`` that starts with
+``bash_``, ``text_editor_``, ``computer_``, ``browser_``, ``memory_`` or
+``wait_``. The toolsets ``computer_toolset_20260801`` and
+``browser_toolset_20260801`` take no ``name``, and each of their calls carries
+``toolsetName``. Every other key of a
+tool is sent as written. ``tool_choice`` says
+which tool the model may or must call. A turn that stops on your tools returns
 ``tool_calls`` (on the stream, also a ``tool_use`` event): run them, then ask the same question again with
 ``tool_turn_id`` and ``tool_results``, one dict for each call: ``toolUseId``,
-``content`` (text or JSON, up to 12,000 characters) and, when the tool failed,
+``content`` (text, content blocks or JSON) and, when the tool failed,
 ``isError``.
 """
 

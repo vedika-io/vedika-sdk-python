@@ -3,8 +3,8 @@
 402 is never retried and carries the wallet figures. A 429 is read by its body
 `code`: RATE_LIMIT_EXCEEDED waits `retryAfter` (capped) and retries,
 DAILY_LIMIT_EXCEEDED and MONTHLY_SPEND_LIMIT_REACHED are never retried, and the
-`x-ratelimit-*` headers are never consulted. 401 is never retried. A POST
-without an idempotency key is not resent after a 5xx.
+`x-ratelimit-*` headers are never consulted. 401 is never retried. Every call
+carries an idempotency key, so a resend after a 5xx is charged once.
 """
 
 import json
@@ -178,11 +178,12 @@ def test_unknown_429_code_honours_retry_after_header_with_a_cap(sleeps):
     assert sleeps == [5.0]
 
 
-def test_rate_limit_retry_is_safe_for_an_unkeyed_post(sleeps):
+def test_rate_limit_retry_of_a_post_keeps_its_key(sleeps):
     limited = {"success": False, "code": "RATE_LIMIT_EXCEEDED", "retryAfter": 1}
     with serve(lambda i, r: (429, limited) if i == 0 else (200, OK)) as (seen, client):
         client().get_kundli(BIRTH)
-    assert len(seen) == 2 and all(idem_headers(r) == {} for r in seen)
+    keys = [idem_headers(r) for r in seen]
+    assert len(keys) == 2 and keys[0]["idempotency-key"] and keys[0] == keys[1]
 
 
 # ---- 401, 5xx ------------------------------------------------------------
@@ -194,12 +195,12 @@ def test_401_is_never_retried(sleeps):
     assert len(seen) == 1 and sleeps == []
 
 
-def test_unkeyed_post_is_not_resent_after_a_503(sleeps):
+def test_a_post_that_keeps_failing_with_503_stops_after_its_retries_under_one_key(sleeps):
     with serve(lambda i, r: (503, {"error": "down"})) as (seen, client):
         with pytest.raises(VedikaAPIError) as error:
             client(max_retries=3).get_kundli(BIRTH)
-    assert len(seen) == 1 and sleeps == [] and error.value.status_code == 503
-    assert idem_headers(seen[0]) == {}
+    assert len(seen) == 4 and len(sleeps) == 3 and error.value.status_code == 503
+    assert len({idem_headers(r)["idempotency-key"] for r in seen}) == 1
 
 
 def test_get_is_resent_after_a_503_with_backoff(sleeps):
@@ -216,44 +217,40 @@ def test_retry_after_on_a_503_is_capped(sleeps):
 
 # ---- idempotency -----------------------------------------------------------
 
-def test_ask_question_sends_one_key_in_both_headers_and_reuses_it_on_retry(sleeps):
+def test_ask_question_sends_one_key_and_reuses_it_on_retry(sleeps):
     with serve(lambda i, r: (503, {}) if i == 0 else (200, {"success": True, "answer": "ok"})) as (seen, client):
         client().ask_question("Career?", BIRTH)
     assert len(seen) == 2
     keys = [idem_headers(r) for r in seen]
-    # The question handler names the charge from Idempotency-Key, so both carry the one key.
-    assert set(keys[0]) == {"x-idempotency-key", "idempotency-key"} and keys[0] == keys[1]
-    assert keys[0]["x-idempotency-key"] and keys[0]["x-idempotency-key"] == keys[0]["idempotency-key"]
+    assert set(keys[0]) == {"idempotency-key"} and keys[0]["idempotency-key"] and keys[0] == keys[1]
 
 
-def test_uncertified_calls_send_no_idempotency_or_request_id_header():
+def test_calculator_calls_each_send_one_new_key():
     with serve(lambda i, r: (200, OK)) as (seen, client):
         c = client()
         c.get_kundli(BIRTH)
         c.get_birth_chart("1990-06-15T14:30:00", 28.6, 77.2)
         c.vastu_score("overall", {})
         c.get_panchang(date="2026-10-06")
-    assert len(seen) == 4
-    assert all(idem_headers(r) == {} for r in seen), [idem_headers(r) for r in seen]
+    keys = [idem_headers(r) for r in seen]
+    assert len(keys) == 4 and all(list(k) == ["idempotency-key"] for k in keys), keys
+    assert len({k["idempotency-key"] for k in keys}) == 4
 
 
-def test_caller_key_on_an_unsupported_operation_is_resent_once_without_it(sleeps):
-    refusal = {"success": False, "code": "IDEMPOTENCY_NOT_SUPPORTED",
-               "message": "Remove the idempotency header and retry; no charge was attempted."}
-    with serve(lambda i, r: (422, refusal) if i == 0 else (200, {"ok": True})) as (seen, client):
-        result = client().vastu_score("overall", {}, idempotency_key="mine-1")
-    assert result == {"ok": True}
+@pytest.mark.parametrize("status", [502, 503, 504])
+def test_a_billed_post_is_resent_under_the_same_key(sleeps, status):
+    with serve(lambda i, r: (status, {}) if i == 0 else (200, OK)) as (seen, client):
+        client().get_kundli(BIRTH)
     assert len(seen) == 2
-    assert idem_headers(seen[0]) == {"idempotency-key": "mine-1"}
-    assert idem_headers(seen[1]) == {}
+    assert idem_headers(seen[0]) and idem_headers(seen[0]) == idem_headers(seen[1])
 
 
-def test_a_second_idempotency_422_is_raised_not_looped():
-    refusal = {"success": False, "code": "IDEMPOTENCY_NOT_SUPPORTED", "message": "no"}
-    with serve(lambda i, r: (422, refusal)) as (seen, client):
+def test_a_422_is_raised_once_and_the_callers_key_is_kept():
+    with serve(lambda i, r: (422, {"code": "IDEMPOTENCY_KEY_REUSED", "message": "reused"})) as (seen, client):
         with pytest.raises(ValidationError) as error:
             client().vastu_score("overall", {}, idempotency_key="mine-1")
-    assert len(seen) == 2 and error.value.code == "IDEMPOTENCY_NOT_SUPPORTED"
+    assert len(seen) == 1 and error.value.code == "IDEMPOTENCY_KEY_REUSED"
+    assert idem_headers(seen[0]) == {"idempotency-key": "mine-1"}
 
 
 def test_other_idempotency_codes_are_not_swallowed():
@@ -261,22 +258,6 @@ def test_other_idempotency_codes_are_not_swallowed():
         with pytest.raises(VedikaAPIError) as error:
             client().vastu("properties/list", {}, idempotency_key="k")
     assert len(seen) == 1 and error.value.code == "IDEMPOTENCY_KEY_CONFLICT"
-
-
-def test_certified_header_table():
-    from vedika._idempotency import certified_header, certified_headers
-
-    assert certified_header("POST", "/api/v1/astrology/query") == "X-Idempotency-Key"
-    assert certified_headers("POST", "/api/v1/astrology/query") == ("X-Idempotency-Key", "Idempotency-Key")
-    assert certified_headers("POST", "/v2/vastu/jobs") == ("Idempotency-Key",)
-    assert certified_headers("POST", "/v2/astrology/tithi") == ("X-Idempotency-Key",)
-    assert certified_headers("POST", "/v2/astrology/kundli") == ()
-    assert certified_header("POST", "/v2/vastu/jobs") == "Idempotency-Key"
-    assert certified_header("POST", "/v2/astrology/vastu/properties/create") == "Idempotency-Key"
-    assert certified_header("GET", "/v2/lifestyle/zodiac-food/aries") == "Idempotency-Key"
-    assert certified_header("POST", "/v2/astrology/kundli") is None
-    assert certified_header("POST", "/v2/vastu/score/overall") is None
-    assert certified_header("GET", "/v2/vastu/jobs") is None
 
 
 # ---- auth and shared paths ---------------------------------------------------
@@ -294,7 +275,7 @@ def test_default_base_url_is_the_production_origin():
     assert VedikaClient(api_key="vk_test_x").base_url == "https://api.vedika.io"
 
 
-def test_voice_sends_no_idempotency_key_and_maps_402():
+def test_voice_sends_a_key_and_maps_402():
     client = VedikaClient(api_key="vk_test_x")
     seen = {}
 
@@ -313,7 +294,7 @@ def test_voice_sends_no_idempotency_key_and_maps_402():
     with patch.object(client.session, "post", side_effect=post):
         with pytest.raises(InsufficientCreditsError) as error:
             client.ask_voice(b"RIFF....WAVE", birth_details=BIRTH)
-    assert not {name.lower() for name in seen["headers"]} & set(IDEM)
+    assert {name.lower() for name in seen["headers"]} & set(IDEM) == {"idempotency-key"}
     assert error.value.deficit == 1
 
 
@@ -322,6 +303,7 @@ def test_stream_errors_are_typed():
         with pytest.raises(DailyLimitError):
             list(client().ask_question_stream("Career?", BIRTH))
     assert len(seen) == 1
+    assert idem_headers(seen[0])["idempotency-key"]
 
 
 # ---- escape hatch ----------------------------------------------------------------

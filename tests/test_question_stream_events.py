@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from unittest.mock import MagicMock
 
@@ -121,6 +122,19 @@ def test_an_error_event_raises_with_its_code():
     assert info.value.code == "BILLING_UNAVAILABLE"
     assert info.value.status_code == 503
     assert info.value.request_id == "req-123"
+
+
+@pytest.mark.parametrize("data, status, code", [
+    ({"success": False, "error": "Billing failed: insufficient balance", "code": "INSUFFICIENT_BALANCE"}, 402, "INSUFFICIENT_BALANCE"),
+    ({"success": False, "error": {"message": "Billing failed: insufficient balance", "code": "INSUFFICIENT_BALANCE"}}, 402, "INSUFFICIENT_BALANCE"),
+    ({"success": False, "error": "Billing failed after query completed"}, 500, None),
+])
+def test_an_answer_that_could_not_be_paid_for_is_taken_back(data, status, code):
+    frames = 'event: clause\ndata: {"text":"Your Moon is"}\n\nevent: billing_error\ndata: ' + json.dumps(data) + "\n\n"
+    with pytest.raises(VedikaAPIError) as info:
+        _client(_Response(frames.encode())).stream_question("q", BIRTH).final_answer()
+    assert (info.value.status_code, info.value.code) == (status, code)
+    assert "Billing failed" in str(info.value)
 
 
 def test_unknown_and_non_json_frames_are_surfaced_not_raised():

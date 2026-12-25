@@ -2056,7 +2056,7 @@ class VastuAssessmentDataReceipt(TypedDict):
     keyUrl: str
 
 class _VastuBrahmasthanProjectionDataGridFrameOptional(TypedDict, total=False):
-    orientation: Literal["north-aligned"]
+    orientation: Literal["north-aligned", "plot-aligned"]
     fittedTo: Literal["plot-bounding-box"]
     rotationDeg: float
     gridBoxArea: float
@@ -2271,6 +2271,7 @@ class VastuDirectionsReferenceDataDirectionsItem(_VastuDirectionsReferenceDataDi
     pass
 
 class _VastuEntrancePadaDataPadaOptional(TypedDict, total=False):
+    tradition: str
     deityRosterName: Optional[str]
     deityNameClassification: Literal["classical", "convention"]
     deityNameSource: str
@@ -2378,7 +2379,7 @@ class VastuJobStatusDataBilling(TypedDict):
     basis: str
 
 class _VastuMandalaProjectionDataGridFrameOptional(TypedDict, total=False):
-    orientation: Literal["north-aligned"]
+    orientation: Literal["north-aligned", "plot-aligned"]
     fittedTo: Literal["plot-bounding-box"]
     rotationDeg: float
     gridBoxArea: float
@@ -2771,6 +2772,62 @@ class VastuPlanImportDataPlan(_VastuPlanImportDataPlanOptional):
     entrance: Optional[VastuPlanImportDataPlanEntrance]
     importReview: VastuPlanImportDataPlanImportReview
 
+class VastuPlanImportDataStoreysItemPlanPlot(TypedDict):
+    polygon: List[List[float]]
+    width: Optional[float]
+    length: Optional[float]
+
+class VastuPlanImportDataStoreysItemPlanRoomsItem(TypedDict):
+    id: str
+    name: str
+    roomType: str
+    label: str
+    polygon: List[List[float]]
+
+class VastuPlanImportDataStoreysItemPlanOpeningsItem(TypedDict):
+    start: List[float]
+    end: List[float]
+    kind: Literal["door", "window", "opening"]
+
+class VastuPlanImportDataStoreysItemPlanEntrance(TypedDict):
+    start: List[float]
+    end: List[float]
+    kind: Literal["door", "window", "opening"]
+
+class VastuPlanImportDataStoreysItemPlanImportReview(TypedDict):
+    northKnown: bool
+    scaleKnown: bool
+    analysisReady: bool
+    coordinateFrame: Literal["north-up", "drawing-up"]
+    units: Literal["m", "drawing-units"]
+
+class _VastuPlanImportDataStoreysItemPlanOptional(TypedDict, total=False):
+    units: Literal["m", "drawing-units"]
+
+class VastuPlanImportDataStoreysItemPlan(_VastuPlanImportDataStoreysItemPlanOptional):
+    plot: VastuPlanImportDataStoreysItemPlanPlot
+    rooms: List[VastuPlanImportDataStoreysItemPlanRoomsItem]
+    openings: List[VastuPlanImportDataStoreysItemPlanOpeningsItem]
+    entrance: Optional[VastuPlanImportDataStoreysItemPlanEntrance]
+    importReview: VastuPlanImportDataStoreysItemPlanImportReview
+
+class VastuPlanImportDataStoreysItemScale(TypedDict):
+    metersPerUnit: Optional[float]
+    source: str
+
+class VastuPlanImportDataStoreysItemNeedsReviewItem(TypedDict):
+    field: str
+    reason: str
+
+class VastuPlanImportDataStoreysItem(TypedDict):
+    index: int
+    label: str
+    roomCount: int
+    plan: VastuPlanImportDataStoreysItemPlan
+    scale: VastuPlanImportDataStoreysItemScale
+    needsReview: List[VastuPlanImportDataStoreysItemNeedsReviewItem]
+    analysisReady: bool
+
 class VastuPlanImportDataNorth(TypedDict):
     bearingDeg: Optional[float]
     confidence: float
@@ -2787,7 +2844,7 @@ class VastuPlanImportDataDimensionsItem(TypedDict):
     confidence: float
 
 class VastuPlanImportDataWarningsItem(TypedDict):
-    code: Literal["plot-is-image-frame"]
+    code: Literal["plot-is-image-frame", "multiple-storeys"]
     message: str
 
 class VastuPlanImportDataNeedsReviewItem(TypedDict):
@@ -4651,6 +4708,7 @@ class VastuPlanGenerateData(_VastuPlanGenerateDataOptional):
     recommendedVariant: str
 
 class _VastuPlanImportDataOptional(TypedDict, total=False):
+    storeys: List[VastuPlanImportDataStoreysItem]
     warnings: List[VastuPlanImportDataWarningsItem]
     rulesVersion: Literal["vastu-rules-2026-09-23", "vastu-rules-2026-10-04", "vastu-rules-2026-10-18", "vastu-rules-2026-10-20"]
     units: Literal["m", "drawing-units"]

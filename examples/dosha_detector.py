@@ -21,12 +21,13 @@ def print_dosha_info(name, dosha_info):
 
     if dosha_info.present:
         severity_emoji = {
-            "High": "🔴",
-            "Medium": "🟡",
-            "Low": "🟢"
+            "Severe": "🔴",
+            "Moderate": "🟡",
+            "Mild": "🟢"
         }.get(dosha_info.severity, "⚪")
 
-        print(f"  Status: ❌ PRESENT {severity_emoji}")
+        cancelled = " (cancelled in this chart)" if dosha_info.cancelled else ""
+        print(f"  Status: ❌ PRESENT{cancelled} {severity_emoji}")
         if dosha_info.type:
             print(f"  Type: {dosha_info.type}")
         if dosha_info.severity:
@@ -82,9 +83,6 @@ def main():
         # Mangal Dosha
         print_dosha_info("🔥 Mangal Dosha (Kuja Dosha)", doshas.mangal_dosha)
 
-        # Sade Sati
-        print_dosha_info("🪐 Sade Sati", doshas.sade_sati)
-
         # Pitra Dosha
         print_dosha_info("👴 Pitra Dosha", doshas.pitra_dosha)
 
@@ -96,10 +94,8 @@ def main():
         doshas_present = []
         if doshas.kaal_sarp_dosha.present:
             doshas_present.append("Kaal Sarp Dosha")
-        if doshas.mangal_dosha.present:
+        if doshas.mangal_dosha.present and not doshas.mangal_dosha.cancelled:
             doshas_present.append("Mangal Dosha")
-        if doshas.sade_sati.present:
-            doshas_present.append("Sade Sati")
         if doshas.pitra_dosha.present:
             doshas_present.append("Pitra Dosha")
 

@@ -248,13 +248,11 @@ def test_named_helper_reuses_a_retained_key_on_a_new_invocation(name, call, path
         assert header(request, "Idempotency-Key") == "lost-1"
 
 
-def test_named_helper_sends_no_key_unless_the_caller_passes_one():
-    # score/overall is not an idempotency-certified operation: a generated key
-    # would be answered with 422, so none is sent. A caller key is passed through.
+def test_named_helper_sends_a_new_key_unless_the_caller_passes_one():
     with serve(lambda m, p, i: (200, {"success": True, "data": {}})) as (seen, client):
         client().vastu_score("overall", {})
         client().vastu_score("overall", {}, idempotency_key="caller-key-1")
-    assert header(seen[0], "Idempotency-Key") is None
+    assert header(seen[0], "Idempotency-Key")
     assert header(seen[1], "Idempotency-Key") == "caller-key-1"
 
 

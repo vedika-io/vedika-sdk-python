@@ -6,6 +6,8 @@ Response models for the Vedika Astrology API.
 from typing import Dict, Any, List, Optional
 from dataclasses import dataclass, field
 
+from ._stream import AskUser
+
 
 @dataclass
 class BirthDetails:
@@ -122,6 +124,19 @@ class Citation:
         )
 
 
+def _dict(value: Any) -> Dict[str, Any]:
+    """``value`` when it is an object, else an empty one."""
+    return value if isinstance(value, dict) else {}
+
+
+def _first(data: Dict[str, Any], *names: str, default: Any = None) -> Any:
+    """The first of ``names`` that ``data`` holds with a value."""
+    for name in names:
+        if data.get(name) is not None:
+            return data[name]
+    return default
+
+
 def _metadata_value(metadata: Dict[str, Any], key: str, kind: type) -> Any:
     """``metadata[key]`` when it has the expected JSON type, else None."""
     value = metadata.get(key)
@@ -191,14 +206,26 @@ class QuestionResponse:
     degraded_reason: Optional[str] = None
     # Optional user-input safety context; never inferred from assistant text.
     safety: Optional[Dict[str, Any]] = None
-    # Agent mode preview: the charts the turn drew, and the calls to your own
-    # tools it stopped on (``stopReason``, ``toolTurnId``, ``toolUses``).
+    # With ``show``: the pictures the turn drew.
     charts: List[Dict[str, Any]] = field(default_factory=list)
+    # The calls to your own tools the turn stopped on (``stopReason``,
+    # ``toolTurnId``, ``toolUses``; a call of a toolset has ``toolsetName``).
     tool_calls: Optional[Dict[str, Any]] = None
     # What the web search found and cost, when the question set web_search=True:
     # ``searches``, ``pagesRead``, ``priceUsd``, ``usageUncertain`` and
     # ``sources`` (each ``url`` and ``title``). Show the sources with the answer.
     web_search: Optional[Dict[str, Any]] = None
+    # With ``show``: the cards the turn chose to show, each ``tool`` and ``data``.
+    cards: List[Dict[str, Any]] = field(default_factory=list)
+    # With ``show=["file"]``: the content of each file made (``format``,
+    # ``title``, then ``columns`` and ``rows``, or ``text``). Your app builds it.
+    files: List[Dict[str, Any]] = field(default_factory=list)
+    # Set when the answer was written at a limit, so it may be less complete;
+    # ``reason`` says which.
+    answer_limited: Optional[Dict[str, Any]] = None
+    # Set when the model asked the person a question instead of finishing. Send
+    # the pick with ``reply_to_ask_user``.
+    ask_user: Optional[AskUser] = None
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> 'QuestionResponse':
@@ -245,6 +272,10 @@ class QuestionResponse:
             degraded_reason=_metadata_value(metadata, "degradedReason", str),
             safety=_metadata_value(metadata, "safety", dict),
             charts=data["charts"] if isinstance(data.get("charts"), list) else [],
+            cards=data["cards"] if isinstance(data.get("cards"), list) else [],
+            files=data["files"] if isinstance(data.get("files"), list) else [],
+            answer_limited=data.get("answerLimited") if isinstance(data.get("answerLimited"), dict) else None,
+            ask_user=AskUser.from_dict(data.get("askUser")),
             tool_calls={k: data.get(k) for k in ("stopReason", "toolTurnId", "toolUses")}
             if isinstance(data.get("toolUses"), list) else None,
             web_search=data.get("webSearch") if isinstance(data.get("webSearch"), dict) else None,
@@ -253,10 +284,13 @@ class QuestionResponse:
 
 @dataclass
 class Planet:
-    """Planet position in birth chart."""
+    """Planet position in birth chart.
+
+    ``longitude`` is 0 to 360. ``latitude`` is ``None``: a chart does not carry it.
+    """
     name: str
     longitude: float
-    latitude: float
+    latitude: Optional[float]
     sign: str
     house: int
     nakshatra: str
@@ -265,10 +299,10 @@ class Planet:
 
 @dataclass
 class House:
-    """House cusp in birth chart."""
+    """House in birth chart. ``degree`` is ``None`` when the chart has no cusp degree."""
     number: int
     sign: str
-    degree: float
+    degree: Optional[float]
     lord: str
 
 
@@ -280,45 +314,58 @@ class BirthChart:
     Attributes:
         ascendant: Rising sign
         planets: Planetary positions
-        houses: House cusps
+        houses: The twelve houses
         ayanamsa: Ayanamsa system used
+        raw: The whole reply, with the drawn chart
     """
     ascendant: str
     planets: List[Planet]
     houses: List[House]
     ayanamsa: str
+    raw: Optional[Dict[str, Any]] = None
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> 'BirthChart':
+    def from_dict(cls, data: Dict[str, Any], ayanamsa: str = "lahiri") -> 'BirthChart':
         """Create from API response dictionary."""
+        chart = _dict(_dict(data.get("chartData")).get("data")) or data
+
+        def longitude(p: Dict[str, Any]) -> float:
+            if p.get("longitude") is not None:
+                return p["longitude"]
+            if p.get("signNumber") is None or p.get("degree") is None:
+                return 0.0
+            return (p["signNumber"] - 1) * 30 + p["degree"]
+
         planets = [
             Planet(
                 name=p.get("name", ""),
-                longitude=p.get("longitude", 0.0),
-                latitude=p.get("latitude", 0.0),
+                longitude=longitude(p),
+                latitude=p.get("latitude"),
                 sign=p.get("sign", ""),
                 house=p.get("house", 1),
-                nakshatra=p.get("nakshatra", ""),
-                retrograde=p.get("retrograde", False)
+                nakshatra=_first(p, "nakshatra", default=""),
+                retrograde=_first(p, "isRetrograde", "retrograde", default=False)
             )
-            for p in data.get("planets", [])
+            for p in _first(chart, "planets", default=[])
         ]
 
         houses = [
             House(
-                number=h.get("number", 1),
+                number=_first(h, "house", "number", default=1),
                 sign=h.get("sign", ""),
-                degree=h.get("degree", 0.0),
-                lord=h.get("lord", "")
+                degree=h.get("degree"),
+                lord=_first(h, "signLord", "lord", default="")
             )
-            for h in data.get("houses", [])
+            for h in _first(chart, "houses", default=[])
         ]
 
+        ascendant = chart.get("ascendant")
         return cls(
-            ascendant=data.get("ascendant", ""),
+            ascendant=ascendant.get("sign", "") if isinstance(ascendant, dict) else ascendant or "",
             planets=planets,
             houses=houses,
-            ayanamsa=data.get("ayanamsa", "lahiri")
+            ayanamsa=_first(chart, "ayanamsa", default=ayanamsa),
+            raw=data
         )
 
 
@@ -387,8 +434,8 @@ class CompatibilityResponse:
     Marriage compatibility analysis (Ashtakoota).
 
     Attributes:
-        total_score: Total compatibility score (0-36)
-        compatibility_level: Overall compatibility (Excellent/Good/Average/Poor)
+        total_score: Total compatibility score (0-36), can be a half point
+        compatibility_level: The match in words, such as "Compatible"
         varna: Varna koota score (1)
         vashya: Vashya koota score (2)
         tara: Tara koota score (3)
@@ -397,35 +444,45 @@ class CompatibilityResponse:
         gana: Gana koota score (6)
         bhakoot: Bhakoot koota score (7)
         nadi: Nadi koota score (8)
-        mangal_dosha_check: Mangal dosha compatibility
+        mangal_dosha_check: Empty: this call does not check Mangal dosha.
+            Use ``client.matrimony.unified_match()`` for it.
+        raw: The whole reply
     """
-    total_score: int
+    total_score: float
     compatibility_level: str
-    varna: int = 0
-    vashya: int = 0
-    tara: int = 0
-    yoni: int = 0
-    graha_maitri: int = 0
-    gana: int = 0
-    bhakoot: int = 0
-    nadi: int = 0
+    varna: float = 0
+    vashya: float = 0
+    tara: float = 0
+    yoni: float = 0
+    graha_maitri: float = 0
+    gana: float = 0
+    bhakoot: float = 0
+    nadi: float = 0
     mangal_dosha_check: str = ""
+    raw: Optional[Dict[str, Any]] = None
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> 'CompatibilityResponse':
         """Create from API response dictionary."""
+        match = _dict(data.get("compatibility")) or data
+        # The kootas are named "Graha Maitri", "Vasya" and so on.
+        factors = {
+            name.lower().replace(" ", "").replace("_", ""): score
+            for name, score in (_dict(match.get("factors")) or match).items()
+        }
         return cls(
-            total_score=data.get("totalScore", 0),
-            compatibility_level=data.get("compatibilityLevel", "Unknown"),
-            varna=data.get("varna", 0),
-            vashya=data.get("vashya", 0),
-            tara=data.get("tara", 0),
-            yoni=data.get("yoni", 0),
-            graha_maitri=data.get("grahaMaitri", 0),
-            gana=data.get("gana", 0),
-            bhakoot=data.get("bhakoot", 0),
-            nadi=data.get("nadi", 0),
-            mangal_dosha_check=data.get("mangalDoshaCheck", "")
+            total_score=_first(match, "score", "totalScore", default=0),
+            compatibility_level=_first(match, "matchResult", "compatibilityLevel", default="Unknown"),
+            varna=_first(factors, "varna", default=0),
+            vashya=_first(factors, "vasya", "vashya", default=0),
+            tara=_first(factors, "tara", default=0),
+            yoni=_first(factors, "yoni", default=0),
+            graha_maitri=_first(factors, "grahamaitri", default=0),
+            gana=_first(factors, "gana", default=0),
+            bhakoot=_first(factors, "bhakoot", default=0),
+            nadi=_first(factors, "nadi", default=0),
+            mangal_dosha_check=match.get("mangalDoshaCheck", ""),
+            raw=data
         )
 
 
@@ -441,48 +498,60 @@ class Yoga:
 @dataclass
 class YogaResponse:
     """
-    Yoga detection results (300+ yogas).
+    Jaimini rajayogas found in a chart.
 
     Attributes:
-        yogas: List of detected yogas
-        total_count: Total number of yogas found
-        beneficial_count: Number of beneficial yogas
+        yogas: The rajayogas this chart forms. Often empty.
+        total_count: Number of yogas in ``yogas``
+        beneficial_count: Number of beneficial yogas (every rajayoga is one)
         malefic_count: Number of malefic yogas
+        raw: The whole reply
     """
     yogas: List[Yoga]
     total_count: int = 0
     beneficial_count: int = 0
     malefic_count: int = 0
+    raw: Optional[Dict[str, Any]] = None
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> 'YogaResponse':
         """Create from API response dictionary."""
+        rajayogas = data.get("rajayogas")
+        found = data.get("yogas", []) if rajayogas is None else [
+            y for y in rajayogas if y.get("formed", True)
+        ]
         yogas = [
             Yoga(
                 name=y.get("name", ""),
                 description=y.get("description", ""),
-                strength=y.get("strength", "Moderate"),
+                strength=_first(y, "strength", default="Moderate").capitalize(),
                 effects=y.get("effects", [])
             )
-            for y in data.get("yogas", [])
+            for y in found
         ]
 
         return cls(
             yogas=yogas,
             total_count=data.get("totalCount", len(yogas)),
-            beneficial_count=data.get("beneficialCount", 0),
-            malefic_count=data.get("maleficCount", 0)
+            beneficial_count=data.get("beneficialCount", 0 if rajayogas is None else len(yogas)),
+            malefic_count=data.get("maleficCount", 0),
+            raw=data
         )
 
 
 @dataclass
 class DoshaInfo:
-    """Information about a specific dosha."""
-    present: bool
+    """Information about a specific dosha.
+
+    ``present`` is ``None`` when the call did not check it. ``cancelled`` is true when
+    the chart has the dosha and the classical exceptions cancel it.
+    """
+    present: Optional[bool]
     type: str = ""
-    severity: str = ""  # "High", "Medium", "Low"
+    severity: str = ""  # "None", "Mild", "Moderate", "Severe"
     description: str = ""
     remedies: List[str] = field(default_factory=list)
+    cancelled: bool = False
 
 
 @dataclass
@@ -493,31 +562,38 @@ class DoshaResponse:
     Attributes:
         kaal_sarp_dosha: Kaal Sarp Dosha details
         mangal_dosha: Mangal/Kuja Dosha details
-        sade_sati: Sade Sati period details
+        sade_sati: ``present`` is ``None``: this call does not check Sade Sati.
+            Use ``client.get_sade_sati()`` for it.
         pitra_dosha: Pitra Dosha details
+        raw: The whole reply, with every dosha that was checked
     """
     kaal_sarp_dosha: DoshaInfo
     mangal_dosha: DoshaInfo
     sade_sati: DoshaInfo
     pitra_dosha: DoshaInfo
+    raw: Optional[Dict[str, Any]] = None
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> 'DoshaResponse':
         """Create from API response dictionary."""
-        def parse_dosha(d: Dict[str, Any]) -> DoshaInfo:
+        def parse_dosha(*names: str) -> DoshaInfo:
+            d = _dict(_first(data, *names))
+            status = _dict(_dict(d.get("interpretation")).get("currentStatus"))
             return DoshaInfo(
-                present=d.get("present", False),
-                type=d.get("type", ""),
-                severity=d.get("severity", ""),
-                description=d.get("description", ""),
-                remedies=d.get("remedies", [])
+                present=_first(d, "has_dosha", "present"),
+                type=_first(d, "type", "dosha_type", default=""),
+                severity=_first(d, "severity", default=""),
+                description=_first(d, "description", default=status.get("description", "")),
+                remedies=_first(d, "remedies", default=[]),
+                cancelled=d.get("is_cancelled", False)
             )
 
         return cls(
-            kaal_sarp_dosha=parse_dosha(data.get("kaalSarpDosha", {})),
-            mangal_dosha=parse_dosha(data.get("mangalDosha", {})),
-            sade_sati=parse_dosha(data.get("sadeSati", {})),
-            pitra_dosha=parse_dosha(data.get("pitraDosha", {}))
+            kaal_sarp_dosha=parse_dosha("kaal_sarp_dosha", "kaalSarpDosha"),
+            mangal_dosha=parse_dosha("mangal_dosha", "mangalDosha"),
+            sade_sati=parse_dosha("sade_sati", "sadeSati"),
+            pitra_dosha=parse_dosha("pitru_dosha", "pitraDosha"),
+            raw=data
         )
 
 
@@ -537,46 +613,55 @@ class MuhurthaResponse:
 
     Attributes:
         date: Date analyzed
-        good_times: Auspicious time windows
-        bad_times: Inauspicious time windows
-        best_time: Most auspicious time
+        good_times: Abhijit and Brahma muhurta and the good Choghadiya periods, in order of time
+        bad_times: Rahu Kaal and the bad Choghadiya periods, in order of time
+        best_time: Start of Abhijit muhurta
         event_type: Type of event
+        raw: The whole reply, with every Choghadiya and Hora
     """
     date: str
     good_times: List[TimeWindow]
     bad_times: List[TimeWindow]
     best_time: Optional[str] = None
     event_type: str = ""
+    raw: Optional[Dict[str, Any]] = None
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> 'MuhurthaResponse':
+    def from_dict(cls, data: Dict[str, Any], date: str = "", event_type: str = "") -> 'MuhurthaResponse':
         """Create from API response dictionary."""
-        good_times = [
-            TimeWindow(
-                start_time=t.get("startTime", ""),
-                end_time=t.get("endTime", ""),
-                quality=t.get("quality", "Good"),
-                reason=t.get("reason", "")
+        def window(t: Dict[str, Any], quality: str, reason: str) -> TimeWindow:
+            return TimeWindow(
+                start_time=_first(t, "startsAt", "start", "startTime", default=""),
+                end_time=_first(t, "endsAt", "end", "endTime", default=""),
+                quality=_first(t, "quality", default=quality),
+                reason=_first(t, "reason", "description", default=reason)
             )
-            for t in data.get("goodTimes", [])
-        ]
 
-        bad_times = [
-            TimeWindow(
-                start_time=t.get("startTime", ""),
-                end_time=t.get("endTime", ""),
-                quality=t.get("quality", "Avoid"),
-                reason=t.get("reason", "")
-            )
-            for t in data.get("badTimes", [])
-        ]
+        good_times = [window(t, "Good", "") for t in data.get("goodTimes", [])]
+        bad_times = [window(t, "Avoid", "") for t in data.get("badTimes", [])]
+        abhijit = _dict(data.get("abhijit_muhurta"))
+        if abhijit:
+            good_times.append(window(abhijit, "Excellent", "Abhijit Muhurta"))
+        if data.get("brahma_muhurta"):
+            good_times.append(window(data["brahma_muhurta"], "Good", "Brahma Muhurta"))
+        if data.get("rahu_kaal"):
+            bad_times.append(window(data["rahu_kaal"], "Avoid", "Rahu Kaal"))
+        choghadiya = _dict(data.get("choghadiya"))
+        for period in (choghadiya.get("day") or []) + (choghadiya.get("night") or []):
+            kind = _dict(period.get("choghadiya"))
+            reason = f"{kind.get('name', '')} Choghadiya: {kind.get('meaning', '')}"
+            if kind.get("vpiType") == "good":
+                good_times.append(window(period, "Good", reason))
+            elif kind.get("vpiType") == "bad":
+                bad_times.append(window(period, "Avoid", reason))
 
         return cls(
-            date=data.get("date", ""),
-            good_times=good_times,
-            bad_times=bad_times,
-            best_time=data.get("bestTime"),
-            event_type=data.get("eventType", "")
+            date=data.get("date", date),
+            good_times=sorted(good_times, key=lambda t: t.start_time),
+            bad_times=sorted(bad_times, key=lambda t: t.start_time),
+            best_time=_first(data, "bestTime", default=_first(abhijit, "startsAt", "start")),
+            event_type=data.get("eventType", event_type),
+            raw=data
         )
 
 
@@ -592,9 +677,10 @@ class NumerologyResponse:
         personality: Personality number
         birth_day: Birth day number
         maturity: Maturity number
-        lucky_numbers: Lucky numbers
-        lucky_colors: Lucky colors
-        lucky_days: Lucky days of the week
+        lucky_numbers: Lucky numbers of the life path
+        lucky_colors: Lucky colors of the life path
+        lucky_days: Empty: the reply has no lucky days
+        raw: The whole reply, with the meaning of every number
     """
     life_path: int
     expression: int
@@ -605,20 +691,28 @@ class NumerologyResponse:
     lucky_numbers: List[int] = field(default_factory=list)
     lucky_colors: List[str] = field(default_factory=list)
     lucky_days: List[str] = field(default_factory=list)
+    raw: Optional[Dict[str, Any]] = None
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> 'NumerologyResponse':
         """Create from API response dictionary."""
+        core = _dict(data.get("coreNumbers"))
+        life_path = _dict(core.get("lifePath"))
+
+        def number(name: str, old_name: str) -> int:
+            return _first(_dict(core.get(name)), "number", default=data.get(old_name, 0))
+
         return cls(
-            life_path=data.get("lifePath", 0),
-            expression=data.get("expression", 0),
-            soul_urge=data.get("soulUrge", 0),
-            personality=data.get("personality", 0),
-            birth_day=data.get("birthDay", 0),
-            maturity=data.get("maturity", 0),
-            lucky_numbers=data.get("luckyNumbers", []),
-            lucky_colors=data.get("luckyColors", []),
-            lucky_days=data.get("luckyDays", [])
+            life_path=number("lifePath", "lifePath"),
+            expression=number("destiny", "expression"),
+            soul_urge=number("soulUrge", "soulUrge"),
+            personality=number("personality", "personality"),
+            birth_day=number("birthday", "birthDay"),
+            maturity=number("maturity", "maturity"),
+            lucky_numbers=_first(life_path, "luckyNumbers", default=data.get("luckyNumbers", [])),
+            lucky_colors=_first(life_path, "luckyColors", default=data.get("luckyColors", [])),
+            lucky_days=data.get("luckyDays", []),
+            raw=data
         )
 
 
@@ -814,7 +908,7 @@ class ChineseZodiac:
             animal=data.get("animal", ""),
             polarity=data.get("polarity", ""),
             fixed_element=data.get("fixedElement", ""),
-            year_element=data.get("yearElement", ""),
+            year_element=_first(data, "element", "yearElement", default=""),
             traits=data.get("traits", []),
             compatible=data.get("compatible", []),
             incompatible=data.get("incompatible", []),
@@ -825,10 +919,10 @@ class ChineseZodiac:
 @dataclass
 class BaZiChart:
     """BaZi (Four Pillars) chart."""
-    year_pillar: Dict[str, str] = field(default_factory=dict)
-    month_pillar: Dict[str, str] = field(default_factory=dict)
-    day_pillar: Dict[str, str] = field(default_factory=dict)
-    hour_pillar: Dict[str, str] = field(default_factory=dict)
+    year_pillar: Dict[str, Any] = field(default_factory=dict)
+    month_pillar: Dict[str, Any] = field(default_factory=dict)
+    day_pillar: Dict[str, Any] = field(default_factory=dict)
+    hour_pillar: Dict[str, Any] = field(default_factory=dict)
     day_master: str = ""
     day_master_strength: str = ""
     favorable_elements: List[str] = field(default_factory=list)
@@ -838,17 +932,19 @@ class BaZiChart:
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> 'BaZiChart':
+        chart = _dict(data.get("chart")) or data
+        day_master = chart.get("dayMaster", "")
         return cls(
-            year_pillar=data.get("yearPillar", {}),
-            month_pillar=data.get("monthPillar", {}),
-            day_pillar=data.get("dayPillar", {}),
-            hour_pillar=data.get("hourPillar", {}),
-            day_master=data.get("dayMaster", ""),
-            day_master_strength=data.get("dayMasterStrength", ""),
-            favorable_elements=data.get("favorableElements", []),
-            unfavorable_elements=data.get("unfavorableElements", []),
-            luck_pillars=data.get("luckPillars", []),
-            interpretation=data.get("interpretation", ""),
+            year_pillar=chart.get("yearPillar", {}),
+            month_pillar=chart.get("monthPillar", {}),
+            day_pillar=chart.get("dayPillar", {}),
+            hour_pillar=chart.get("hourPillar", {}),
+            day_master=day_master.get("name", "") if isinstance(day_master, dict) else day_master,
+            day_master_strength=chart.get("dayMasterStrength", ""),
+            favorable_elements=chart.get("favorableElements", []),
+            unfavorable_elements=chart.get("unfavorableElements", []),
+            luck_pillars=chart.get("luckPillars", []),
+            interpretation=chart.get("interpretation", ""),
         )
 
 
@@ -868,9 +964,14 @@ class KuaResult:
         return cls(
             kua_number=data.get("kuaNumber", 0),
             group=data.get("group", ""),
-            auspicious_directions=data.get("auspiciousDirections", []),
-            inauspicious_directions=data.get("inauspiciousDirections", []),
-            best_directions=data.get("bestDirections", {}),
+            auspicious_directions=_first(data, "auspicious", "auspiciousDirections", default=[]),
+            inauspicious_directions=_first(data, "inauspicious", "inauspiciousDirections", default=[]),
+            best_directions=data.get("bestDirections") or {
+                use: data[name] for use, name in (
+                    ("success", "shengQi"), ("health", "tianYi"),
+                    ("relationships", "yanNian"), ("personal", "fuWei"),
+                ) if name in data
+            },
             gender=data.get("gender", ""),
             birth_year=data.get("birthYear", 0),
         )
@@ -882,29 +983,31 @@ class Hexagram:
     number: int = 0
     chinese_name: str = ""
     english_name: str = ""
-    lines: List[Dict[str, Any]] = field(default_factory=list)
+    lines: List[int] = field(default_factory=list)  # 6, 7, 8 or 9, first line at the bottom
     upper_trigram: str = ""
     lower_trigram: str = ""
     judgment: str = ""
     image: str = ""
-    moving_lines: List[str] = field(default_factory=list)
+    moving_lines: List[int] = field(default_factory=list)
     relating_hexagram: Optional[Dict[str, Any]] = None
     interpretation: str = ""
     question: Optional[str] = None
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> 'Hexagram':
+        hexagram = _dict(data.get("hexagram")) or data
+        trigrams = _dict(hexagram.get("trigrams"))
         return cls(
-            number=data.get("number", 0),
-            chinese_name=data.get("chineseName", ""),
-            english_name=data.get("englishName", ""),
+            number=hexagram.get("number", 0),
+            chinese_name=hexagram.get("chineseName", ""),
+            english_name=_first(hexagram, "name", "englishName", default=""),
             lines=data.get("lines", []),
-            upper_trigram=data.get("upperTrigram", ""),
-            lower_trigram=data.get("lowerTrigram", ""),
-            judgment=data.get("judgment", ""),
-            image=data.get("image", ""),
-            moving_lines=data.get("movingLines", []),
-            relating_hexagram=data.get("relatingHexagram"),
+            upper_trigram=_first(trigrams, "upper", default=hexagram.get("upperTrigram", "")),
+            lower_trigram=_first(trigrams, "lower", default=hexagram.get("lowerTrigram", "")),
+            judgment=hexagram.get("judgment", ""),
+            image=hexagram.get("image", ""),
+            moving_lines=_first(data, "changingLines", "movingLines", default=[]),
+            relating_hexagram=_first(data, "resultingHexagram", "relatingHexagram"),
             interpretation=data.get("interpretation", ""),
             question=data.get("question"),
         )
@@ -921,18 +1024,20 @@ class Crystal:
     color: str = ""
     usage: str = ""
     image_url: Optional[str] = None
+    description: str = ""
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> 'Crystal':
         return cls(
             name=data.get("name", ""),
-            properties=data.get("properties", []),
-            chakra=data.get("chakra", ""),
+            properties=_first(data, "healingProperties", "properties", default=[]),
+            chakra=", ".join(data["chakras"]) if data.get("chakras") else data.get("chakra", ""),
             element=data.get("element", ""),
-            zodiac_affinity=data.get("zodiacAffinity", []),
+            zodiac_affinity=_first(data, "zodiacSigns", "zodiacAffinity", default=[]),
             color=data.get("color", ""),
             usage=data.get("usage", ""),
             image_url=data.get("imageUrl"),
+            description=data.get("description", ""),
         )
 
 
@@ -952,16 +1057,20 @@ class BodyGraph:
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> 'BodyGraph':
+        def names(centers: List[Any]) -> List[str]:
+            return [c.get("name", "") if isinstance(c, dict) else c for c in centers]
+
+        profile = data.get("profile", "")
         return cls(
             type=data.get("type", ""),
             strategy=data.get("strategy", ""),
             authority=data.get("authority", ""),
-            profile=data.get("profile", ""),
-            defined_centers=data.get("definedCenters", []),
-            open_centers=data.get("openCenters", []),
-            channels=data.get("channels", []),
+            profile=f"{profile.get('line1')}/{profile.get('line2')}" if isinstance(profile, dict) else profile,
+            defined_centers=names(data.get("definedCenters", [])),
+            open_centers=names(_first(data, "undefinedCenters", "openCenters", default=[])),
+            channels=_first(data, "activeChannels", "channels", default=[]),
             incarnation_cross=data.get("incarnationCross", ""),
-            gates=data.get("gates", []),
+            gates=_first(data, "activeGates", "gates", default=[]),
             interpretation=data.get("interpretation", ""),
         )
 
@@ -997,7 +1106,7 @@ class MatchResult:
     where the matchmaking TOTAL may differ (value divergence) while
     ``kootas`` / ``dosha_analysis`` stay passthrough dicts that parse from any.
     """
-    total_score: int = 0
+    total_score: float = 0
     max_score: int = 36
     percentage: float = 0.0
     verdict: str = ""
@@ -1005,46 +1114,71 @@ class MatchResult:
     dosha_analysis: Dict[str, Any] = field(default_factory=dict)
     recommendation: str = ""
     raw: Optional[Dict[str, Any]] = None
+    overall_score: Optional[float] = None  # 0 to 100, over every system that was matched
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> 'MatchResult':
+        gunas = _dict(data.get("ashtakoota"))
+        total = _first(gunas, "totalScore", default=data.get("totalScore", 0))
+        maximum = _first(gunas, "maxScore", default=data.get("maxScore", 36))
+        doshas = {d.get("doshaName"): d for d in data.get("doshas") or []}
         return cls(
-            total_score=data.get("totalScore", 0),
-            max_score=data.get("maxScore", 36),
-            percentage=data.get("percentage", 0.0),
+            total_score=total,
+            max_score=maximum,
+            percentage=data.get("percentage", round(total / maximum * 100, 1) if maximum else 0.0),
             verdict=data.get("verdict", ""),
-            kootas=data.get("kootas", []),
-            dosha_analysis=data.get("doshaAnalysis", {}),
-            recommendation=data.get("recommendation", ""),
-            raw=data if isinstance(data, dict) else None,
+            kootas=[
+                {**k, "name": k.get("koota", ""), "max": k.get("maxScore")} for k in gunas["scores"]
+            ] if gunas.get("scores") else data.get("kootas", []),
+            dosha_analysis=data.get("doshaAnalysis") or {
+                key: {
+                    "present": doshas[name].get("present", False),
+                    "cancelled": doshas[name].get("cancelled", False),
+                    "details": doshas[name].get("explanation", ""),
+                }
+                for key, name in (
+                    ("mangalDosha", "Mangal Dosha"), ("nadiDosha", "Nadi Dosha"), ("bhaKoot", "Bhakoot Dosha"),
+                ) if name in doshas
+            },
+            recommendation=_first(data, "narrative", "recommendation", default=""),
+            raw=data,
+            overall_score=data.get("overallScore"),
         )
 
 
 @dataclass
 class DoshaMatchResult:
-    """Dosha cancellation result for matrimony."""
+    """Dosha cancellation result for matrimony.
+
+    The API checks Mangal, Nadi and Bhakoot dosha. This is the first one the couple
+    has, or the first one checked when they have none. ``raw`` is the list of all.
+    """
     dosha_type: str = ""
-    person1_has_dosha: bool = False
-    person2_has_dosha: bool = False
+    person1_has_dosha: Optional[bool] = None  # None: the reply speaks of the couple, not of each person
+    person2_has_dosha: Optional[bool] = None
     cancelled: bool = False
     cancellation_reasons: List[str] = field(default_factory=list)
     severity: Optional[str] = None
     remedies: List[str] = field(default_factory=list)
     explanation: str = ""
-    raw: Optional[Dict[str, Any]] = None
+    raw: Any = None
+    present: Optional[bool] = None
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> 'DoshaMatchResult':
+    def from_dict(cls, data: Any) -> 'DoshaMatchResult':
+        checked = data if isinstance(data, list) else [data]
+        dosha = next((d for d in checked if d.get("present")), checked[0] if checked else {})
         return cls(
-            dosha_type=data.get("doshaType", ""),
-            person1_has_dosha=data.get("person1HasDosha", False),
-            person2_has_dosha=data.get("person2HasDosha", False),
-            cancelled=data.get("cancelled", False),
-            cancellation_reasons=data.get("cancellationReasons", []),
-            severity=data.get("severity"),
-            remedies=data.get("remedies", []),
-            explanation=data.get("explanation", ""),
-            raw=data if isinstance(data, dict) else None,
+            dosha_type=_first(dosha, "doshaName", "doshaType", default=""),
+            person1_has_dosha=dosha.get("person1HasDosha"),
+            person2_has_dosha=dosha.get("person2HasDosha"),
+            cancelled=dosha.get("cancelled", False),
+            cancellation_reasons=_first(dosha, "cancellationRules", "cancellationReasons", default=[]),
+            severity=dosha.get("severity"),
+            remedies=dosha.get("remedies", []),
+            explanation=dosha.get("explanation", ""),
+            raw=data,
+            present=dosha.get("present"),
         )
 
 
@@ -1061,16 +1195,18 @@ class MantraResult:
     additional_mantras: List[Dict[str, str]] = field(default_factory=list)
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> 'MantraResult':
+    def from_dict(cls, data: Any) -> 'MantraResult':
+        mantras = data if isinstance(data, list) else [data]
+        first = mantras[0] if mantras else {}
         return cls(
-            mantra=data.get("mantra", ""),
-            transliteration=data.get("transliteration", ""),
-            meaning=data.get("meaning", ""),
-            deity=data.get("deity", ""),
-            planet=data.get("planet", ""),
-            repetitions=data.get("repetitions", 0),
-            best_time=data.get("bestTime", ""),
-            additional_mantras=data.get("additionalMantras", []),
+            mantra=first.get("mantra", ""),
+            transliteration=first.get("transliteration", ""),
+            meaning=first.get("meaning", ""),
+            deity=first.get("deity", ""),
+            planet=first.get("planet", ""),
+            repetitions=first.get("repetitions", 0),
+            best_time=_first(first, "bestTime", "bestDay", default=""),
+            additional_mantras=first.get("additionalMantras", mantras[1:]),
         )
 
 
@@ -1088,10 +1224,11 @@ class DeityResult:
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> 'DeityResult':
+        ishta = _dict(data.get("ishtaDevata"))
         return cls(
-            deity=data.get("deity", ""),
-            reason=data.get("reason", ""),
-            associated_planet=data.get("associatedPlanet", ""),
+            deity=_first(ishta, "deity", default=data.get("deity", "")),
+            reason=_first(ishta, "derivedFrom", default=data.get("reason", "")),
+            associated_planet=_first(ishta, "atmakaraka", default=data.get("associatedPlanet", "")),
             worship_method=data.get("worshipMethod", ""),
             auspicious_day=data.get("auspiciousDay", ""),
             offerings=data.get("offerings", []),
@@ -1113,12 +1250,15 @@ class PastLifeResult:
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> 'PastLifeResult':
         return cls(
-            indicators=data.get("indicators", []),
+            indicators=data.get("indicators") or [
+                {"planet": planet, "house": data[f"{key}House"], "sign": data.get(f"{key}Sign", "")}
+                for planet, key in (("Rahu", "rahu"), ("Ketu", "ketu")) if f"{key}House" in data
+            ],
             purva_punya=data.get("purvaPunya", ""),
             twelfth_house=data.get("twelfthHouse", ""),
             karmic_debts=data.get("karmicDebts", []),
             karmic_blessings=data.get("karmicBlessings", []),
-            interpretation=data.get("interpretation", ""),
+            interpretation=_first(data, "summary", "interpretation", default=""),
         )
 
 
@@ -1181,7 +1321,9 @@ class HealthResult:
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> 'HealthResult':
         return cls(
-            vulnerable_areas=data.get("vulnerableAreas", []),
+            vulnerable_areas=[
+                {**v, "area": v.get("bodyArea", ""), "risk": v.get("severity", "")} for v in data["vulnerabilities"]
+            ] if data.get("vulnerabilities") else data.get("vulnerableAreas", []),
             current_transits=data.get("currentTransits", ""),
             recommendations=data.get("recommendations", []),
             ayurvedic_dosha=data.get("ayurvedicDosha", ""),
@@ -1196,18 +1338,21 @@ class CareerResult:
     tenth_house: str = ""
     career_yogas: List[Dict[str, str]] = field(default_factory=list)
     transit_forecast: str = ""
-    auspicious_periods: List[Dict[str, str]] = field(default_factory=list)
+    auspicious_periods: List[Dict[str, Any]] = field(default_factory=list)
     guidance: str = ""
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> 'CareerResult':
         return cls(
-            suitable_fields=data.get("suitableFields", []),
-            tenth_house=data.get("tenthHouse", ""),
+            suitable_fields=data.get("suitableFields")
+                or [*data.get("primaryCareers", []), *data.get("secondaryCareers", [])],
+            tenth_house=_first(data, "tenthHouseSign", "tenthHouse", default=""),
             career_yogas=data.get("careerYogas", []),
             transit_forecast=data.get("transitForecast", ""),
-            auspicious_periods=data.get("auspiciousPeriods", []),
-            guidance=data.get("guidance", ""),
+            auspicious_periods=[
+                {**p, "description": p.get("influence", "")} for p in data["careerTiming"]
+            ] if data.get("careerTiming") else data.get("auspiciousPeriods", []),
+            guidance=_first(data, "workStyle", "guidance", default=""),
         )
 
 

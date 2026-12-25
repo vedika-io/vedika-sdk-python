@@ -1,0 +1,24 @@
+{
+  "data": {
+    "answer": "Your palm cannot show when you will die, and no palm reading can. The Life Line in this photo is long and even, which relates to steady vitality and energy during life, not to how long you will live.",
+    "basedOn": [],
+    "disclaimer": "Palmistry is a traditional practice offered for reflection. It is not medical, legal or financial advice.",
+    "followUps": [
+      "What does my Life Line say about energy?",
+      "What does my Heart Line suggest?"
+    ],
+    "historyTurnsUsed": 0,
+    "language": "en",
+    "readingId": "palm_01HZX3K7Q9V5N2M8R4T6W0YBCD",
+    "safetyNote": null,
+    "status": "not_shown",
+    "system": "palmistry",
+    "type": "ask"
+  },
+  "meta": {
+    "engine": "vedika-intelligence",
+    "source": "vedika-ephemeris",
+    "version": "2.1.0"
+  },
+  "success": true
+}
