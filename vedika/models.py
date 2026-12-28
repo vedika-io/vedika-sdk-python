@@ -18,21 +18,23 @@ class BirthDetails:
         datetime: Birth datetime in ISO 8601 format (e.g., "1990-06-15T14:30:00+05:30")
         latitude: Birth location latitude (-90 to 90)
         longitude: Birth location longitude (-180 to 180)
-        timezone: IANA timezone (e.g., "Asia/Kolkata")
+        timezone: IANA timezone (e.g., "Asia/Kolkata"). Worked out from the coordinates when left out
     """
     datetime: str
     latitude: float
     longitude: float
-    timezone: str = "UTC"
+    timezone: Optional[str] = None
 
     def to_dict(self) -> Dict[str, Any]:
         """Convert to dictionary for API requests."""
-        return {
+        birth: Dict[str, Any] = {
             "datetime": self.datetime,
             "latitude": self.latitude,
             "longitude": self.longitude,
-            "timezone": self.timezone
         }
+        if self.timezone:
+            birth["timezone"] = self.timezone
+        return birth
 
 
 @dataclass

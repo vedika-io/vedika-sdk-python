@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.3.1] - 2026-12-28
+
+### Fixed
+
+- `get_birth_chart()` and `BirthDetails` without a `timezone` have the birth time read in the zone of the birth place. It was sent as UTC, so the chart was for another moment.
+
 ## [4.3.0] - 2026-12-25
 
 ### Changed
