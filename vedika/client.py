@@ -1120,7 +1120,7 @@ class VedikaClient(_QuestionMixin, VoiceCallMixin):
         datetime: str,
         latitude: float,
         longitude: float,
-        timezone: str = "UTC",
+        timezone: Optional[str] = None,
         ayanamsa: str = "lahiri"
     ) -> BirthChart:
         """
@@ -1130,22 +1130,21 @@ class VedikaClient(_QuestionMixin, VoiceCallMixin):
             datetime: Birth datetime in ISO 8601 format
             latitude: Birth location latitude
             longitude: Birth location longitude
-            timezone: Timezone (default: "UTC")
+            timezone: Timezone of the birth time. Worked out from the coordinates when left out
             ayanamsa: Ayanamsa system (default: "lahiri")
 
         Returns:
             BirthChart with planets, houses, and ascendant
         """
-        data = {
-            "birthDetails": {
-                "datetime": datetime,
-                "latitude": latitude,
-                "longitude": longitude,
-                "timezone": timezone,
-                "ayanamsa": ayanamsa
-            },
+        birth: Dict[str, Any] = {
+            "datetime": datetime,
+            "latitude": latitude,
+            "longitude": longitude,
             "ayanamsa": ayanamsa
         }
+        if timezone:
+            birth["timezone"] = timezone
+        data = {"birthDetails": birth, "ayanamsa": ayanamsa}
 
         result = self._request("POST", "/api/v1/chart", data=data)
         return BirthChart.from_dict(result, ayanamsa=ayanamsa)

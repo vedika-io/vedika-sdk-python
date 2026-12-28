@@ -11,6 +11,7 @@ from pathlib import Path
 import pytest
 
 from vedika.client import VedikaClient
+from vedika.models import BirthDetails
 
 REPLIES = json.loads((Path(__file__).parent / "fixtures" / "reading-replies.json").read_text(encoding="utf-8"))
 BIRTH = {"datetime": "1990-06-15T10:30:00", "latitude": 28.6139, "longitude": 77.209, "timezone": "Asia/Kolkata"}
@@ -53,6 +54,17 @@ def test_birth_chart(client):
     assert chart.raw == reply
     # The API reads the ayanamsa inside the birth details.
     assert client.sent["data"]["birthDetails"]["ayanamsa"] == "raman"
+
+
+def test_a_birth_sends_a_timezone_only_when_the_caller_gives_one(client):
+    client.answer("chart")
+    client.get_birth_chart(**BIRTH)
+    assert client.sent["data"]["birthDetails"]["timezone"] == "Asia/Kolkata"
+    birth = {key: value for key, value in BIRTH.items() if key != "timezone"}
+    client.get_birth_chart(**birth)
+    assert client.sent["data"]["birthDetails"] == {**birth, "ayanamsa": "lahiri"}
+    assert BirthDetails(**BIRTH).to_dict() == BIRTH
+    assert BirthDetails(**birth).to_dict() == birth
 
 
 def test_compatibility(client):
