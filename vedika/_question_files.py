@@ -1,7 +1,8 @@
 """Files sent with a question (``attachments``), such as an old reading as a PDF.
 
-They need ``speed="pro-ultra"``. A PDF is read page by page, tables included.
-There is no limit on the number of files or pages beyond the 25 MB request body.
+A PDF is read page by page, tables included.
+We add no limit on the number of files or pages beyond the 25 MB request body. A PDF may
+have at most 600 pages and no password, and everything sent must fit in 1,000,000 tokens.
 Send a larger PDF by link: ``{"type": "document", "source": {"type": "url", "url": ...}}``.
 """
 

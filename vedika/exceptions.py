@@ -254,8 +254,7 @@ class TimeoutError(VedikaAPIError):
     - Contact support if issue persists
 
     Response time depends on the route, request complexity, answer length and
-    selected tier. Configure timeouts for your application; tier names do not
-    guarantee a fixed duration.
+    ``effort``. Configure timeouts for your application.
 
     Example:
         >>> # Increase timeout for complex queries
@@ -306,23 +305,22 @@ class ServerError(VedikaAPIError):
 
 class ProUltraUnavailableError(ServerError):
     """
-    The Pro Ultra tier cannot serve right now (HTTP 503, ``code``
+    The model cannot serve right now (HTTP 503, ``code``
     ``PRO_ULTRA_UNAVAILABLE``).
 
     The API refuses the request before it bills anything, so you are never
-    charged, and no other tier answers in its place. It is a :class:`ServerError`,
+    charged. It is a :class:`ServerError`,
     so existing ``except ServerError`` handling still catches it.
 
     The SDK retries it like any other 503: only a call that carries an
     idempotency key (every ``ask_question`` call does) is sent again, up to
     ``max_retries``, waiting the API's ``Retry-After``. ``ask_question_stream``
-    is never retried. If Pro Ultra is still unavailable after that, wait
-    ``retry_after`` seconds, or send the question on another tier yourself
-    with ``speed``.
+    is never retried. If it is still unavailable after that, wait
+    ``retry_after`` seconds and ask again.
 
     Example:
         >>> try:
-        ...     client.ask_question("Career?", birth_details, speed="pro-ultra")
+        ...     client.ask_question("Career?", birth_details)
         ... except ProUltraUnavailableError as e:
         ...     print(f"Pro Ultra is unavailable; try again in {e.retry_after or 5}s")
     """
@@ -340,13 +338,13 @@ class ProUltraUnavailableError(ServerError):
 
 class OutputBudgetExhaustedError(VedikaAPIError):
     """
-    A Pro Ultra question used its whole output budget before any answer text was
+    A question used its whole output budget before any answer text was
     written (HTTP 400, ``code`` ``OUTPUT_BUDGET_EXHAUSTED``). You are not charged.
 
-    It is only raised when the request had no birth chart to answer from. With a
-    chart, the same event is a normal response whose ``finish_reason`` is
-    ``"length"``, with ``truncated`` and ``degraded`` set and ``degraded_reason``
-    ``"budget_truncated"``; that is not charged either.
+    An answer that was cut after some text was written is a normal response
+    instead: its ``finish_reason`` is ``"length"``, with ``truncated`` and
+    ``degraded`` set and ``degraded_reason`` ``"budget_truncated"``; that is not
+    charged either.
 
     The SDK never retries it and never raises ``max_tokens`` for you: the same
     request would end the same way. Retry with a higher ``max_tokens``, or set
@@ -354,7 +352,7 @@ class OutputBudgetExhaustedError(VedikaAPIError):
 
     Example:
         >>> try:
-        ...     client.ask_question("Career?", birth_details, speed="pro-ultra", max_tokens=200)
+        ...     client.ask_question("Career?", birth_details, max_tokens=200)
         ... except OutputBudgetExhaustedError as e:
         ...     print(e.message)
     """
@@ -369,24 +367,23 @@ class OutputBudgetExhaustedError(VedikaAPIError):
 
 class QuestionErrorCode:
     """
-    The ``code`` values the AI question routes return for the delivery tier and
-    answer-length controls. Compare them with ``error.code``:
+    The ``code`` values the AI question routes return for the
+    answer controls. Compare them with ``error.code``:
 
         >>> if e.code == QuestionErrorCode.CONTROL_UNSUPPORTED_FOR_TIER: ...
 
-    - ``CONTROL_UNSUPPORTED_FOR_TIER`` (400): a control the selected tier cannot
-      honour, such as ``seed`` on ``"pro-ultra"``. Refused before billing.
+    - ``CONTROL_UNSUPPORTED_FOR_TIER`` (400): ``seed`` sent together with
+      ``speed="pro-ultra"``. Refused before billing.
     - ``INVALID_DETAIL`` (400): ``detail`` is not "brief", "standard" or "detailed".
-    - ``INVALID_STOP`` (400): ``stop`` is not 1 to 4 strings of 1 to 64 characters.
+    - ``INVALID_STOP`` (400): ``stop`` has an empty string, or more
+      than 8,192 bytes together.
     - ``STOP_MATCHED_BEFORE_ANSWER`` (400): a ``stop`` sequence matched before any
       answer text was written. Not charged; change or remove ``stop``. On a stream
       it arrives as an ``error`` event.
-    - ``DETAIL_BUDGET_CONFLICT`` (400): ``detail="detailed"`` with ``max_tokens``
-      below 384 (not on ``"eco"``).
     - ``OUTPUT_BUDGET_EXHAUSTED`` (400): see :class:`OutputBudgetExhaustedError`.
     - ``PRO_ULTRA_UNAVAILABLE`` (503): see :class:`ProUltraUnavailableError`.
-    - ``ECO_UNAVAILABLE`` (503): the "eco" tier cannot serve right now.
-    - ``VERSION_UNAVAILABLE`` (503): the "2.5" standard version cannot serve right now.
+    - ``ECO_UNAVAILABLE`` and ``VERSION_UNAVAILABLE`` (503): no longer sent, the levels they
+      belong to are retired. Kept so that older code still runs.
     - ``ANSWER_DECLINED`` (400): the model would not answer this message. Change it, or
       take it out of the conversation, because the same message ends the same way. On a
       stream it arrives as an ``error`` event.
@@ -398,8 +395,8 @@ class QuestionErrorCode:
     - ``TOOL_REQUEST_REJECTED`` (400): the model did not accept the request with your
       tools, such as a schema it cannot read.
 
-    None of these is charged. A ``version`` sent with a speed other than
-    standard, or a ``version`` other than "2" or "2.5", is a 400 with code
+    None of these is charged. A ``version`` sent together with
+    ``speed="pro-ultra"``, or a ``version`` other than "2" or "2.5", is a 400 with code
     ``VALIDATION_ERROR``.
     """
 

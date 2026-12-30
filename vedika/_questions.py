@@ -10,21 +10,23 @@ from typing import Any, Dict, Iterator, List, Optional, Union
 
 import requests
 
-from ._answer_tools import answer_tool_fields
+from ._answer_tools import answer_tool_fields, run_tool_calls
 from ._question_files import encode_question_files
 from ._sse import iter_sse_data, iter_sse_events
 from ._stream import QuestionStream, ask_user_reply_text, guard_stream, read_response_meta
+from ._url_safety import _path_segment
 from .exceptions import InvalidInputError, NetworkError, TimeoutError, VedikaAPIError
 from .models import QuestionResponse
 
 # The options of a question and the names the API gives them. A question, a stream and a token count share them.
 _QUESTION_FIELDS = {
     "speed": "speed", "version": "version", "detail": "detail", "max_tokens": "maxTokens", "stop": "stop",
-    "seed": "seed", "effort": "effort", "system": "system", "conversation_id": "conversationId",
+    "seed": "seed", "effort": "effort", "model": "model", "thinking": "thinking", "system": "system",
+    "conversation_id": "conversationId",
     "partner_birth_details": "partnerBirthDetails", "include_remedies": "includeRemedies", "category": "category",
     "response_format": "responseFormat", "response_schema": "responseSchema", "web_search": "webSearch",
     "system_prompt": "systemPrompt", "prompt_system": "promptSystem", "thinking_summary": "thinkingSummary",
-    "show": "show", "memory_user_id": "memoryUserId", "tool_choice": "tool_choice",
+    "show": "show", "memory_user_id": "memoryUserId", "tool_choice": "tool_choice", "container": "container",
 }
 
 
@@ -68,6 +70,8 @@ class _QuestionMixin:
         stop: Optional[Union[str, List[str]]] = None,
         seed: Optional[int] = None,
         effort: Optional[str] = None,
+        model: Optional[str] = None,
+        thinking: Optional[Dict[str, str]] = None,
         conversation_id: Optional[str] = None,
         partner_birth_details: Optional[Dict[str, Any]] = None,
         include_remedies: Optional[bool] = None,
@@ -83,6 +87,7 @@ class _QuestionMixin:
         memory_user_id: Optional[str] = None,
         tools: Optional[List[dict]] = None, tool_turn_id: Optional[str] = None, tool_results: Optional[List[dict]] = None,
         tool_choice: Optional[dict] = None,
+        container: Optional[Union[str, Dict[str, Any]]] = None,
         idempotency_key: Optional[str] = None
     ) -> QuestionResponse:
         """
@@ -96,43 +101,35 @@ class _QuestionMixin:
             language: Response language (default: the client's). Leave both out and
                 the answer comes in the question's own language.
             system: Astrology system — "vedic", "western", or "kp"
-            speed: Delivery tier — "standard" (default), "fast", "eco" or
-                "pro-ultra". ("quality" was never an accepted value; the API rejects
-                it.) An "eco" request on a deploy without the Eco engine fails closed
-                with a masked 503 ECO_UNAVAILABLE before any wallet debit, so it is
-                never charged.
-            version: Standard accepts the legacy labels "2.5" and "2". Both use
-                the same unified engine as an unversioned Standard request.
-                An explicit "2.5" returns 503 VERSION_UNAVAILABLE if that engine
-                is unavailable. Use speed="standard" or omit speed. Any other
-                speed or version returns 400 VALIDATION_ERROR before billing.
+            speed: Leave it out and choose with ``model``. It chose between levels
+                that are retired: "standard", "fast" and "eco" are still accepted
+                and answered by Vedika Pro Ultra, at its price, and "pro-ultra"
+                names it.
+            version: Leave it out. "2" and "2.5" are retired and answered by Vedika
+                Pro Ultra. Sent together with ``speed="pro-ultra"``, or with another
+                value, it returns 400 VALIDATION_ERROR before billing.
             detail: Answer length — "brief", "standard" or "detailed".
-                "standard" is the same as leaving it out. "detailed" with
-                ``max_tokens`` below 384 is a 400 DETAIL_BUDGET_CONFLICT (not on
-                "eco").
-            max_tokens: Output-token limit for this answer, an integer. Sent as
-                ``maxTokens``. It runs from 1 to 4000 (1 to 8192 on "eco", 1 to 128,000 on "pro-ultra"); a
-                whole number outside the range is clamped to it, not refused.
-                Without ``max_tokens`` and ``detail`` the limit is 2500 (2000 on
-                "fast", 8192 on "eco" and "pro-ultra"); with ``detail="brief"`` or
-                "detailed" it follows the length that detail asks for (on "eco" and
-                "pro-ultra" it is never below 8192).
-                The limit includes reasoning on every tier except "pro-ultra",
-                where it covers the written answer and thinking comes on top,
-                billed as output.
-            stop: One stop sequence, or a list of 1 to 4, each 1 to 64 characters.
-                All tiers accept it, including Standard with either version label.
-            seed: Integer sampling hint for "fast" and "eco". Identical output is
-                not guaranteed. Standard accepts and ignores it with or without
-                a version. "pro-ultra" returns 400 CONTROL_UNSUPPORTED_FOR_TIER.
-            effort: Reasoning depth for questions, "low", "medium", "high" or
-                "max". Pro Ultra and Standard on the unified engine accept it,
-                including Standard with ``version="2.5"``. It overrides the tier's
-                reasoning rule while ``detail`` still sets answer length. Omit it
-                to keep the tier rule. "fast" and "eco" return 400
-                CONTROL_UNSUPPORTED_FOR_TIER for a valid setting. Unknown values
-                return 400 INVALID_EFFORT before billing. Higher effort can
-                increase latency and token usage at the tier's rates.
+                "standard" is the same as leaving it out.
+            max_tokens: The most tokens the model may write, its thinking included: an
+                integer from 1 to 128,000, sent as ``maxTokens``. A whole number outside
+                the range is clamped to it, not refused. Left out, the written answer has
+                8,192 and thinking has room of its own. Thinking is billed as output.
+            stop: One stop sequence, or a list of as many as you need: none empty,
+                8,192 bytes together.
+            seed: Leave it out: it has no effect. Sent together with
+                ``speed="pro-ultra"`` it returns 400 CONTROL_UNSUPPORTED_FOR_TIER.
+            effort: How deeply it thinks: "low", "medium", "high", "xhigh" or "max".
+                Left out, it is "medium" whatever ``detail`` is. Unknown values return 400
+                INVALID_EFFORT before billing. Higher effort can take longer and use
+                more tokens, at the model's rates.
+            model: Which model of the AI Agent answers.
+                Left out, it is "pro-ultra". "pro-ultra-max" is the stronger model
+                and costs more. Another value returns 400 INVALID_MODEL before
+                billing.
+            thinking: ``{"type": "disabled"}`` answers
+                without thinking first; ``{"type": "adaptive"}`` is the same as
+                leaving it out. Off with ``effort`` "xhigh" or "max", or on
+                "pro-ultra-max", returns 400 INVALID_THINKING before billing.
             conversation_id: Continue a previous conversation
             partner_birth_details: Partner's birth details for compatibility queries
             include_remedies: Include BPHS remedies in the response
@@ -144,31 +141,30 @@ class _QuestionMixin:
             web_search: True lets the answer search the web and read pages, such
                 as a link in the question; the model decides on each turn whether
                 a search helps. Each search costs USD 0.02, at most 5 for one
-                answer. Works on speed="pro-ultra"; other speeds ignore it. The
-                pages come back as ``web_search`` on the answer.
+                answer. The pages come back as ``web_search`` on the answer.
             system_prompt: Your own instructions for the assistant (Enterprise).
                 Leave it out to use the default saved on your key or account; an
                 empty string skips that default.
-            prompt_system: The answer style, instead of the one picked from the
-                question: "vedic", "kp", "western", "vastu", "numerology", "faith"
-                or "general".
+            prompt_system: Another way to choose the chart system: "vedic",
+                "western", "kp" or "vastu". ``system`` wins over it. "numerology",
+                "faith" and "general" are accepted and change nothing.
             images: Up to 600 photos, 10 MB each as base64, such as a kundli
-                chart: bytes, a data URI, base64 or an https URL. Needs
-                speed="pro-ultra"; a refused photo is not charged (see
+                chart: bytes, a data URI, base64 or an https URL. A refused photo is not charged (see
                 ``IMAGE_INPUT_ERROR_CODES``).
             attachments: Files to read with the question, such as an old
                 reading as a PDF, each
                 ``{"data": ..., "media_type": "application/pdf", "title": ...}``.
-                Needs speed="pro-ultra"; see :func:`vedika.encode_question_file`.
+                See :func:`vedika.encode_question_file`.
                 A refused file is not charged (see
                 ``ATTACHMENT_INPUT_ERROR_CODES``).
             show: What your app can show beside the answer: "chart" (a drawn
                 birth, transit or dasha chart), "art" (a drawn planet or sign),
-                "card" (the result of one calculation), "file" (a sheet or document,
-                only when the person asks for one) and "questions" (up to three next
-                questions to tap, as ``followUps``). The model makes one only
-                when you name it here and it helps the answer. They come back as
-                ``charts``, ``cards`` and ``files``. Needs speed="pro-ultra".
+                "card" (the result of one calculation) and "questions" (up to three
+                next questions to tap, as ``followUps``). The model makes one only
+                when you name it here and it helps the answer. Charts come back as
+                ``charts`` and cards as ``cards``. "file" is accepted and changes
+                nothing: a finished file the model made with code or a skill is in
+                ``files`` whatever ``show`` says.
             memory_user_id: Your own id for the end user, up to 128 characters.
                 With cross-chat memory on for the key, the answer can use what is
                 saved for this id. Ignored when memory is off.
@@ -177,30 +173,35 @@ class _QuestionMixin:
                 first answer, free of charge.
             tool_choice: Which tool the model may or must call, in the model
                 API's own shape, such as ``{"type": "auto"}``.
+            container: The skills for this question, sent as you write them:
+                ``{"skills": [{"skill_id": "pdf"}]}``. Finished files come back in
+                ``files``, each with ``format`` "file", ``id``, ``title`` and
+                perhaps ``mimeType`` and ``sizeBytes``. Read one with
+                :meth:`download_file`; it is stored until you delete it.
             tools, tool_turn_id, tool_results: Your own tools, which the model
-                calls when it needs them. Needs speed="pro-ultra"; see
+                calls when it needs them; see
                 ``vedika._answer_tools``.
 
-        The API checks the tier and generation controls (``version``, ``detail``,
-        ``max_tokens``, ``stop``, ``seed``, ``effort``) before anything is billed
+        The API checks the generation controls (``detail``, ``max_tokens``,
+        ``stop``, ``effort``, ``thinking``) before anything is billed
         and refuses an unsupported one with a coded 400 such as
-        ``CONTROL_UNSUPPORTED_FOR_TIER`` (see :class:`QuestionErrorCode`). The
+        ``INVALID_STOP`` (see :class:`QuestionErrorCode`). The
         client passes them through. Each is sent only when you set it. A 400 is
         never retried.
 
-        Pro Ultra has two refusals of its own, neither charged:
+        Two refusals have an error class of their own, and neither is charged:
         :class:`ProUltraUnavailableError` (503 ``PRO_ULTRA_UNAVAILABLE``: it cannot
-        serve right now, and no other tier answers in its place) and
+        serve right now) and
         :class:`OutputBudgetExhaustedError` (400 ``OUTPUT_BUDGET_EXHAUSTED``: the
-        output budget went before any text was written and the request had no
-        birth chart; retry with a higher ``max_tokens`` or ``detail="brief"``).
+        output budget went before any text was written; retry with a higher
+        ``max_tokens`` or ``detail="brief"``).
 
         An answer that reaches its output limit is a normal response, not an
         error: ``finish_reason`` is "length", ``truncated`` and ``degraded`` are
         True and ``degraded_reason`` is "budget_truncated". It is not charged, and
         the text may be cut off, so check ``truncated`` before showing it as final.
-        Without a cut-off, ``finish_reason`` is set only when the request used
-        ``detail``, ``stop`` or ``seed``; a stop-sequence ending reads "complete".
+        Every answer carries ``finish_reason``: "complete" when it finished,
+        "stopSequence" when it ended at one of your ``stop`` strings.
 
         Returns:
             QuestionResponse with answer, confidence, and metadata
@@ -220,14 +221,13 @@ class _QuestionMixin:
             ... )
             >>> print(response.answer)
 
-            Pro Ultra tier, a short answer capped at 600 output tokens:
+            A short answer capped at 600 output tokens:
 
             >>> response = client.ask_question(
             ...     question="What are my career prospects this year?",
             ...     birth_details=birth_details,
-            ...     speed="pro-ultra",
             ...     detail="brief",
-            ...     max_tokens=600
+            ...     max_tokens=4096
             ... )
 
             Let the answer search the web, and show the pages it used:
@@ -235,7 +235,6 @@ class _QuestionMixin:
             >>> response = client.ask_question(
             ...     question="What time does the Kashi Vishwanath temple open today?",
             ...     birth_details=birth_details,
-            ...     speed="pro-ultra",
             ...     web_search=True
             ... )
             >>> for page in (response.web_search or {}).get("sources", []):
@@ -244,14 +243,72 @@ class _QuestionMixin:
         data = _question_body(
             question, birth_details, language or self.language, system=system,
             speed=speed, version=version, detail=detail, max_tokens=max_tokens, stop=stop, seed=seed, effort=effort,
+            model=model, thinking=thinking,
             conversation_id=conversation_id, partner_birth_details=partner_birth_details, include_remedies=include_remedies,
             category=category, response_format=response_format, response_schema=response_schema, web_search=web_search,
             system_prompt=system_prompt, prompt_system=prompt_system, images=images,
             attachments=attachments, show=show, memory_user_id=memory_user_id,
             tools=tools, tool_turn_id=tool_turn_id, tool_results=tool_results, tool_choice=tool_choice,
+            container=container,
         )
         result = self._request("POST", "/api/v1/astrology/query", data=data, idempotency_key=idempotency_key)
         return QuestionResponse.from_dict(result)
+
+    def run_tools(
+        self,
+        question: str,
+        birth_details: Dict[str, Any],
+        language: Optional[str] = None,
+        *,
+        tools: List[dict],
+        max_iterations: Optional[int] = None,
+        idempotency_key: Optional[str] = None,
+        **options: Any,
+    ) -> QuestionResponse:
+        """
+        Ask a question and run your own tools for it: each call of the model goes
+        to the tool's ``run(input, call)``, and the results go back with the same
+        question, until an answer asks for no tool. A request that stops on your
+        tools costs its tokens and no platform fee; the request that brings the
+        answer carries the fee.
+
+        There is no limit on rounds by default. ``tool_choice`` is sent with every
+        round, so with "any" or "tool" you must set ``max_iterations``: without it
+        the loop does not end, and each round is paid.
+
+        Args:
+            tools: Your tools, each a dict as for ``ask_question`` with a ``run``
+                function. ``input`` is what the model wrote: check it. Return text,
+                content blocks or a dict; a list is read as content blocks. A function that raises, and a call with
+                no function, go back to the model as a failed result.
+            max_iterations: The most requests to make. When the last one still
+                asks for tools, its answer comes back with ``tool_calls`` and those
+                calls are not run. Left out, there is no limit.
+            idempotency_key: The retry key of the first request; each later one has
+                a key of its own.
+
+        The other arguments are those of ``ask_question``.
+
+        Example:
+            >>> answer = client.run_tools(
+            ...     "Which of my saved dates suits a house move?",
+            ...     birth_details,
+            ...     tools=[{"name": "saved_dates", "inputSchema": {"type": "object"},
+            ...             "run": lambda inputs, call: {"dates": load_saved_dates()}}],
+            ... )
+        """
+        tools = list(tools)
+        answer = self.ask_question(
+            question, birth_details, language, tools=tools, idempotency_key=idempotency_key, **options
+        )
+        made = 1
+        while (answer.tool_calls or {}).get("toolUses") and (max_iterations is None or made < max_iterations):
+            options["tool_turn_id"] = answer.tool_calls["toolTurnId"]
+            options["tool_results"] = run_tool_calls(tools, answer.tool_calls["toolUses"])
+            # The caller's key names the first request only: this one gets a key of its own.
+            answer = self.ask_question(question, birth_details, language, tools=tools, **options)
+            made += 1
+        return answer
 
     def ask_question_stream(
         self,
@@ -267,6 +324,8 @@ class _QuestionMixin:
         stop: Optional[Union[str, List[str]]] = None,
         seed: Optional[int] = None,
         effort: Optional[str] = None,
+        model: Optional[str] = None,
+        thinking: Optional[Dict[str, str]] = None,
         system: Optional[str] = None,
         partner_birth_details: Optional[Dict[str, Any]] = None,
         include_remedies: Optional[bool] = None,
@@ -283,6 +342,7 @@ class _QuestionMixin:
         memory_user_id: Optional[str] = None,
         tools: Optional[List[dict]] = None, tool_turn_id: Optional[str] = None, tool_results: Optional[List[dict]] = None,
         tool_choice: Optional[dict] = None,
+        container: Optional[Union[str, Dict[str, Any]]] = None,
         idempotency_key: Optional[str] = None
     ) -> Iterator[str]:
         """
@@ -295,18 +355,16 @@ class _QuestionMixin:
             question: Your astrology question
             birth_details: Birth information
             language: Response language
-            speed: Delivery tier — "standard" (default), "fast", "eco" or "pro-ultra"
-            version: "2.5" or "2" on Standard only, as in ``ask_question``
+            speed: Leave it out and choose with ``model``; see ``ask_question``
+            version: Leave it out; see ``ask_question``
             detail: "brief", "standard" or "detailed"
             max_tokens: Output-token limit for this answer (sent as ``maxTokens``)
-            stop: One stop sequence, or a list of 1 to 4
-            seed: Integer sampling hint. Standard accepts and ignores it.
-            effort: "low", "medium", "high" or "max" on Pro Ultra or Standard
-                on the unified engine, including ``version="2.5"``. Leave it out
-                for the tier's rule.
+            stop: One stop sequence, or a list of as many as you need: none empty,
+                8,192 bytes together
+            seed: Leave it out: it has no effect
+            effort: "low", "medium", "high", "xhigh" or "max"; "medium" when left out
             thinking_summary: True adds a short note on how the model reasoned, as a
-                ``thinking_summary`` event. Standard and Pro Ultra give one, though
-                not on every turn.
+                ``thinking_summary`` event, though not on every turn.
 
         Every other option is the same as on :meth:`ask_question`.
 
@@ -333,11 +391,13 @@ class _QuestionMixin:
         data = self._stream_body(
             question, birth_details, language, system=system, thinking_summary=thinking_summary,
             speed=speed, version=version, detail=detail, max_tokens=max_tokens, stop=stop, seed=seed, effort=effort,
+            model=model, thinking=thinking,
             conversation_id=conversation_id, partner_birth_details=partner_birth_details, include_remedies=include_remedies,
             category=category, response_format=response_format, response_schema=response_schema, web_search=web_search,
             system_prompt=system_prompt, prompt_system=prompt_system, images=images,
             attachments=attachments, show=show, memory_user_id=memory_user_id,
             tools=tools, tool_turn_id=tool_turn_id, tool_results=tool_results, tool_choice=tool_choice,
+            container=container,
         )
 
         # Route through self.session (a _VedikaSession) so redirects are never
@@ -395,6 +455,8 @@ class _QuestionMixin:
         stop: Optional[Union[str, List[str]]] = None,
         seed: Optional[int] = None,
         effort: Optional[str] = None,
+        model: Optional[str] = None,
+        thinking: Optional[Dict[str, str]] = None,
         system: Optional[str] = None,
         partner_birth_details: Optional[Dict[str, Any]] = None,
         include_remedies: Optional[bool] = None,
@@ -411,6 +473,7 @@ class _QuestionMixin:
         memory_user_id: Optional[str] = None,
         tools: Optional[List[dict]] = None, tool_turn_id: Optional[str] = None, tool_results: Optional[List[dict]] = None,
         tool_choice: Optional[dict] = None,
+        container: Optional[Union[str, Dict[str, Any]]] = None,
         idempotency_key: Optional[str] = None
     ):
         """Open the answer stream and read it as typed events.
@@ -435,11 +498,13 @@ class _QuestionMixin:
         data = self._stream_body(
             question, birth_details, language, system=system, thinking_summary=thinking_summary,
             speed=speed, version=version, detail=detail, max_tokens=max_tokens, stop=stop, seed=seed, effort=effort,
+            model=model, thinking=thinking,
             conversation_id=conversation_id, partner_birth_details=partner_birth_details, include_remedies=include_remedies,
             category=category, response_format=response_format, response_schema=response_schema, web_search=web_search,
             system_prompt=system_prompt, prompt_system=prompt_system, images=images,
             attachments=attachments, show=show, memory_user_id=memory_user_id,
             tools=tools, tool_turn_id=tool_turn_id, tool_results=tool_results, tool_choice=tool_choice,
+            container=container,
         )
         cm = self._post_stream(data, idempotency_key)
         response = cm.__enter__()
@@ -492,6 +557,10 @@ class _QuestionMixin:
         """
         return self._request("GET", "/api/v1/models")
 
+    def download_file(self, file_id: str) -> bytes:
+        """The bytes of a file an answer made, by the ``id`` it has in ``files``."""
+        return self._request("GET", f"/v1/files/{_path_segment('file_id', file_id)}/content", raw=True)
+
     def count_tokens(
         self,
         question: str,
@@ -503,14 +572,12 @@ class _QuestionMixin:
 
         Takes the options of :meth:`ask_question` and counts the question with
         its instructions, photos and saved conversation. The birth chart joins
-        only when the answer is written, so the bill shows more. "standard" and
-        "pro-ultra" can be counted; the other speeds return 400
-        CONTROL_UNSUPPORTED_FOR_TIER.
+        only when the answer is written, so the bill shows more.
 
         Returns ``{"inputTokens": ..., "savedChatMessages": ...}``.
 
         Example:
-            >>> client.count_tokens("How is my career?", speed="pro-ultra")["inputTokens"]
+            >>> client.count_tokens("How is my career?")["inputTokens"]
         """
         data = _question_body(question, birth_details, language or self.language, **options)
         return self._request("POST", "/api/v1/models/count-tokens", data=data)

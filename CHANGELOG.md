@@ -1,5 +1,46 @@
 # Changelog
 
+## [Unreleased]
+
+## [4.4.0] - 2026-12-30
+
+### Security
+
+- A `~/.netrc` login for the API's host no longer takes the place of your API key.
+- Needs urllib3 2.8.0 or newer.
+- The file-saving sample writes into a new folder and never over a file already there.
+- `tarot.card_of_the_day()` and `tarot.draw()` fill the card and reading fields from the reply the API sends; they were left empty.
+- `daily.bundle()` fills `horoscopes`, `tithi_forecast` and `weekday`.
+- The help for `vastu_listing_assessment` names the input sources the API takes.
+
+### Added
+
+- `create_voice_call()` takes `show`, so the AI can draw a chart or a card in a live call, `variables` for the `{{name}}` places of a saved agent, and `stability` and `volume` for the models that offer them.
+- `stop` takes a list of as many strings as you need, 8,192 bytes together; it was four of 64 characters. The texts say that a question whose whole output budget goes before any text is always a 400 `OUTPUT_BUDGET_EXHAUSTED`.
+- A question takes `container` (skills), sent as you write it, and `download_file(id)` returns the bytes of a file an answer made.
+- The 26 Vastu calls that judge a home take `plan`: the home as an earlier call returned it, in place of its rooms and outline. `vastu_job_submit()` sends each flat type of a building once, as `plans`, and each flat says how it stands.
+- A room of a plan takes `fittings`: which way the bed, the cook, the toilet seat, the person at prayer and the desk face. The answer says in `fittings` what to keep and what to turn.
+- `ask_vastu_report()` takes the home itself: `plan`, as a Vastu call returned it, or `property_id`, a home you saved. It is checked before the answer, so your app makes no call of its own first.
+- Vastu answers that name a fault carry `remedySteps`: what to do today, how to arrange the room, what custom adds, what an owner and a tenant can do, and when to leave it as it is. The same fault gets the same steps from every call.
+- `run_tools()` asks a question and runs your own tools for it: give each tool a `run(input, call)` function, and the results go back until an answer asks for no tool. `max_iterations` limits the requests; there is no limit by default, so set it when `tool_choice` is `any` or `tool`. A request that stops on your tools costs its tokens and no platform fee; the request that brings the answer carries the fee.
+- `model="pro-ultra-max"` on a Pro Ultra question has the stronger of the two models answer it.
+- `thinking={"type": "disabled"}` on a Pro Ultra question answers without thinking first, and `effort` also takes `"xhigh"`.
+- `web_search["results"]` on an answer: every page the searches returned, also when the answer cites none.
+- `finish_reason` can be `"cancelled"`: you stopped the run of the answer, which is then the part already written.
+
+### Changed
+
+- `max_tokens` covers thinking and the written answer together, as the API now counts it. It used to cover the answer alone. A small limit can end before any text is written: leave room for both, or send `thinking` as disabled.
+- A finished file the model made with code or a skill comes in `files` as `{"format": "file", "id", "title", "mimeType", "sizeBytes"}`, whatever `show` says, and is stored until you delete it. `show=["file"]` is accepted and changes nothing: the API no longer sends Excel or Word content for your app to build.
+- `detail="detailed"` now goes with any `max_tokens`. The API no longer sends `DETAIL_BUDGET_CONFLICT`; the constant stays so that older code still runs.
+- The guide and the help text name the two models, Vedika Pro Ultra and Vedika Pro Ultra Max, chosen with `model`. `speed`, `version` and `seed` belong to retired levels: older code keeps working, and Vedika Pro Ultra answers it, at its price.
+
+### Fixed
+
+- `vastu("rules/versions", ...)` and `vastu_operation(VastuOperation.RULES_VERSIONS)` send GET. They sent POST, which the API refuses.
+- The text of `get_numerology_v2()` no longer offers `system="chaldean"`, which the API refuses. Ask for the type `"chaldean/name"` or `"chaldean/life-path"`.
+- The tests of this repository run for its default branch, on the Python versions the package supports (3.11 to 3.13). Reported and first fixed by @kaulastudies.
+
 ## [4.3.1] - 2026-12-28
 
 ### Fixed
@@ -37,6 +78,7 @@
 - `memory_user_id` on a question, and `get_memory()`, `replace_memory()` and `delete_memory()` for what is saved for one of your end users.
 - `ask_user` and `answer_limited` on the answer of `ask_question()`, and `answer_limited` on `final_answer()`.
 - `QuestionErrorCode.ANSWER_DECLINED` and `QuestionErrorCode.INVALID_SHOW`.
+- `vastu_plan_instant_report()` reads a floor plan and makes the Vastu report from it in one call (`POST /v2/vastu/plan/instant-report`). It needs an idempotency key you keep, and `report` is empty with the reason beside it when the plan needs a person first.
 - `depth="deep"` on a palm reading (`palmistry.read()`) reads the palm more closely, at its own price. With it, `question` is what the person wants to know, and the reading answers it in `answer`, with `based_on`. Add `birth_details` and the answer uses the person's birth chart too; the reading then carries `chart` and `timing`.
 
 ### API
@@ -247,7 +289,7 @@ This is the first PyPI release since 3.0.5. It includes everything listed for 3.
 - Added `ask_vastu_report` and `QuestionResponse.vastu_context`: ask questions about a Vastu report without sending birth details.
 - Added multi-floor plan types and bounded conversation continuation.
 - Public error classes keep their documented contracts.
-- Package artifacts no longer carry internal service or provider names.
+- The published packages no longer carry internal names.
 - Added the `ar/room-capture` Vastu operation (`VastuOperation.AR_ROOM_CAPTURE`) with typed `VastuRoomCapture` requests, `pointCloudDensityBasis` on scan-quality requests, and an optional `capture` on saved-scan snapshots.
 - Credentials now use only the official HTTPS API origin or literal loopback HTTP. Custom HTTPS origins and remote HTTP are rejected; the legacy insecure-HTTP option cannot bypass this rule.
 - Added typed assessment batches with retained caller idempotency keys, per-item results, HTML report options, and SVG opt-out. All 93 operation responses match recorded server fixtures, including versioned scoring and audit coverage metadata.
@@ -566,9 +608,4 @@ We follow [Semantic Versioning](https://semver.org/):
 
 For the complete version history, see: https://github.com/vedika-io/vedika-sdk-python/releases
 
-[2.1.0]: https://github.com/vedika-io/vedika-sdk-python/releases/tag/v2.1.0
-[2.0.0]: https://github.com/vedika-io/vedika-sdk-python/releases/tag/v2.0.0
-[1.3.0]: https://github.com/vedika-io/vedika-sdk-python/releases/tag/v1.3.0
-[1.2.0]: https://github.com/vedika-io/vedika-sdk-python/releases/tag/v1.2.0
-[1.1.0]: https://github.com/vedika-io/vedika-sdk-python/releases/tag/v1.1.0
 [1.0.0]: https://github.com/vedika-io/vedika-sdk-python/releases/tag/v1.0.0

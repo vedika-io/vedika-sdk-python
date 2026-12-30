@@ -184,3 +184,15 @@ def test_a_loopback_call_ignores_an_environment_proxy(server, monkeypatch):
 def test_the_official_origin_still_uses_the_environment_proxy():
     session = VedikaClient(api_key="vk_test_x").session
     assert isinstance(session, requests.Session) and session.trust_env is True
+
+
+def test_a_netrc_login_never_takes_the_place_of_the_api_key(tmp_path, monkeypatch):
+    netrc = tmp_path / "netrc"
+    netrc.write_text("machine api.vedika.io login someone password something\n", encoding="utf-8")
+    netrc.chmod(0o600)
+    monkeypatch.setenv("NETRC", str(netrc))
+    client = VedikaClient(api_key="local-fixture-only")
+
+    sent = client.session.prepare_request(requests.Request("GET", "https://api.vedika.io/health"))
+
+    assert sent.headers["Authorization"] == "Bearer local-fixture-only"

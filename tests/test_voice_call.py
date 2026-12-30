@@ -86,6 +86,10 @@ def test_create_voice_call_posts_camel_case_and_returns_the_parsed_link(api):
         voice="kabir",
         model="turbo-3",
         speed=1.1,
+        stability=0.4,
+        volume=1.2,
+        variables={"name": "आशा"},
+        show=["chart", "card"],
     )
     assert link == LINK
     assert len(server.requests) == 1
@@ -102,6 +106,10 @@ def test_create_voice_call_posts_camel_case_and_returns_the_parsed_link(api):
         "voice": "kabir",
         "model": "turbo-3",
         "speed": 1.1,
+        "stability": 0.4,
+        "volume": 1.2,
+        "variables": {"name": "आशा"},
+        "show": ["chart", "card"],
     }
 
 
@@ -118,10 +126,11 @@ def test_voice_call_body_keeps_falsy_values_that_are_not_none():
 
 
 def test_create_voice_call_sends_only_the_fields_the_call_route_accepts():
-    # The route refuses unknown fields with 400, so the method takes exactly its nine.
+    # The route refuses unknown fields with 400, so the method takes exactly its fields.
     params = list(inspect.signature(VedikaClient.create_voice_call).parameters)
     assert params == [
         "self", "tier", "language", "conversation_id", "birth", "ttl_seconds", "agent", "voice", "model", "speed",
+        "stability", "volume", "variables", "show",
     ]
     every = voice_call_body("t", "hi", "conv", {"datetime": "x"}, 60)
     assert sorted(every) == ["birth", "conversationId", "language", "tier", "ttlSeconds"]

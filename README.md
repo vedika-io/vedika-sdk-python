@@ -13,7 +13,7 @@ Official Python SDK for the Vedika Astrology API - structured calculations and c
 The SDK provides access to these Vedika capabilities:
 - ✅ **AI-Powered Chatbot Queries** (conversational astrology questions)
 - ✅ **Voice AI** (spoken answers in Indian languages and English; see `/api/v1/voice/pricing` for the current tiers and their languages)
-- ✅ **Fast, Standard, Eco & Pro Ultra Delivery Tiers** (availability varies by route and plan; response time depends on the request and selected tier)
+- ✅ **Two models: Vedika Pro Ultra and Vedika Pro Ultra Max** (choose with `model`; response time depends on the request)
 - ✅ **Multi-Turn Conversations** (maintain context via conversationId)
 - ✅ **Traditional Vedic Coverage** (birth charts, dashas, yogas, doshas, compatibility)
 - ✅ **Multi-Language Answers** (availability varies by operation and plan; see the current API reference)
@@ -36,17 +36,19 @@ from vedika import VedikaClient
 # Initialize client
 client = VedikaClient(api_key="vk_live_...")
 
+birth_info = {
+    "datetime": "1990-06-15T14:30:00+05:30",
+    "latitude": 28.6139,
+    "longitude": 77.2090,
+    "timezone": "+05:30"
+}
+
 # Ask a conversational astrology question
 response = client.ask_question(
     question="What are my career prospects for this year?",
-    birth_details={
-        "datetime": "1990-06-15T14:30:00+05:30",
-        "latitude": 28.6139,
-        "longitude": 77.2090,
-        "timezone": "+05:30"
-    },
+    birth_details=birth_info,
     # language="hi",  # Leave it out and the answer comes in the question's own language.
-    speed="standard"  # 'fast', 'standard' (default), 'eco' or 'pro-ultra'; availability varies by route and plan
+    # model="pro-ultra-max",  # The stronger model. Leave it out for Vedika Pro Ultra.
 )
 
 print(response.answer)
@@ -95,7 +97,7 @@ chart = client.get_birth_chart(
     datetime="1990-06-15T14:30:00+05:30",
     latitude=28.6139,
     longitude=77.2090,
-    ayanamsa="lahiri"  # 8 ayanamsa systems supported
+    ayanamsa="lahiri"  # 16 ayanamsa systems supported
 )
 
 print(chart.planets)
@@ -117,6 +119,8 @@ for dasha in dashas.mahadashas:
 
 ```python
 # Ashtakoota matching for marriage compatibility
+birth_info_1 = {"datetime": "1990-06-15T14:30:00+05:30", "latitude": 28.6139, "longitude": 77.2090, "timezone": "+05:30"}
+birth_info_2 = {"datetime": "1992-11-02T06:10:00+05:30", "latitude": 19.0760, "longitude": 72.8777, "timezone": "+05:30"}
 compatibility = client.check_compatibility(
     person1_details=birth_info_1,
     person2_details=birth_info_2
@@ -250,6 +254,8 @@ print(f"{hd_type.type}: {hd_type.description}")
 
 ```python
 # Unified match (Vedic + KP)
+# person1 is scored as the man, person2 as the woman: give the groom first
+person1, person2 = birth_info_1, birth_info_2   # the two birth details from Compatibility Analysis
 match = client.matrimony.unified_match(person1, person2)
 print(f"Score: {match.total_score}/{match.max_score} - {match.verdict}")
 
@@ -280,7 +286,7 @@ print(past_life.interpretation)
 # Complete daily bundle
 bundle = client.daily.bundle()
 print(bundle.horoscope.get("prediction"))
-print(f"Tithi: {bundle.panchang.get('tithi')}")
+print(f"Tithi: {bundle.panchang['tithi']['name']}")
 
 # Daily horoscope for a sign
 horoscope = client.daily.horoscope("aries")
@@ -312,9 +318,9 @@ career = client.career.analysis(birth_info)
 print(f"Best fields: {', '.join(career.suitable_fields)}")
 ```
 
-### 🏠 Vastu Shastra (148 operations)
+### 🏠 Vastu Shastra (149 operations)
 
-Vastu takes a building: a plot polygon, room list, and compass zone. All 148 operations use `/v2/astrology/vastu/`. Python returns the full API envelope; read its `data` field for the result.
+Vastu takes a building: a plot polygon, room list, and compass zone. All 149 operations use `/v2/astrology/vastu/`. Python returns the full API envelope; read its `data` field for the result.
 
 ```python
 from vedika.client import VastuOperation
@@ -378,6 +384,8 @@ for item in client.vastu_job_result_items(job_id):  # follows nextCursor
 client.vastu_job_cancel(job_id)  # stops the items that have not run
 
 # Ask about a report PDF. The upload is paid; its key names this one file.
+from pathlib import Path
+pdf_bytes = Path("plan.pdf").read_bytes()   # your report
 upload = client.upload_vastu_report(pdf_bytes, idempotency_key="plan-upload-001", filename="plan.pdf")
 answer = client.ask_vastu_report(
     "What should I fix first?",
@@ -398,6 +406,7 @@ Read a palm photo, ask follow-up questions about the stored reading, compare two
 ```python
 reading = client.palmistry.read("palm.jpg", hand="right")
 print(reading.reading_id, reading.summary)
+reading_id = reading.reading_id
 
 # Both hands: one photo each
 client.palmistry.read(
@@ -409,7 +418,8 @@ client.palmistry.read(
 answer = client.palmistry.ask(reading.reading_id, "Meri career line kaisi hai?", language="hinglish")
 print(answer.answer)
 
-client.palmistry.compatibility(reading_id_a, reading_id_b, name_a="Asha", name_b="Ravi")
+other = client.palmistry.read("partner-palm.jpg", hand="right")
+client.palmistry.compatibility(reading_id, other.reading_id, name_a="Asha", name_b="Ravi")
 client.palmistry.with_chart(reading_id, "1990-05-15T10:30:00", 28.6139, 77.209, "+05:30")
 
 pdf = client.palmistry.report_pdf_bytes(reading_id, name="Asha")  # bytes
@@ -440,7 +450,7 @@ answer = sandbox.request(
 
 ## 🌍 Multi-Language Support
 
-Set the response language using the codes below. Availability varies by operation, delivery tier and plan; confirm your route in the [API reference](https://vedika.io/api-reference).
+Set the response language using the codes below. Availability varies by operation and plan; confirm your route in the [API reference](https://vedika.io/api-reference).
 
 ```python
 # Ask in Hindi
@@ -514,86 +524,82 @@ link = client.create_voice_call(language="hi", ttl_seconds=600)
 # The token is a credential: do not log it.
 ```
 
-A link can also name a saved `agent`, a `voice`, a speech `model` and a `speed` (0.7 to 1.2).
+A link can also name a saved `agent`, a `voice`, a speech `model` and a `speed` (0.7 to 1.2). Where the
+model offers them it takes `stability` (0 to 1) and `volume` (0.5 to 2). `variables` fills the
+`{{name}}` places of the agent, and `show=["chart"]` lets the AI draw a birth chart in the call.
+[Every field](https://vedika.io/developers/voice/call-link.html#request).
 
 `ask_voice()` takes `persona` to pick the voice of a spoken answer.
 
-### Speed Modes
+### Models
 
-Choose a supported tier for your operation and plan. Response time depends on the route, request complexity, answer length and selected tier; tier names do not guarantee a fixed duration.
+Vedika Pro Ultra answers when you leave `model` out. Vedika Pro Ultra Max is the stronger model and costs more; `get_models()` has both prices. The controls below work on both. Response time depends on the question, the answer length and `effort`.
 
 ```python
-# Select the fast tier when supported by your route and plan
-fast_resp = client.ask_question(
+# Vedika Pro Ultra: a short answer
+short_resp = client.ask_question(
     question="Quick career check?",
     birth_details=birth_info,
-    speed="fast"  # Optimized for latency
+    detail="brief",
 )
 
-# Standard is the default tier; language and answer controls depend on the route
+# Vedika Pro Ultra Max: the stronger model
 full_resp = client.ask_question(
     question="Full career analysis?",
     birth_details=birth_info,
-    speed="standard"  # Comprehensive response
+    model="pro-ultra-max",
+    detail="detailed",
 )
 ```
 
-### Pro Ultra and answer-length controls
+Older code keeps working. `speed` chose between levels that are retired: `"standard"`, `"fast"` and `"eco"` are still accepted and answered by Vedika Pro Ultra, at its price. Leave it out in new code.
+
+### Answer length, depth and other controls
 
 `ask_question`, `stream_question` and `ask_question_stream` send these
 keyword-only arguments only when you set them. `ask_vastu_report` supports
-all the controls in this table except `effort`.
+`detail`, `max_tokens` and `stop` from this table.
 
 | Argument | Value |
 | --- | --- |
-| `speed` | `"standard"` (default), `"fast"`, `"eco"` or `"pro-ultra"` |
-| `version` | Standard only. The legacy labels `"2.5"` and `"2"` both use the same unified engine as an unversioned Standard request. |
-| `detail` | Answer length. Choose `"brief"`, `"standard"` or `"detailed"`. Without an explicit `effort`, Pro Ultra also uses `detail` to choose reasoning depth. |
-| `effort` | Reasoning depth for questions on Pro Ultra and Standard on the unified engine, including Standard with `version="2.5"`. Choose `"low"`, `"medium"`, `"high"` or `"max"`. Omit it to keep the tier's rule. |
-| `max_tokens` | Integer output-token limit, 1 to 4000 (1 to 8192 on `"eco"`, 1 to 128,000 on `"pro-ultra"`), sent as `maxTokens`. Default 2500 (2000 on `"fast"`, 8192 on `"eco"` and `"pro-ultra"`) when you set neither `max_tokens` nor `detail`. A whole number outside the range is clamped to it. |
-| `stop` | One string, or 1 to 4 strings of 1 to 64 characters each. All tiers accept it, including Standard with either version label. |
-| `seed` | Integer sampling hint for `"fast"` and `"eco"`. Identical output is not guaranteed. Standard accepts and ignores it with or without a version. Pro Ultra refuses it. |
+| `model` | `"pro-ultra"` (left out means this) or `"pro-ultra-max"`, the stronger model, which costs more. |
+| `detail` | Answer length. Choose `"brief"`, `"standard"` or `"detailed"`. |
+| `effort` | How deeply it thinks: `"low"`, `"medium"`, `"high"`, `"xhigh"` or `"max"`. Left out, it is `"medium"`, whatever `detail` is. |
+| `thinking` | `{"type": "disabled"}` answers without thinking first; it goes with `effort` `"high"` or lower. Pro Ultra Max always thinks. |
+| `max_tokens` | The most tokens the model may write, its thinking included: an integer from 1 to 128,000, sent as `maxTokens`. Left out, the written answer has 8,192 and thinking has room of its own. A whole number outside the range is clamped to it. |
+| `stop` | One string, or a list of as many as you need: none empty, 8,192 bytes together. |
+
+`speed`, `version` and `seed` belong to the retired levels. Older code that sends them still gets an answer from Vedika Pro Ultra; leave them out in new code.
 
 ```python
 brief = client.ask_question(
     question="What are my career prospects this year?",
     birth_details=birth_info,
-    speed="pro-ultra",
     detail="brief",     # a complete, shorter answer
-    max_tokens=600,     # output-token limit for this answer
-    stop=["END"],       # one string, or up to 4
-)
-
-# Standard accepts the retired version label and ignores the seed
-legacy = client.ask_question(
-    question="Full career analysis?",
-    birth_details=birth_info,
-    speed="standard",
-    version="2",
-    seed=42,
+    max_tokens=4096,    # limit on thinking and answer together
+    stop=["END"],       # one string, or a list
 )
 ```
 
 The SDK passes your values through to the API, which checks them before
 billing. Higher effort can increase response time and token usage. Tokens
-are billed at the tier's rates.
+are billed at the model's rates.
 
 | Refusal | Code | Charged |
 | --- | --- | --- |
-| `seed` on Pro Ultra or `effort` on Fast or Eco | 400 `CONTROL_UNSUPPORTED_FOR_TIER` | No |
+| `seed` sent together with `speed="pro-ultra"` | 400 `CONTROL_UNSUPPORTED_FOR_TIER` | No |
 | Unknown `effort` value | 400 `INVALID_EFFORT` | No |
-| Explicit `version="2.5"` when the unified engine is unavailable | 503 `VERSION_UNAVAILABLE` | No |
+| Unknown `model` value | 400 `INVALID_MODEL` | No |
+| `thinking` off with `effort` `"xhigh"` or `"max"`, or off on Pro Ultra Max | 400 `INVALID_THINKING` | No |
 | `detail` is not `brief`, `standard` or `detailed` | 400 `INVALID_DETAIL` | No |
-| `stop` is not 1 to 4 strings of 1 to 64 characters | 400 `INVALID_STOP` | No |
+| `stop` has an empty string, or more than 8,192 bytes together | 400 `INVALID_STOP` | No |
 | A `stop` sequence matched before any answer text was written | 400 `STOP_MATCHED_BEFORE_ANSWER` (on a stream, an `error` event). Change or remove `stop`. | No |
-| `detail="detailed"` with a `max_tokens` below 384 (not on `"eco"`) | 400 `DETAIL_BUDGET_CONFLICT` | No |
-| `version` with a speed other than standard, or a value other than `"2"` or `"2.5"` | 400 `VALIDATION_ERROR` | No |
-| Pro Ultra cannot serve right now | 503 `PRO_ULTRA_UNAVAILABLE`, raised as `ProUltraUnavailableError` | No |
-| Pro Ultra used its whole output budget before writing any text, and the request had no birth chart | 400 `OUTPUT_BUDGET_EXHAUSTED`, raised as `OutputBudgetExhaustedError` | No |
+| `version` sent together with `speed="pro-ultra"`, or a value other than `"2"` or `"2.5"` | 400 `VALIDATION_ERROR` | No |
+| The model cannot serve right now | 503 `PRO_ULTRA_UNAVAILABLE`, raised as `ProUltraUnavailableError` | No |
+| The whole output budget was used before any text was written | 400 `OUTPUT_BUDGET_EXHAUSTED`, raised as `OutputBudgetExhaustedError` | No |
 
-`QuestionErrorCode` includes `CONTROL_UNSUPPORTED_FOR_TIER`, `VERSION_UNAVAILABLE`
-and `ECO_UNAVAILABLE`. For `INVALID_EFFORT` and `VALIDATION_ERROR`, compare
-`e.code` directly with the code string.
+`QuestionErrorCode` has the codes of the question routes. For `INVALID_EFFORT` and
+`VALIDATION_ERROR`, compare `e.code` directly with the code string.
 
 ```python
 from vedika import (
@@ -607,19 +613,18 @@ try:
     answer = client.ask_question(
         question="What are my career prospects this year?",
         birth_details=birth_info,
-        speed="pro-ultra",
-        max_tokens=600,
+        max_tokens=4096,
     )
     print(answer.answer)
 except ProUltraUnavailableError as e:
-    # 503, not charged, and no other tier answered in its place.
+    # 503, not charged.
     print(f"Pro Ultra is unavailable; try again in {e.retry_after or 5}s")
 except OutputBudgetExhaustedError as e:
     # 400, not charged. Retry with a higher max_tokens, or detail="brief".
     print(e.message)
 except VedikaAPIError as e:
     if e.code == QuestionErrorCode.CONTROL_UNSUPPORTED_FOR_TIER:
-        print("Drop the control the tier does not support:", e.message)
+        print("Drop the setting it does not support:", e.message)
     else:
         raise
 ```
@@ -636,8 +641,7 @@ limit, the call returns normally with `response.finish_reason` set to `"length"`
 text may stop mid-sentence, so check `truncated` before showing it as final,
 then ask again with a higher `max_tokens` or `detail="brief"`. Every answer, cut off
 or not, carries `finish_reason` and `truncated`, whatever you sent: a finished
-answer reads `"complete"` and `False`. On Vedika Pro Ultra a `stop` match reads
-`"stopSequence"`; on the other speeds it reads `"complete"`.
+answer reads `"complete"` and `False`. A `stop` match reads `"stopSequence"`.
 
 A stream reports a cut-off the same way, in the `metadata` of its `completed`
 event: `finishReason`, `truncated`, `degraded: true` and
@@ -648,19 +652,17 @@ text it already delivered stays with you.
 answer = client.ask_question(
     question="What are my career prospects this year?",
     birth_details=birth_info,
-    speed="pro-ultra",
     max_tokens=300,
 )
 if answer.truncated:
     print(f"Cut off ({answer.finish_reason}); not charged. Retry with a higher max_tokens.")
 ```
 
-On Pro Ultra, `max_tokens` covers the written answer and goes up to 128,000. Thinking
-is extra and billed as output; the two together never pass 128,000.
+`max_tokens` covers thinking and the written answer together and goes up to
+128,000, so leave room for both. Both are billed as output.
 `answer.raw["metadata"]` has the `usage` and `cost` that were actually used. A question that spends all its
 tokens on thinking, before any text is written, is never charged:
-with a birth chart you get the response above (`budget_truncated`, with a
-chart-only answer), without one the 400 `OUTPUT_BUDGET_EXHAUSTED`.
+it is the 400 `OUTPUT_BUDGET_EXHAUSTED`.
 
 ### Search the web, and your own instructions
 
@@ -668,7 +670,6 @@ chart-only answer), without one the 400 `OUTPUT_BUDGET_EXHAUSTED`.
 answer = client.ask_question(
     question="What time does the Kashi Vishwanath temple open today?",
     birth_details=birth_info,
-    speed="pro-ultra",
     web_search=True,
 )
 print(answer.answer)
@@ -680,10 +681,10 @@ if answer.web_search:
 
 | Option | What it does |
 | --- | --- |
-| `web_search` | `True` lets the answer search the web and read pages. The model decides on each turn whether a search helps, so `searches` can be 0. Each search costs USD 0.02, at most 5 for one answer. Works on Pro Ultra; the other speeds ignore it. |
+| `web_search` | `True` lets the answer search the web and read pages. The model decides on each turn whether a search helps, so `searches` can be 0. Each search costs USD 0.02, at most 5 for one answer. |
 | `system_prompt` | Your own instructions for the assistant (Enterprise). Leave it out to use the default saved on your key or account; send `""` to skip that default. |
-| `prompt_system` | The answer style: `"vedic"`, `"kp"`, `"western"`, `"vastu"`, `"numerology"`, `"faith"` or `"general"`. Without it the style is picked from the question. On Pro Ultra `"vedic"`, `"western"`, `"kp"` and `"vastu"` also pick the chart system when `system` is not set, and it is kept with the chat. |
-| `thinking_summary` | Streams only. `True` adds a short note on how the model reasoned. Standard and Pro Ultra give one, though not on every turn. |
+| `prompt_system` | Another way to choose the chart system: `"vedic"`, `"western"`, `"kp"` or `"vastu"`. It is kept with the chat, and `system` wins over it. `"numerology"`, `"faith"` and `"general"` are accepted and change nothing. |
+| `thinking_summary` | Streams only. `True` adds a short note on how the model reasoned, though not on every turn. |
 
 ### Models, prices and token counts
 
@@ -693,14 +694,39 @@ Both calls are free.
 for model in client.get_models()["models"]:
     print(model["name"], model["available"], model.get("inputUsdPerMillion"), model.get("outputUsdPerMillion"))
 
-count = client.count_tokens("How is my career?", speed="pro-ultra", conversation_id=conversation_id)
+count = client.count_tokens("How is my career?", conversation_id=answer.conversation_id)
 print(count["inputTokens"], count["savedChatMessages"])
 ```
 
 `count_tokens` takes the same options as `ask_question` and counts the question
 with its instructions, photos and saved conversation. The birth chart joins only
-when the answer is written, so the bill shows more tokens. Standard and Pro Ultra
-can be counted.
+when the answer is written, so the bill shows more tokens.
+
+### Skills and files
+
+`container` takes skills and goes with a question as you write it. A skill needs
+only its `skill_id`: `pdf`, `docx`, `xlsx` and `pptx` are ready to use.
+
+A finished file the model made with code or a skill is listed in `answer.files`,
+whatever `show` says. Each has `format` (always `"file"`), `id` and `title`, and
+may have `mimeType` and `sizeBytes`. `download_file(id)` returns the bytes. A
+file is stored until you delete it.
+
+```python
+import tempfile
+from pathlib import Path
+
+answer = client.ask_question(
+    "Make my chart a PDF", birth_info,
+    container={"skills": [{"skill_id": "pdf"}]},
+)
+# The answer writes each file's name, so save into a new folder and never over a file.
+folder = Path(tempfile.mkdtemp(prefix="answer-files-", dir="."))
+for made in answer.files:
+    data = client.download_file(made["id"])
+    with open(folder / Path(made["title"]).name, "xb") as out:
+        out.write(data)
+```
 
 ### Streaming Responses (Real-Time)
 
@@ -714,7 +740,6 @@ response. A stream is never automatically retried.
 for chunk in client.ask_question_stream(
     question="What are my career prospects?",
     birth_details=birth_info,
-    speed="standard"  # "fast", "eco" and "pro-ultra" work on streaming too
 ):
     print(chunk, end="", flush=True)
 
@@ -734,8 +759,6 @@ with client.stream_question("What are my career prospects?", birth_info) as stre
     print(stream.request_id, stream.rate_limit)   # x-request-id and x-ratelimit-* of this call
     for event in stream:
         print(event.text, end="", flush=True)      # the next piece of the answer, or ""
-        if event.type == "safety":
-            show_support(event.data["metadata"]["safety"].get("supportCard"))  # show it as it is, and keep it
         if event.type == "web_search":
             show_sources(event.data["sources"])    # with web_search=True
         if event.type == "ask_user":
@@ -753,14 +776,15 @@ for buffered calls and streams alike; both are `VedikaAPIError`s.
 
 #### When the model asks you a question (`ask_user`)
 
-On Pro Ultra the model may ask the person a question instead of guessing. The
-`ask_user` event carries 1 to 4 questions, each with 2 to 4 options (`label` up
-to 40 characters, optional `description`, `recommended` and `preview`). Show
-them, then send the pick as the next question on the same conversation; the
+The model may ask the person a question instead of guessing. The
+`ask_user` event carries 1 to 4 questions, each with up to 4 options (a `label`,
+and `recommended` on one the model suggests), or none when the person types the
+answer. Show them, then send the pick as the next question on the same conversation; the
 server keeps no pending state. A client that ignores the event still sees the
 questions as plain lines at the end of the `completed` response.
 
 ```python
+question = "Should I change jobs?"
 first = client.stream_question(question, birth_info).final_answer()
 if first.ask_user:
     pick = show_card_and_wait(first.ask_user)       # a label from the options, or the user's own words
@@ -772,17 +796,18 @@ if first.ask_user:
 
 Send files, such as an old reading as a PDF, and the answer uses them. A file is
 a PDF or plain text (`text/plain`, `text/csv`, `text/markdown` or
-`application/json`). There is no limit on the number of files or pages beyond the
-25 MB request body, and all of it must fit in what one question holds (1,000,000
-tokens). Send a larger PDF by https link: a block with
-`source: {type: "url", url: ...}`. Needs speed `pro-ultra`. A refused file is not
+`application/json`). We add no limit on the number of files or pages beyond the
+25 MB request body. A PDF may have at most 600 pages and no password, and
+everything sent must fit in 1,000,000 tokens. Send a larger PDF by https link: a block with
+`source: {type: "url", url: ...}`. A refused file is not
 charged; `ATTACHMENT_INPUT_ERROR_CODES` names the reasons.
 
 ```python
+from pathlib import Path
+
 reading = client.ask_question(
     "What did this reading say about my career, and does my chart agree?",
     birth_info,
-    speed="pro-ultra",
     attachments=[{
         "data": Path("reading-2024.pdf").read_bytes(),
         "media_type": "application/pdf",
@@ -796,15 +821,14 @@ reading = client.ask_question(
 Name what your app can show in `show`: `chart` (a drawn birth, transit or dasha
 chart), `art` (a drawn planet or sign) and `card` (the result of one
 calculation). The model makes one only when you name it and it helps the answer.
-With `file` it makes a sheet or document when the person asks for one. You get its
-content in `files`, and your app builds the .xlsx or .docx.
-Leave `show` out and the answer is words only. Needs `speed="pro-ultra"`.
+Leave `show` out and the answer is words only. A finished file the model wrote with
+code, such as a CSV, always comes in `files`, with its `id`. `"file"` in `show` is
+accepted and changes nothing.
 
 ```python
 shown = client.ask_question(
     "Show me my birth chart and explain my Moon",
     birth_info,
-    speed="pro-ultra",
     show=["chart", "card"],
 )
 for chart in shown.charts:
@@ -824,7 +848,7 @@ for the key (dashboard, AI defaults), the next chat can use what was saved for t
 id. You can read, correct and delete it:
 
 ```python
-client.ask_question(question, birth_info, speed="pro-ultra", memory_user_id="user_42")
+client.ask_question("How is my week?", birth_info, memory_user_id="user_42")
 
 saved = client.get_memory("user_42")             # memoryUserId, text, updatedAt
 client.replace_memory("user_42", "Prefers short answers in Hindi.")
@@ -833,16 +857,50 @@ client.delete_memory("user_42")                  # works with memory off too
 
 #### Your own tools
 
-Tools need speed `pro-ultra`. Name your tools with a question: names are 1 to 128
+Name your tools with a question: names are 1 to 128
 letters, digits, `_` or `-`, and the input schema can be any schema the model API
 takes. `tool_choice` says which tool the model may or must call. You can also send the model
 API's own tools that your app runs, with a `type` that starts with `bash_`,
 `text_editor_`, `computer_`, `browser_`, `memory_` or `wait_`, and with their own keys, which are sent as written.
 The `computer_toolset_20260801` and `browser_toolset_20260801` toolsets take no `name`, and their calls carry `toolsetName`. When the answer needs a tool, the turn stops
 and the call comes back; run it in your app and ask the same question again with
-the result. `input` is what the model wrote: check it before you use it. A turn waits one hour for
-its results. Each request is charged for its own answer work only; your tool's
+the result. `input` is what the model wrote: check it before you use it. A turn waits 24 hours
+for its results, 7 days with an Enterprise key. A request that stops on your tools costs its
+tokens and no platform fee; the request that brings the answer carries the fee. Your tool's
 run is never charged.
+
+`run_tools` does that for you. Give each tool a `run(input, call)` function: every
+call goes to it, and the results go back with the same question until an answer
+asks for no tool. Each round is a request of its own. There is **no limit on rounds
+by default**.
+
+```python
+answer = client.run_tools(
+    "Which of my saved dates suits a house move?",
+    birth_info,
+    tools=[{
+        "name": "saved_dates",
+        "description": "The dates this person saved in the app.",
+        "inputSchema": {"type": "object", "additionalProperties": False, "properties": {}},
+        "run": lambda inputs, call: {"dates": load_saved_dates()},  # text, content blocks or a dict
+    }],
+    max_iterations=10,
+)
+print(answer.answer)
+```
+
+A `run` that raises, and a call with no `run`, go back to the model as a failed
+result (`isError`). `max_iterations` is the most requests to make; leave it out
+for no limit. When the last one still asks for tools, the answer comes back with
+`tool_calls`, and those calls are not run. `tool_choice` goes with every round, so
+with `any` or `tool` you must set `max_iterations`: without it the model has to call
+a tool every time, the loop does not end, and each round is paid. An `idempotency_key` is the key of the
+first request; each later round has its own. A list that `run` returns is read as
+content blocks, so put your own list inside a dict. Once an action of the computer
+or browser toolset fails, the later actions of that toolset in the same turn are
+not run.
+
+To run the calls yourself, or on a stream:
 
 ```python
 tools = [{
@@ -851,14 +909,14 @@ tools = [{
     "inputSchema": {"type": "object", "additionalProperties": False, "properties": {}},
 }]
 question = "Which of my saved dates suits a house move?"
-result = client.stream_question(question, birth_info, speed="pro-ultra", tools=tools).final_answer()
+result = client.stream_question(question, birth_info, tools=tools).final_answer()
 while result.tool_calls:
     results = [
         {"toolUseId": call["id"], "content": run_my_tool(call["name"], call["input"])}
         for call in result.tool_calls["toolUses"]
     ]
     result = client.stream_question(
-        question, birth_info, speed="pro-ultra",
+        question, birth_info,
         tool_turn_id=result.tool_calls["toolTurnId"], tool_results=results,
     ).final_answer()
 print(result.answer)
@@ -873,6 +931,7 @@ Every failed call carries `error.request_id` and `error.rate_limit`.
 
 ```python
 # Process multiple queries efficiently
+birth1 = birth2 = birth3 = birth_info   # one per person
 queries = [
     {"question": "Career prospects?", "birth_details": birth1},
     {"question": "Marriage timing?", "birth_details": birth2},
@@ -886,7 +945,7 @@ results = client.batch_process(queries)
 
 Vedika caches repeated identical queries. How a cached answer is billed is on the pricing page: https://vedika.io/pricing
 
-On Pro Ultra every new request gets a new answer. Only a repeat of the same
+Every new request gets a new answer. Only a repeat of the same
 request with the same `Idempotency-Key` within 6 hours returns the same answer, free.
 Pass your own as `idempotency_key=` to `ask_question`, `stream_question` or `ask_question_stream`.
 
@@ -917,8 +976,9 @@ You pay per query, and the price depends on the model and the request. Current p
 
 ```bash
 export VEDIKA_API_KEY="vk_live_..."
-export VEDIKA_API_URL="https://api.vedika.io"  # Optional
 ```
+
+To call a local stub instead, pass `base_url=` to `VedikaClient`.
 
 ### Client Options
 
@@ -1080,7 +1140,7 @@ data = client.request("POST", "/v2/astrology/kundli", json={"datetime": "1990-06
 
 ## 📊 Performance
 
-Response time depends on the operation, request complexity, answer length and selected tier. Measure representative requests for your application and configure an appropriate timeout.
+Response time depends on the operation, request complexity, answer length and the model. Measure representative requests for your application and configure an appropriate timeout.
 
 ## 🔒 Security
 
@@ -1125,17 +1185,3 @@ Use the SDK when your application needs structured chart data, conversational re
 **Astrology APIs with structured calculations and conversational readings.**
 
 Get started: https://vedika.io
-
-### User safety context
-
-JSON responses and SSE `completed` events may include optional `metadata.safety`:
-
-```json
-{"category":"user_crisis","source":"prior_user","imminent":false,"supportCard":"Full localized support copy"}
-```
-
-This marker describes actual current or earlier owned **user** crisis context. Model-output refusal, generic filtering, and classifier outage alone do not create it. `source` is `current_user` or `prior_user`; `imminent` is a boolean. Existing consumers may ignore this optional field.
-
-For a new ordinary question after earlier user distress, the normal answer and receipt are preserved. On a complete answer, `supportCard` contains the existing full localized support copy; show it as a separate nonblocking card alongside the answer. Do not append it to the answer, replace the answer, or infer a charge from this metadata. Current crisis and neutral follow-ups return the full free card in the primary response, with no `supportCard` duplication. Vedika Pro Ultra (`speed: "pro-ultra"`) sends no such card and no `metadata.safety`: the model answers the message itself.
-
-JavaScript reads `response.metadata?.safety`; Python reads `response.safety` (also retained under `response.raw["metadata"]["safety"]`). SSE callers read the same object from the raw `completed` payload. A crisis card returned during conversation-store failure carries `metadata.degradedReason="conversation_memory_unavailable"`; the API does not claim the crisis counter was saved. A neutral request whose conversation authority cannot be read fails with `CONVERSATION_STORE_UNAVAILABLE` and no answer charge.

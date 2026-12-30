@@ -27,13 +27,15 @@ class VastuArHeatmapRasterRequestRoomsItem(_VastuArHeatmapRasterRequestRoomsItem
     zone: str
 
 class _VastuArHeatmapRasterRequestOptional(TypedDict, total=False):
+    rooms: List[VastuArHeatmapRasterRequestRoomsItem]
+    plan: Dict[str, VastuJsonValue]
     propertyId: str
     tenantRef: str
     plotPolygon: List[List[float]]
     bearingDeg: float
 
 class VastuArHeatmapRasterRequest(_VastuArHeatmapRasterRequestOptional):
-    rooms: List[VastuArHeatmapRasterRequestRoomsItem]
+    pass
 
 class VastuArPlanToWorld(TypedDict):
     units: Literal["metres", "m", "ft", "mm", "in"]
@@ -429,6 +431,7 @@ class VastuAssessmentRoom(_VastuAssessmentRoomOptional):
     zone: str
 
 class _VastuAssessmentsRequestOptional(TypedDict, total=False):
+    plan: Dict[str, VastuJsonValue]
     rulesVersion: str
     receipt: bool
     propertyId: str
@@ -465,6 +468,8 @@ class VastuAssessmentsBatchRequest(_VastuAssessmentsBatchRequestAttribution):
 
 
 class _VastuAuditFloorPlanDetailedRequestOptional(TypedDict, total=False):
+    rooms: List[Dict[str, VastuJsonValue]]
+    plan: Dict[str, VastuJsonValue]
     merchantCatalogId: str
     propertyId: str
     tenantRef: str
@@ -474,9 +479,10 @@ class _VastuAuditFloorPlanDetailedRequestOptional(TypedDict, total=False):
     bearingDeg: float
 
 class VastuAuditFloorPlanDetailedRequest(_VastuAuditFloorPlanDetailedRequestOptional):
-    rooms: List[Dict[str, VastuJsonValue]]
+    pass
 
 class _VastuAuditFloorPlanRequestOptional(TypedDict, total=False):
+    plan: Dict[str, VastuJsonValue]
     merchantCatalogId: str
     propertyId: str
     tenantRef: str
@@ -502,6 +508,7 @@ class VastuAuditSingleRoomRequest(_VastuAuditSingleRoomRequestGeomOptional):
     zone: str
 
 class _VastuCompareBeforeAfterRemedyRequestOptional(TypedDict, total=False):
+    plan: Dict[str, VastuJsonValue]
     propertyId: str
     tenantRef: str
     rooms: List[Dict[str, VastuJsonValue]]
@@ -587,6 +594,8 @@ class VastuElementsBalanceSuggestRequest(_VastuElementsBalanceSuggestRequestOpti
     pass
 
 class _VastuElementsDistributionRequestGeomOptional(TypedDict, total=False):
+    rooms: List[Dict[str, VastuJsonValue]]
+    plan: Dict[str, VastuJsonValue]
     headingErrorDeg: float
     positionErrorM: float
 
@@ -595,7 +604,7 @@ class _VastuElementsDistributionRequestAttribution(TypedDict, total=False):
     tenantRef: str
 
 class VastuElementsDistributionRequest(_VastuElementsDistributionRequestGeomOptional):
-    rooms: List[Dict[str, VastuJsonValue]]
+    pass
 
 class _VastuEntranceObstructionCheckRequestOptional(TypedDict, total=False):
     propertyId: str
@@ -609,6 +618,8 @@ class VastuEntranceObstructionCheckRequest(_VastuEntranceObstructionCheckRequest
     feature: str
 
 class _VastuEntrancePadaRequestOptional(TypedDict, total=False):
+    doorXY: List[float]
+    plan: Dict[str, VastuJsonValue]
     propertyId: str
     tenantRef: str
     plotPolygon: List[List[float]]
@@ -617,8 +628,7 @@ class _VastuEntrancePadaRequestOptional(TypedDict, total=False):
     bearingDeg: float
 
 class VastuEntrancePadaRequest(_VastuEntrancePadaRequestOptional):
-    plotPolygon: List[List[float]]
-    doorXY: List[float]
+    pass
 
 class _VastuEntranceRecommendRequestGeomOptional(TypedDict, total=False):
     headingErrorDeg: float
@@ -651,6 +661,7 @@ class VastuFusionChartRequest(_VastuFusionChartRequestOptional):
     longitude: float
 
 class _VastuMandalaProject81PadaRequestOptional(TypedDict, total=False):
+    plan: Dict[str, VastuJsonValue]
     propertyId: str
     tenantRef: str
     plotPolygon: List[List[float]]
@@ -660,9 +671,10 @@ class _VastuMandalaProject81PadaRequestOptional(TypedDict, total=False):
     doorXY: List[float]
 
 class VastuMandalaProject81PadaRequest(_VastuMandalaProject81PadaRequestOptional):
-    plotPolygon: List[List[float]]
+    pass
 
 class _VastuMandalaProject9ZoneRequestOptional(TypedDict, total=False):
+    plan: Dict[str, VastuJsonValue]
     propertyId: str
     tenantRef: str
     plotPolygon: List[List[float]]
@@ -672,9 +684,10 @@ class _VastuMandalaProject9ZoneRequestOptional(TypedDict, total=False):
     doorXY: List[float]
 
 class VastuMandalaProject9ZoneRequest(_VastuMandalaProject9ZoneRequestOptional):
-    plotPolygon: List[List[float]]
+    pass
 
 class _VastuMandalaProjectBrahmasthanRequestOptional(TypedDict, total=False):
+    plan: Dict[str, VastuJsonValue]
     propertyId: str
     tenantRef: str
     plotPolygon: List[List[float]]
@@ -684,7 +697,7 @@ class _VastuMandalaProjectBrahmasthanRequestOptional(TypedDict, total=False):
     doorXY: List[float]
 
 class VastuMandalaProjectBrahmasthanRequest(_VastuMandalaProjectBrahmasthanRequestOptional):
-    plotPolygon: List[List[float]]
+    pass
 
 class _VastuMultiStoreyFloorRulesRequestAttribution(TypedDict, total=False):
     propertyId: str
@@ -894,6 +907,8 @@ class VastuReceiptVerifyRequest(_VastuReceiptVerifyRequestOptional):
     token: str
 
 class _VastuPlanAnalyzeRequestOptional(TypedDict, total=False):
+    rooms: List[Dict[str, VastuJsonValue]]
+    plan: Dict[str, VastuJsonValue]
     merchantCatalogId: str
     rulesVersion: str
     receipt: bool
@@ -909,7 +924,7 @@ class _VastuPlanAnalyzeRequestOptional(TypedDict, total=False):
     zoneResolution: Literal[8, 16, 32]
 
 class VastuPlanAnalyzeRequest(_VastuPlanAnalyzeRequestOptional):
-    rooms: List[Dict[str, VastuJsonValue]]
+    pass
 
 class _VastuPlanFromRequirementsRequestOptional(TypedDict, total=False):
     merchantCatalogId: str
@@ -1004,6 +1019,8 @@ class VastuPlanReportRequestComposition(_VastuPlanReportRequestCompositionOption
     pass
 
 class _VastuPlanReportRequestOptional(TypedDict, total=False):
+    rooms: List[Dict[str, VastuJsonValue]]
+    plan: Dict[str, VastuJsonValue]
     composition: VastuPlanReportRequestComposition
     merchantCatalogId: str
     propertyId: str
@@ -1022,9 +1039,10 @@ class _VastuPlanReportRequestOptional(TypedDict, total=False):
     tenantName: str
 
 class VastuPlanReportRequest(_VastuPlanReportRequestOptional):
-    rooms: List[Dict[str, VastuJsonValue]]
+    pass
 
 class _VastuPlanUploadRequestOptional(TypedDict, total=False):
+    plan: Dict[str, VastuJsonValue]
     merchantCatalogId: str
     propertyId: str
     tenantRef: str
@@ -1064,6 +1082,7 @@ class VastuPlanUploadRequest(_VastuPlanUploadRequestOptional):
     pass
 
 class _VastuPlotExtensionsCutsRequestOptional(TypedDict, total=False):
+    plan: Dict[str, VastuJsonValue]
     propertyId: str
     tenantRef: str
     headingErrorDeg: float
@@ -1087,6 +1106,7 @@ class VastuPlotOrientationRequest(_VastuPlotOrientationRequestOptional):
     pass
 
 class _VastuPlotRatioRequestOptional(TypedDict, total=False):
+    plan: Dict[str, VastuJsonValue]
     propertyId: str
     tenantRef: str
     plotPolygon: List[List[float]]
@@ -1096,7 +1116,7 @@ class _VastuPlotRatioRequestOptional(TypedDict, total=False):
     doorXY: List[float]
 
 class VastuPlotRatioRequest(_VastuPlotRatioRequestOptional):
-    plotPolygon: List[List[float]]
+    pass
 
 class _VastuPlotRoadOrientationRequestOptional(TypedDict, total=False):
     propertyId: str
@@ -1113,6 +1133,7 @@ class VastuPlotRoadOrientationRequest(_VastuPlotRoadOrientationRequestOptional):
     pass
 
 class _VastuPlotShapeRequestOptional(TypedDict, total=False):
+    plan: Dict[str, VastuJsonValue]
     propertyId: str
     tenantRef: str
     plotPolygon: List[List[float]]
@@ -1122,7 +1143,7 @@ class _VastuPlotShapeRequestOptional(TypedDict, total=False):
     doorXY: List[float]
 
 class VastuPlotShapeRequest(_VastuPlotShapeRequestOptional):
-    plotPolygon: List[List[float]]
+    pass
 
 class _VastuPlotSlopeRequestOptional(TypedDict, total=False):
     propertyId: str
@@ -1338,6 +1359,8 @@ class VastuRoomWaterStorageRequest(_VastuRoomWaterStorageRequestOptional):
     pass
 
 class _VastuScoreComplianceIndexRequestOptional(TypedDict, total=False):
+    rooms: List[Dict[str, VastuJsonValue]]
+    plan: Dict[str, VastuJsonValue]
     rulesVersion: str
     receipt: bool
     propertyId: str
@@ -1347,9 +1370,11 @@ class _VastuScoreComplianceIndexRequestOptional(TypedDict, total=False):
     plot: Dict[str, VastuJsonValue]
 
 class VastuScoreComplianceIndexRequest(_VastuScoreComplianceIndexRequestOptional):
-    rooms: List[Dict[str, VastuJsonValue]]
+    pass
 
 class _VastuScoreOverallRequestOptional(TypedDict, total=False):
+    rooms: List[Dict[str, VastuJsonValue]]
+    plan: Dict[str, VastuJsonValue]
     rulesVersion: str
     receipt: bool
     propertyId: str
@@ -1359,9 +1384,11 @@ class _VastuScoreOverallRequestOptional(TypedDict, total=False):
     plot: Dict[str, VastuJsonValue]
 
 class VastuScoreOverallRequest(_VastuScoreOverallRequestOptional):
-    rooms: List[Dict[str, VastuJsonValue]]
+    pass
 
 class _VastuScoreZoneWiseRequestOptional(TypedDict, total=False):
+    rooms: List[Dict[str, VastuJsonValue]]
+    plan: Dict[str, VastuJsonValue]
     rulesVersion: str
     receipt: bool
     propertyId: str
@@ -1371,9 +1398,11 @@ class _VastuScoreZoneWiseRequestOptional(TypedDict, total=False):
     plot: Dict[str, VastuJsonValue]
 
 class VastuScoreZoneWiseRequest(_VastuScoreZoneWiseRequestOptional):
-    rooms: List[Dict[str, VastuJsonValue]]
+    pass
 
 class _VastuSpecializedCommercialRequestOptional(TypedDict, total=False):
+    rooms: List[Dict[str, VastuJsonValue]]
+    plan: Dict[str, VastuJsonValue]
     propertyId: str
     tenantRef: str
     headingErrorDeg: float
@@ -1384,9 +1413,11 @@ class _VastuSpecializedCommercialRequestOptional(TypedDict, total=False):
     lon: float
 
 class VastuSpecializedCommercialRequest(_VastuSpecializedCommercialRequestOptional):
-    rooms: List[Dict[str, VastuJsonValue]]
+    pass
 
 class _VastuSpecializedEducationalRequestOptional(TypedDict, total=False):
+    rooms: List[Dict[str, VastuJsonValue]]
+    plan: Dict[str, VastuJsonValue]
     propertyId: str
     tenantRef: str
     headingErrorDeg: float
@@ -1397,9 +1428,11 @@ class _VastuSpecializedEducationalRequestOptional(TypedDict, total=False):
     lon: float
 
 class VastuSpecializedEducationalRequest(_VastuSpecializedEducationalRequestOptional):
-    rooms: List[Dict[str, VastuJsonValue]]
+    pass
 
 class _VastuSpecializedFactoryRequestOptional(TypedDict, total=False):
+    rooms: List[Dict[str, VastuJsonValue]]
+    plan: Dict[str, VastuJsonValue]
     propertyId: str
     tenantRef: str
     headingErrorDeg: float
@@ -1410,9 +1443,11 @@ class _VastuSpecializedFactoryRequestOptional(TypedDict, total=False):
     lon: float
 
 class VastuSpecializedFactoryRequest(_VastuSpecializedFactoryRequestOptional):
-    rooms: List[Dict[str, VastuJsonValue]]
+    pass
 
 class _VastuSpecializedHospitalRequestOptional(TypedDict, total=False):
+    rooms: List[Dict[str, VastuJsonValue]]
+    plan: Dict[str, VastuJsonValue]
     propertyId: str
     tenantRef: str
     headingErrorDeg: float
@@ -1423,9 +1458,11 @@ class _VastuSpecializedHospitalRequestOptional(TypedDict, total=False):
     lon: float
 
 class VastuSpecializedHospitalRequest(_VastuSpecializedHospitalRequestOptional):
-    rooms: List[Dict[str, VastuJsonValue]]
+    pass
 
 class _VastuSpecializedResidentialRequestOptional(TypedDict, total=False):
+    rooms: List[Dict[str, VastuJsonValue]]
+    plan: Dict[str, VastuJsonValue]
     propertyId: str
     tenantRef: str
     headingErrorDeg: float
@@ -1436,9 +1473,11 @@ class _VastuSpecializedResidentialRequestOptional(TypedDict, total=False):
     lon: float
 
 class VastuSpecializedResidentialRequest(_VastuSpecializedResidentialRequestOptional):
-    rooms: List[Dict[str, VastuJsonValue]]
+    pass
 
 class _VastuSpecializedRestaurantRequestOptional(TypedDict, total=False):
+    rooms: List[Dict[str, VastuJsonValue]]
+    plan: Dict[str, VastuJsonValue]
     propertyId: str
     tenantRef: str
     headingErrorDeg: float
@@ -1449,9 +1488,11 @@ class _VastuSpecializedRestaurantRequestOptional(TypedDict, total=False):
     lon: float
 
 class VastuSpecializedRestaurantRequest(_VastuSpecializedRestaurantRequestOptional):
-    rooms: List[Dict[str, VastuJsonValue]]
+    pass
 
 class _VastuSpecializedTempleRequestOptional(TypedDict, total=False):
+    rooms: List[Dict[str, VastuJsonValue]]
+    plan: Dict[str, VastuJsonValue]
     propertyId: str
     tenantRef: str
     headingErrorDeg: float
@@ -1462,7 +1503,7 @@ class _VastuSpecializedTempleRequestOptional(TypedDict, total=False):
     lon: float
 
 class VastuSpecializedTempleRequest(_VastuSpecializedTempleRequestOptional):
-    rooms: List[Dict[str, VastuJsonValue]]
+    pass
 
 class _VastuTimingBhumiPujanRequestOptional(TypedDict, total=False):
     propertyId: str
@@ -1762,6 +1803,7 @@ class VastuArRoomCaptureDataCaptureOutline(_VastuArRoomCaptureDataCaptureOutline
     areaM2: float
 
 class _VastuArRoomCaptureDataCaptureOptional(TypedDict, total=False):
+    misfitM: float
     units: Literal["m"]
     inputUnits: Literal["m", "ft", "mm", "in", "metres"]
 
@@ -1953,6 +1995,7 @@ class _VastuAssessmentBatchDataResultsItemResponseDataOptional(TypedDict, total=
     charged: bool
     listingId: VastuJsonValue
     rulesVersion: Literal["vastu-rules-2026-09-23", "vastu-rules-2026-10-04", "vastu-rules-2026-10-18", "vastu-rules-2026-10-20"]
+    remedySteps: List[VastuRemedySteps]
 
 class VastuAssessmentBatchDataResultsItemResponseData(_VastuAssessmentBatchDataResultsItemResponseDataOptional):
     system: Literal["vastu"]
@@ -2420,6 +2463,7 @@ class _VastuMandalaReferenceDataCellsItemOptional(TypedDict, total=False):
     zone: str
     isBrahmasthan: bool
     devata: Optional[str]
+    devatas: List[str]
     source: str
     devataVerified: bool
     devataNameVerified: bool
@@ -2815,7 +2859,10 @@ class VastuPlanImportDataStoreysItemScale(TypedDict):
     metersPerUnit: Optional[float]
     source: str
 
-class VastuPlanImportDataStoreysItemNeedsReviewItem(TypedDict):
+class _VastuPlanImportDataStoreysItemNeedsReviewItemOptional(TypedDict, total=False):
+    label: str
+
+class VastuPlanImportDataStoreysItemNeedsReviewItem(_VastuPlanImportDataStoreysItemNeedsReviewItemOptional):
     field: str
     reason: str
 
@@ -2847,7 +2894,10 @@ class VastuPlanImportDataWarningsItem(TypedDict):
     code: Literal["plot-is-image-frame", "multiple-storeys"]
     message: str
 
-class VastuPlanImportDataNeedsReviewItem(TypedDict):
+class _VastuPlanImportDataNeedsReviewItemOptional(TypedDict, total=False):
+    label: str
+
+class VastuPlanImportDataNeedsReviewItem(_VastuPlanImportDataNeedsReviewItemOptional):
     field: str
     reason: str
 
@@ -3082,6 +3132,18 @@ class _VastuPlanImportIfcDataReviewReasonsItemOptional(TypedDict, total=False):
 
 class VastuPlanImportIfcDataReviewReasonsItem(_VastuPlanImportIfcDataReviewReasonsItemOptional):
     reason: str
+
+class VastuPlanInstantReportDataReportNotMade(TypedDict):
+    code: Literal["PLAN_NEEDS_REVIEW", "STOREY_NEEDED", "PLAN_LACKS_WHAT_THE_REPORT_NEEDS"]
+    message: str
+    lookAt: Optional[VastuJsonValue]
+
+class VastuPlanInstantReportDataChargesItem(TypedDict):
+    part: Literal["reading", "report"]
+    endpoint: str
+    charged: str
+    chargedMillicents: int
+    currency: str
 
 class _VastuPlanOptimizeDataPlotRegionGeometryOptional(TypedDict, total=False):
     polygon: VastuJsonValue
@@ -3546,6 +3608,13 @@ class VastuRemedyComparisonDataNotAssessedItem(TypedDict):
     reason: Literal["no placement rule for this space type"]
     graded: Literal[False]
 
+class _VastuRemedyStepsStepsItemOptional(TypedDict, total=False):
+    source: str
+
+class VastuRemedyStepsStepsItem(_VastuRemedyStepsStepsItemOptional):
+    step: Literal["weight", "today", "arrange", "custom", "owner", "tenant", "leave"]
+    advice: str
+
 class VastuScanStoredDataAuditStatus(TypedDict):
     status: Literal["accepted", "provisional"]
     reasons: List[str]
@@ -3559,14 +3628,14 @@ class _VastuScansDeleteDataDeletionReceiptOptional(TypedDict, total=False):
 
 class VastuScansDeleteDataDeletionReceipt(_VastuScansDeleteDataDeletionReceiptOptional):
     schemaVersion: Literal[1]
-    kind: Literal["scan-deletion"]
+    kind: Literal["scan-deletion", "scan-deletion-preview"]
     scanId: str
-    scope: Literal["saved-scan-record"]
+    scope: Literal["saved-scan-record", "synthetic-scan"]
     removed: List[VastuScansDeleteDataDeletionReceiptRemovedItem]
     deletedByAccountHash: str
     deletedAtEpoch: int
     deletedAt: str
-    hashAlgorithm: Literal["SHA-256"]
+    hashAlgorithm: Literal["SHA-256", "none"]
     receiptId: str
     receiptHash: str
 
@@ -3787,6 +3856,7 @@ class _VastuArRoomCaptureDataOptional(TypedDict, total=False):
     uncertainty: VastuMeasurementUncertainty
     rulesVersion: Literal["vastu-rules-2026-09-23", "vastu-rules-2026-10-04", "vastu-rules-2026-10-18", "vastu-rules-2026-10-20"]
     auditStatus: VastuArRoomCaptureDataAuditStatus
+    remedySteps: List[VastuRemedySteps]
 
 class VastuArRoomCaptureData(_VastuArRoomCaptureDataOptional):
     method: Literal["room-capture"]
@@ -3978,6 +4048,7 @@ class _VastuAssessmentDataOptional(TypedDict, total=False):
     uncertainty: VastuMeasurementUncertainty
     rulesVersion: Literal["vastu-rules-2026-09-23", "vastu-rules-2026-10-04", "vastu-rules-2026-10-18", "vastu-rules-2026-10-20"]
     receipt: VastuAssessmentDataReceipt
+    remedySteps: List[VastuRemedySteps]
 
 class VastuAssessmentData(_VastuAssessmentDataOptional):
     system: Literal["vastu"]
@@ -4060,13 +4131,14 @@ class _VastuCatalogReferenceDataOptional(TypedDict, total=False):
     remedies: List[VastuCatalogReferenceDataRemediesItem]
     featureCount: int
     features: List[Dict[str, VastuJsonValue]]
-    rangeClassification: Literal["convention"]
+    rangeClassification: Literal["classical"]
     rangeSource: str
     sources: List[str]
     note: str
     meta: Dict[str, VastuJsonValue]
     zoneRemedies: List[VastuCatalogReferenceDataZoneRemediesItem]
     rulesVersion: Literal["vastu-rules-2026-09-23", "vastu-rules-2026-10-04", "vastu-rules-2026-10-18", "vastu-rules-2026-10-20"]
+    remedySteps: List[VastuRemedySteps]
 
 class VastuCatalogReferenceData(_VastuCatalogReferenceDataOptional):
     verified: bool
@@ -4120,6 +4192,7 @@ class _VastuComplianceIndexDataOptional(TypedDict, total=False):
     scoreNote: str
     rulesVersion: Literal["vastu-rules-2026-09-23", "vastu-rules-2026-10-04", "vastu-rules-2026-10-18", "vastu-rules-2026-10-20"]
     receipt: VastuComplianceIndexDataReceipt
+    remedySteps: List[VastuRemedySteps]
 
 class VastuComplianceIndexData(_VastuComplianceIndexDataOptional):
     score: Optional[float]
@@ -4141,6 +4214,7 @@ class _VastuDetailedFloorPlanAuditDataOptional(TypedDict, total=False):
     receipt: VastuDetailedFloorPlanAuditDataReceipt
     gradeStatus: Literal["computed", "accepted", "provisional"]
     gradeReasons: List[str]
+    remedySteps: List[VastuRemedySteps]
 
 class VastuDetailedFloorPlanAuditData(_VastuDetailedFloorPlanAuditDataOptional):
     score: Optional[float]
@@ -4318,6 +4392,18 @@ class VastuFeedListingsData(_VastuFeedListingsDataOptional):
     skipped: int
     results: List[Dict[str, VastuJsonValue]]
 
+class _VastuFittingRowOptional(TypedDict, total=False):
+    advice: str
+
+class VastuFittingRow(_VastuFittingRowOptional):
+    room: Optional[str]
+    item: Literal["bedHead", "cook", "toiletSeat", "prayer", "desk"]
+    direction: Literal["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
+    verdict: Literal["good", "fine", "change"]
+    goodDirections: List[Literal["N", "NE", "E", "SE", "S", "SW", "W", "NW"]]
+    reason: str
+    source: str
+
 class _VastuFloorPlanAuditDataOptional(TypedDict, total=False):
     gradeScale: Dict[str, VastuJsonValue]
     textParse: VastuFloorPlanAuditDataTextParse
@@ -4328,6 +4414,7 @@ class _VastuFloorPlanAuditDataOptional(TypedDict, total=False):
     merchantCatalogRevision: int
     rulesVersion: Literal["vastu-rules-2026-09-23", "vastu-rules-2026-10-04", "vastu-rules-2026-10-18", "vastu-rules-2026-10-20"]
     receipt: VastuFloorPlanAuditDataReceipt
+    remedySteps: List[VastuRemedySteps]
 
 class VastuFloorPlanAuditData(_VastuFloorPlanAuditDataOptional):
     score: Optional[float]
@@ -4451,6 +4538,9 @@ class VastuMainGateData(_VastuMainGateDataOptional):
     classification: str
 
 class _VastuMandalaProjectionDataOptional(TypedDict, total=False):
+    marma: Dict[str, VastuJsonValue]
+    labelledGrid: Dict[str, VastuJsonValue]
+    mandalaSvg: str
     bearingAssumedNorth: bool
     classification: str
     computed: bool
@@ -4540,6 +4630,7 @@ class _VastuOverallScoreDataOptional(TypedDict, total=False):
     scoreNote: str
     rulesVersion: Literal["vastu-rules-2026-09-23", "vastu-rules-2026-10-04", "vastu-rules-2026-10-18", "vastu-rules-2026-10-20"]
     receipt: VastuOverallScoreDataReceipt
+    remedySteps: List[VastuRemedySteps]
 
 class VastuOverallScoreData(_VastuOverallScoreDataOptional):
     score: Optional[float]
@@ -4599,6 +4690,8 @@ class _VastuPlanAuditDataOptional(TypedDict, total=False):
     gradeReasons: List[str]
     directionalScoreStatus: Literal["computed", "needs_facing"]
     directionalScoreMessage: str
+    fittings: List[VastuFittingRow]
+    remedySteps: List[VastuRemedySteps]
 
 class VastuPlanAuditData(_VastuPlanAuditDataOptional):
     system: str
@@ -4759,6 +4852,14 @@ class VastuPlanImportIfcData(_VastuPlanImportIfcDataOptional):
     mappingReport: List[VastuPlanImportIfcDataMappingReportItem]
     needsReview: bool
     reviewReasons: List[VastuPlanImportIfcDataReviewReasonsItem]
+
+class _VastuPlanInstantReportDataOptional(TypedDict, total=False):
+    reportNotMade: VastuPlanInstantReportDataReportNotMade
+
+class VastuPlanInstantReportData(_VastuPlanInstantReportDataOptional):
+    reading: Optional[VastuJsonValue]
+    report: Optional[VastuJsonValue]
+    charges: List[VastuPlanInstantReportDataChargesItem]
 
 class _VastuPlanOptimizeDataOptional(TypedDict, total=False):
     svg: str
@@ -5138,6 +5239,7 @@ class _VastuRemedyComparisonDataOptional(TypedDict, total=False):
     verified: bool
     notAssessed: List[VastuRemedyComparisonDataNotAssessedItem]
     rulesVersion: Literal["vastu-rules-2026-09-23", "vastu-rules-2026-10-04", "vastu-rules-2026-10-18", "vastu-rules-2026-10-20"]
+    remedySteps: List[VastuRemedySteps]
 
 class VastuRemedyComparisonData(_VastuRemedyComparisonDataOptional):
     before: VastuRemedyComparisonDataBefore
@@ -5148,6 +5250,14 @@ class VastuRemedyComparisonData(_VastuRemedyComparisonDataOptional):
     remediesApplied: List[Dict[str, VastuJsonValue]]
     roomChanges: List[Dict[str, VastuJsonValue]]
     sources: List[str]
+
+class VastuRemedySteps(TypedDict):
+    code: str
+    room: Optional[str]
+    zone: Literal["NE", "N", "NW", "W", "SW", "S", "SE", "E", "CENTER"]
+    steps: List[VastuRemedyStepsStepsItem]
+    remedyClassification: Literal["convention"]
+    remedySource: str
 
 class _VastuRoadOrientationDataOptional(TypedDict, total=False):
     chaturMukhi: bool
@@ -5180,6 +5290,7 @@ class _VastuRoomDataOptional(TypedDict, total=False):
     merchantCatalogId: str
     merchantCatalogRevision: int
     rulesVersion: Literal["vastu-rules-2026-09-23", "vastu-rules-2026-10-04", "vastu-rules-2026-10-18", "vastu-rules-2026-10-20"]
+    remedySteps: List[VastuRemedySteps]
 
 class VastuRoomData(_VastuRoomDataOptional):
     system: str
@@ -5251,6 +5362,7 @@ class VastuScansListData(_VastuScansListDataOptional):
 class _VastuScansRetrieveDataOptional(TypedDict, total=False):
     previewNote: str
     rulesVersion: Literal["vastu-rules-2026-09-23", "vastu-rules-2026-10-04", "vastu-rules-2026-10-18", "vastu-rules-2026-10-20"]
+    remedySteps: List[VastuRemedySteps]
 
 class VastuScansRetrieveData(_VastuScansRetrieveDataOptional):
     scan: VastuJsonValue
@@ -5261,6 +5373,7 @@ class _VastuScansSaveDataOptional(TypedDict, total=False):
     previewNote: str
     deviceAttestation: VastuJsonValue
     rulesVersion: Literal["vastu-rules-2026-09-23", "vastu-rules-2026-10-04", "vastu-rules-2026-10-18", "vastu-rules-2026-10-20"]
+    remedySteps: List[VastuRemedySteps]
 
 class VastuScansSaveData(_VastuScansSaveDataOptional):
     scan: VastuJsonValue
@@ -5287,6 +5400,7 @@ class _VastuSingleRoomAuditDataOptional(TypedDict, total=False):
     merchantCatalogId: str
     merchantCatalogRevision: int
     rulesVersion: Literal["vastu-rules-2026-09-23", "vastu-rules-2026-10-04", "vastu-rules-2026-10-18", "vastu-rules-2026-10-20"]
+    remedySteps: List[VastuRemedySteps]
 
 class VastuSingleRoomAuditData(_VastuSingleRoomAuditDataOptional):
     input: Dict[str, VastuJsonValue]
@@ -5306,6 +5420,7 @@ class _VastuSpecializedAuditDataOptional(TypedDict, total=False):
     uncertainty: VastuMeasurementUncertainty
     rulesVersion: Literal["vastu-rules-2026-09-23", "vastu-rules-2026-10-04", "vastu-rules-2026-10-18", "vastu-rules-2026-10-20"]
     receipt: VastuSpecializedAuditDataReceipt
+    remedySteps: List[VastuRemedySteps]
 
 class VastuSpecializedAuditData(_VastuSpecializedAuditDataOptional):
     system: str
@@ -5439,6 +5554,7 @@ class _VastuZoneWiseScoreDataOptional(TypedDict, total=False):
     scoreNote: str
     rulesVersion: Literal["vastu-rules-2026-09-23", "vastu-rules-2026-10-04", "vastu-rules-2026-10-18", "vastu-rules-2026-10-20"]
     receipt: VastuZoneWiseScoreDataReceipt
+    remedySteps: List[VastuRemedySteps]
 
 class VastuZoneWiseScoreData(_VastuZoneWiseScoreDataOptional):
     zones: List[VastuZoneWiseScoreDataZonesItem]
@@ -6049,11 +6165,25 @@ class VastuScansTimelapseResponse(_VastuScansTimelapseResponseOptional):
     data: VastuScansTimelapseData
 
 
+class VastuJobsPlaced(TypedDict, total=False):
+    """How a flat stands against its plan: mirrored first, then turned clockwise by 0 up to 360 degrees."""
+    mirrored: bool
+    turnedDeg: float
+
+class _VastuJobsFlatOptional(TypedDict, total=False):
+    placed: VastuJobsPlaced
+    inputSource: str
+
+class VastuJobsFlat(_VastuJobsFlatOptional):
+    """One flat of a building: ``plan`` is a name under ``plans``, or the plan itself."""
+    plan: Union[str, Dict[str, VastuJsonValue]]
+
 class VastuJobsRequestItemsItem(TypedDict):
     id: str
-    input: Union[VastuAssessmentsRequest, VastuPlanAnalyzeRequest, VastuPlanReportRequest]
+    input: Union[VastuAssessmentsRequest, VastuPlanAnalyzeRequest, VastuPlanReportRequest, VastuJobsFlat]
 
 class _VastuJobsRequestOptional(TypedDict, total=False):
+    plans: Dict[str, Dict[str, VastuJsonValue]]
     propertyId: str
     tenantRef: str
     webhookId: str
@@ -6676,6 +6806,22 @@ class VastuPlanImportIfcRequest(_VastuPlanImportIfcRequestOptional):
 class VastuPlanImportIfcResponse(TypedDict):
     success: Literal[True]
     data: VastuPlanImportIfcData
+    billing: VastuBilling
+    meta: VastuMeta
+
+class _VastuPlanInstantReportRequestOptional(TypedDict, total=False):
+    propertyId: str
+    tenantRef: str
+    storey: Union[str, int]
+
+class VastuPlanInstantReportRequest(_VastuPlanInstantReportRequestOptional):
+    format: Literal["image", "pdf", "dxf", "ifc"]
+    plan: Union[VastuPlanImportImageRequest, VastuPlanImportPdfRequest, VastuPlanImportDxfRequest, VastuPlanImportIfcRequest]
+    report: Dict[str, VastuJsonValue]
+
+class VastuPlanInstantReportResponse(TypedDict):
+    success: Literal[True]
+    data: VastuPlanInstantReportData
     billing: VastuBilling
     meta: VastuMeta
 

@@ -93,7 +93,7 @@ def test_ask_question_standard_version_seed_and_single_stop():
     ("How will my career go?", "low"),
     ("meri naukri kb lgegi btaiye, nhi pta", "medium"),
     ("मेरी नौकरी कब लगेगी?", "high"),
-    ("என் வேலை எப்போது?", "max"),
+    ("என் வேலை எப்போது?", "xhigh"),
 ])
 def test_effort_goes_out_as_written_and_is_left_out_when_not_set(question, effort):
     with api() as (client, seen):
@@ -101,6 +101,23 @@ def test_effort_goes_out_as_written_and_is_left_out_when_not_set(question, effor
         client.ask_question(question, BIRTH, detail="brief")
     assert seen[0][1]["effort"] == effort and seen[0][1]["question"] == question
     assert "effort" not in seen[1][1]
+
+
+def test_thinking_goes_out_as_given_on_every_call_and_is_left_out_when_not_set():
+    off = {"type": "disabled"}
+    with api() as (client, seen):
+        client.ask_question("q", BIRTH, speed="pro-ultra", thinking=off)
+        list(client.ask_question_stream("q", BIRTH, speed="pro-ultra", thinking=off))
+        client.ask_question("q", BIRTH, speed="pro-ultra")
+    assert [sent[1].get("thinking") for sent in seen] == [off, off, None]
+
+
+def test_the_model_goes_out_as_given_on_every_call_and_is_left_out_when_not_set():
+    with api() as (client, seen):
+        client.ask_question("q", BIRTH, speed="pro-ultra", model="pro-ultra-max")
+        list(client.ask_question_stream("q", BIRTH, speed="pro-ultra", model="pro-ultra-max"))
+        client.ask_question("q", BIRTH, speed="pro-ultra")
+    assert [sent[1].get("model") for sent in seen] == ["pro-ultra-max", "pro-ultra-max", None]
 
 
 def test_effort_rides_the_stream_body_too():

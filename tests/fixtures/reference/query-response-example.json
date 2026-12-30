@@ -1,6 +1,6 @@
 {
   "success": true,
-  "response": "Your 10th house of career is governed by Saturn, which sits strong in its own sign here, indicating steady professional growth built on discipline rather than sudden leaps. The current Jupiter period favours expansion through skill-building and mentorship.",
+  "response": "You have Cancer rising, with the Sun in Taurus in your eleventh house, the house of gains and of the people who back you. You are in the Rahu period, and the Sun part of it runs until 23 May 2027. Until then, work that puts your name in front of senior people pays more than quiet effort: ask for the larger role, and get its terms in writing.",
   "metadata": {
     "model": "Vedika AI",
     "engine": "vedika-intelligence",
@@ -22,12 +22,12 @@
       "currency": "USD"
     },
     "language": "en",
-    "speed": "standard",
+    "speed": "pro-ultra",
     "served": "live"
   },
   "birthChart": {
-    "ascendant": "Leo",
-    "moonSign": "Taurus",
+    "ascendant": "Cancer",
+    "moonSign": "Sagittarius",
     "sunSign": "Taurus"
   },
   "followUps": [

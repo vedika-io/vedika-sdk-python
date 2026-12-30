@@ -9,7 +9,7 @@ with open("README.md", "r", encoding="utf-8") as fh:
 
 setup(
     name="vedika-sdk",
-    version="4.3.1",
+    version="4.4.0",
     author="Vedika Intelligence",
     author_email="support@vedika.io",
     description="Python SDK for Vedika astrology APIs, structured calculations and conversational readings",
@@ -43,7 +43,7 @@ setup(
     python_requires=">=3.11",
     install_requires=[
         "requests>=2.33.0,<3",
-        "urllib3>=2.7.0,<3",
+        "urllib3>=2.8.0,<3",
     ],
     extras_require={
         "dev": [

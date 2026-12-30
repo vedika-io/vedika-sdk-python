@@ -2780,8 +2780,8 @@
    "hexagram": {
     "chineseName": "睽",
     "element": "Fire",
-    "image": "(The trigram representing) fire above, and that for (the waters of) a marsh below, form Khwei. The superior man, in accordance with this, where there is a general agreement, yet admits diversity.",
-    "judgment": "Khwei indicates that, (notwithstanding the condition of things which it denotes), in small matters there will (still) be good success.",
+    "image": "Fire rises and the lake sinks. Join in with others, and still remain yourself.",
+    "judgment": "You see things differently, and that need not divide you. Begin with small matters you can both agree on.",
     "keywords": [
      "opposition",
      "difference",
@@ -2819,8 +2819,8 @@
    "hexagram": {
     "chineseName": "巽",
     "element": "Wood",
-    "image": "(Two trigrams representing) wind, following each other, form Sun. The superior man, in accordance with this, reiterates his orders, and secures the practice of his affairs.",
-    "judgment": "Sun intimates that (under the conditions which it denotes) there will be some little attainment and progress. There will be advantage in movement onward in whatever direction. It will be advantageous (also) to see the great man.",
+    "image": "One wind follows another. Explain what you want more than once, and then carry it out.",
+    "judgment": "Soft, steady influence goes where force cannot. Keep one clear aim, and return to it again and again.",
     "keywords": [
      "penetration",
      "gentleness",
@@ -2844,7 +2844,7 @@
    "monthHexagram": {
     "chineseName": "復",
     "endDate": "2027-01-04",
-    "judgment": "Fû indicates that there will be free course and progress (in what it denotes). (The subject of it) finds no one to distress him in his exits and entrances; friends come to him, and no error is committed . He will return and repeat his (proper) course. In seven days comes his return. There will be advantage in whatever direction movement is made.",
+    "judgment": "The low point has passed and the light is returning. Come back to the right road early, while the way back is short.",
     "monthBranch": "Zi",
     "monthBranchChinese": "子",
     "name": "Return",
@@ -3840,6 +3840,338 @@
    "source": "vedika-ephemeris",
    "engine": "vedika-intelligence",
    "version": "2.1.0"
+  }
+ },
+ "tarot-card-of-the-day": {
+  "success": true,
+  "data": {
+   "cardOfTheDay": {
+    "card": {
+     "arcana": "major",
+     "element": "water",
+     "id": "major-07",
+     "imageUrl": "https://vedika.io/assets/tarot/cards/major-07.webp",
+     "keywords": [
+      "determination",
+      "willpower",
+      "victory",
+      "control"
+     ],
+     "name": "The Chariot",
+     "suit": null
+    },
+    "date": "2026-12-30",
+    "interpretation": "The card of the day is The Chariot, upright. Progress won by steering, not by force. Hold ",
+    "isReversed": false,
+    "meaning": "Determination, willpower, triumph, control",
+    "message": {
+     "advice": "Hold your direction and keep both sides moving together.",
+     "atWork": "A clear goal and self-control carry you past stronger rivals.",
+     "inLove": "A couple moves forward when both agree on where they are going.",
+     "meaning": "Progress won by steering, not by force."
+    }
+   },
+   "system": "tarot"
+  }
+ },
+ "tarot-draw": {
+  "success": true,
+  "data": {
+   "reading": {
+    "cardBackUrl": "https://vedika.io/assets/tarot/card-back.webp",
+    "cards": [
+     {
+      "card": {
+       "arcana": "minor",
+       "element": "fire",
+       "id": "wands-06",
+       "imageUrl": "https://vedika.io/assets/tarot/cards/wands-06.webp",
+       "keywords": [
+        "victory",
+        "recognition",
+        "success",
+        "triumph"
+       ],
+       "name": "Six of Wands",
+       "suit": "wands"
+      },
+      "interpretation": "For \"Past\" you drew Six of Wands, reversed. This place shows what brought you here. Good w",
+      "isReversed": true,
+      "message": {
+       "advice": "Measure it by your own standard first.",
+       "atWork": "The credit goes to someone else, so keep a record of what you did.",
+       "inLove": "One person wants admiration more than closeness.",
+       "meaning": "Good work that nobody has applauded yet."
+      },
+      "position": {
+       "index": 0,
+       "meaning": "What has led to this moment",
+       "name": "Past"
+      },
+      "stockMeaning": "Excess pride, lack of recognition, fall from grace"
+     },
+     {
+      "card": {
+       "arcana": "major",
+       "element": "air",
+       "id": "major-17",
+       "imageUrl": "https://vedika.io/assets/tarot/cards/major-17.webp",
+       "keywords": [
+        "hope",
+        "renewal",
+        "inspiration",
+        "serenity"
+       ],
+       "name": "The Star",
+       "suit": null
+      },
+      "interpretation": "For \"Present\" you drew The Star, reversed. This place shows how things stand now. Hope tha",
+      "isReversed": true,
+      "message": {
+       "advice": "Do one small thing that used to give you joy.",
+       "atWork": "You doubt work that is better than you think, so ask for a second opinion.",
+       "inLove": "Old disappointment makes a good person hard to see.",
+       "meaning": "Hope that has grown tired and needs care."
+      },
+      "position": {
+       "index": 1,
+       "meaning": "Where you are right now",
+       "name": "Present"
+      },
+      "stockMeaning": "Despair, lack of faith, discouragement, disconnection"
+     },
+     {
+      "card": {
+       "arcana": "minor",
+       "element": "fire",
+       "id": "wands-04",
+       "imageUrl": "https://vedika.io/assets/tarot/cards/wands-04.webp",
+       "keywords": [
+        "celebration",
+        "harmony",
+        "homecoming",
+        "community"
+       ],
+       "name": "Four of Wands",
+       "suit": "wands"
+      },
+      "interpretation": "For \"Future\" you drew Four of Wands, reversed. This place shows where things are heading. ",
+      "isReversed": true,
+      "message": {
+       "advice": "Repair the mood at home before you invite the world.",
+       "atWork": "The team has reached its goal and nobody has said thank you.",
+       "inLove": "Family opinions press on a bond that should be private.",
+       "meaning": "A celebration put off, or a home that feels unsettled."
+      },
+      "position": {
+       "index": 2,
+       "meaning": "Where you are headed",
+       "name": "Future"
+      },
+      "stockMeaning": "Lack of harmony, conflict at home, instability"
+     }
+    ],
+    "question": null,
+    "spread": {
+     "cardCount": 3,
+     "id": "three-card",
+     "name": "Three Card Spread"
+    },
+    "summary": "The reading opens with Six of Wands and closes with Four of Wands. Fire cards lead here, s",
+    "synthesis": {
+     "closingCard": "Four of Wands",
+     "guidance": "Repair the mood at home before you invite the world.",
+     "majorArcanaCards": [
+      "The Star"
+     ],
+     "majorArcanaCount": 1,
+     "openingCard": "Six of Wands",
+     "reversedCount": 3,
+     "uprightCount": 0
+    },
+    "timestamp": "2026-12-30T13:38:00.095Z"
+   },
+   "system": "tarot"
+  }
+ },
+ "daily-bundle": {
+  "success": true,
+  "data": {
+   "dateJd": 2461405.111273148,
+   "horoscope": {
+    "compatibleSign": "Pisces",
+    "dateJd": 2461405.111273148,
+    "guide": {
+     "avoid": [
+      "Putting off the first step",
+      "Skipping breakfast"
+     ],
+     "do": [
+      "Begin something new",
+      "Meet people in person"
+     ],
+     "health": "Your face shows your mood, so sleep well.",
+     "love": "You are easy to like today; make the first move.",
+     "money": "Income is steady; plan the week before you shop.",
+     "moonHouse": 1,
+     "remedy": "Light a sesame oil lamp under a peepal tree.",
+     "work": "Speak first in the meeting; your idea is the clearest one."
+    },
+    "luckyColor": "Crimson",
+    "luckyNumber": 33,
+    "luckyTime": "10:00-12:00",
+    "moonPhase": "Last Quarter",
+    "moonPhaseEffect": "The Moon is half full and shrinking: settle dues and drop what does not work. The Moon's l",
+    "prediction": "Your mood is steady and your words carry weight. It is a good day to meet people, settle a",
+    "rating": 3,
+    "sign": "Virgo",
+    "theme": "health"
+   },
+   "horoscopes": [
+    {
+     "compatibleSign": "Sagittarius",
+     "dateJd": 2461405.111273148,
+     "guide": {
+      "avoid": [
+       "Taking on a new loan",
+       "Joining other people's quarrels"
+      ],
+      "do": [
+       "Clear an old bill or complaint",
+       "Exercise for half an hour"
+      ],
+      "health": "Book the check-up you have been postponing.",
+      "love": "Help with a chore says more than a speech.",
+      "money": "Check a bill closely; you may find a mistake in it.",
+      "moonHouse": 6,
+      "remedy": "Offer water to the rising Sun.",
+      "work": "Backlog clears fast; take the hardest item first."
+     },
+     "luckyColor": "Blue",
+     "luckyNumber": 2,
+     "luckyTime": "06:00-08:00",
+     "moonPhase": "Last Quarter",
+     "moonPhaseEffect": "The Moon is half full and shrinking: settle dues and drop what does not work. The Moon's l",
+     "prediction": "Clear the list. Bills, complaints and leftover tasks close faster than you expect, so begi",
+     "rating": 3,
+     "sign": "Aries",
+     "theme": "health"
+    },
+    {
+     "compatibleSign": "Pisces",
+     "dateJd": 2461405.111273148,
+     "guide": {
+      "avoid": [
+       "Decisions made in a hurry",
+       "Quick profit schemes"
+      ],
+      "do": [
+       "Write your ideas down",
+       "Give children your time"
+      ],
+      "health": "Take a break from the screen every hour.",
+      "love": "Romance needs patience; do not read too much into silence.",
+      "money": "Spending on children or hobbies needs a ceiling.",
+      "moonHouse": 5,
+      "remedy": "Read the Hanuman Chalisa.",
+      "work": "Test the idea on one person before you show it to all."
+     },
+     "luckyColor": "Green",
+     "luckyNumber": 13,
+     "luckyTime": "18:00-20:00",
+     "moonPhase": "Last Quarter",
+     "moonPhaseEffect": "The Moon is half full and shrinking: settle dues and drop what does not work. The Moon's l",
+     "prediction": "Children, studies or a creative plan take up the day. Be patient with slow progress, and d",
+     "rating": 2,
+     "sign": "Taurus",
+     "theme": "creativity"
+    }
+   ],
+   "panchang": {
+    "disha_shool": {
+     "description": "North direction is inauspicious on Wednesday.",
+     "direction": "North",
+     "safeDirections": [
+      "East",
+      "West",
+      "South"
+     ]
+    },
+    "karana": {
+     "name": "Balava",
+     "number": 45
+    },
+    "masa": {
+     "adhika": false,
+     "deityAssociation": "Keshava (Vishnu)",
+     "id": 8,
+     "name": "Margashirsha",
+     "purnimanta": "Pausha",
+     "sunSign": "Sagittarius"
+    },
+    "nakshatra": {
+     "deity": "Savitar",
+     "gana": "Deva",
+     "lord": "Moon",
+     "name": "Hasta",
+     "number": 13,
+     "pada": 1
+    },
+    "ritu": {
+     "englishName": "Pre-winter",
+     "id": 5,
+     "name": "Hemanta"
+    },
+    "tithi": {
+     "lord": "Shiva",
+     "name": "Ashtami",
+     "number": 23,
+     "paksha": "Krishna",
+     "percentageRemaining": 68.11118852709512
+    },
+    "vara": {
+     "lord": "Mercury",
+     "name": "Wednesday"
+    },
+    "yoga": {
+     "name": "Shobhana",
+     "number": 5
+    }
+   },
+   "tithiForecast": {
+    "endsAt": "2026-12-31T12:33:02+05:30",
+    "group": "Jaya",
+    "interpretation": {
+     "avoid": [
+      "Starting new ventures",
+      "Auspicious ceremonies",
+      "Marriage"
+     ],
+     "bestFor": [
+      "Shiva worship",
+      "Tantra",
+      "Fasting"
+     ],
+     "energy": "Transformative Shiva energy, intense but powerful",
+     "meaning": "Eighth day sacred to Lord Shiva, powerful for transformation",
+     "tip": "Ashtami is powerful for spiritual transformation - focus on inner work and meditation."
+    },
+    "lord": "Shiva",
+    "name": "Ashtami",
+    "nature": "Victorious — good for competition, confrontation, effort",
+    "next": {
+     "endsAt": "2027-01-01T13:10:36+05:30",
+     "name": "Navami",
+     "number": 24,
+     "startsAt": "2026-12-31T12:33:02+05:30"
+    },
+    "number": 23,
+    "paksha": "Krishna",
+    "percentageRemaining": 68.11118852709512,
+    "startsAt": "2026-12-30T12:37:02+05:30",
+    "summary": "Ashtami tithi runs until 12:33 on 31 December 2026, then Navami begins. Ashtami is powerfu"
+   },
+   "weekday": "Wednesday"
   }
  }
 }

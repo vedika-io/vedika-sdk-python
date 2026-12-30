@@ -37,7 +37,7 @@ class AskOption:
 
 @dataclass
 class AskQuestion:
-    """One question of an ask: 2 to 4 options."""
+    """One question of an ask: up to 4 options, none when the person types the answer."""
 
     id: str = ""
     header: str = ""
@@ -141,15 +141,16 @@ class FinalAnswer:
     #: With ``show``: the pictures the turn drew (``type``, ``title``, ``alt``, ``mimeType``, ``dataUrl``).
     charts: List[Dict[str, Any]] = field(default_factory=list)
     #: With ``web_search=True``: ``searches``, ``pagesRead``, ``priceUsd``,
-    #: ``usageUncertain`` and ``sources`` (each ``url`` and ``title``).
+    #: ``usageUncertain``, ``sources`` (each ``url`` and ``title``) and ``results``
+    #: (every page the searches returned; ``pageAge`` too when the search knows).
     web_search: Optional[Dict[str, Any]] = None
     #: With ``thinking_summary=True``: a short note on how the model reasoned, when the turn had one.
     thinking_summary: Optional[str] = None
     #: With ``show``: the cards the turn chose to show, each ``tool`` and ``data``.
     cards: List[Dict[str, Any]] = field(default_factory=list)
-    #: With ``show=["file"]``: the files the turn made. Each is ``format``
-    #: ("excel" with ``title``, ``columns`` and ``rows``, or "word" with ``title``
-    #: and ``text`` in markdown). Your app builds the file.
+    #: The finished files the turn made with code or a skill, whatever ``show`` says.
+    #: Each has ``format`` "file", ``id``, ``title`` and perhaps ``mimeType`` and
+    #: ``sizeBytes``. Read one with ``download_file(id)``; it is stored until deleted.
     files: List[Dict[str, Any]] = field(default_factory=list)
     #: Set when the answer was written at a limit, so it may be less complete. ``reason`` says which.
     answer_limited: Optional[Dict[str, Any]] = None

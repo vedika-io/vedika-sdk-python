@@ -38,8 +38,8 @@ POST_OPS = ["score/overall", "placement/borewell", "entrance/pada", "plan/analyz
 
 def test_typed_inventory_exposes_every_mounted_logical_operation_once():
     operations = VedikaClient.VASTU_OPERATIONS
-    assert len(operations) == 147
-    assert len(set(operations)) == 147
+    assert len(operations) == 148
+    assert len(set(operations)) == 148
     assert {
         "reference/gate-obstructions",
         "entrance/obstruction-check",
@@ -48,6 +48,7 @@ def test_typed_inventory_exposes_every_mounted_logical_operation_once():
         "assessments",
         "plan/import-image",
         "plan/import-pdf",
+        "plan/instant-report",
         "ar/capture-merge",
         "plot/from-survey",
     } <= set(operations)
@@ -88,7 +89,7 @@ def test_assessments_types_match_canonical_request_and_optional_billing_response
 
 def test_each_operation_exposes_generated_contract_metadata():
     contracts = VedikaClient.VASTU_OPERATION_CONTRACTS
-    assert len(contracts) == 147
+    assert len(contracts) == 148
     for operation, contract in contracts.items():
         assert contract["method"] in {"GET", "POST", "GET_OR_POST"}
         assert contract["requestSchema"] is None or contract["requestSchema"].startswith("Vastu")

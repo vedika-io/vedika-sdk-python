@@ -70,4 +70,6 @@ def test_report_and_drawing_request_options_match_public_contract():
     hints = get_type_hints(VastuPlanReportRequest)
     assert get_args(hints["format"]) == ("json", "html", "pdf")
     assert {"brand", "reportTitle", "generatedFor", "tenantName"} <= hints.keys()
-    assert VastuPlanReportRequest.__required_keys__ == frozenset({"rooms"})
+    # test-change-ok: the plan report takes one `plan` in place of `rooms` since vedika#15424, so neither is required alone
+    assert VastuPlanReportRequest.__required_keys__ == frozenset()
+    assert {"plan", "rooms"} <= hints.keys()
