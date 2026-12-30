@@ -161,20 +161,17 @@ class QuestionResponse:
         structured_response: Parsed sections when response_format='json'
         finish_reason: How the answer ended, from ``metadata.finishReason``:
             "complete", "length" (reached the output limit), "budgetExceeded"
-            (found to end mid-sentence), "stopSequence" (a ``stop`` match,
-            reported by Vedika Pro Ultra; the other speeds read "complete"),
-            "filtered" or "unknown" (no completion signal; do not treat it as
-            complete). Set on every answer, whatever you sent; None only when
+            (found to end mid-sentence), "stopSequence" (a ``stop`` match),
+            "filtered", "cancelled" (you stopped its run; the answer is the part
+            already written) or "unknown" (no completion signal; do not treat it
+            as complete). Set on every answer, whatever you sent; None only when
             the response carries no metadata.
         truncated: True when the answer reached its output limit or was found
             incomplete, False when it finished; None only when the response
             carries no metadata. A truncated answer may be cut off.
         degraded: True only on a reduced answer; None on a normal one.
         degraded_reason: Why it is reduced: "budget_truncated" (the answer
-            reached its output limit, or the limit was used up before any text
-            was written; a chart-only answer is returned then), or
-            "upstream_unavailable" / "upstream_timeout" (built from your computed
-            chart alone). Set exactly when ``degraded`` is. A "budget_truncated"
+            reached its output limit). Set exactly when ``degraded`` is. A "budget_truncated"
             answer is not charged: ask again with a higher ``max_tokens`` or
             ``detail="brief"``.
     """
@@ -214,13 +211,14 @@ class QuestionResponse:
     # ``toolTurnId``, ``toolUses``; a call of a toolset has ``toolsetName``).
     tool_calls: Optional[Dict[str, Any]] = None
     # What the web search found and cost, when the question set web_search=True:
-    # ``searches``, ``pagesRead``, ``priceUsd``, ``usageUncertain`` and
-    # ``sources`` (each ``url`` and ``title``). Show the sources with the answer.
+    # ``searches``, ``pagesRead``, ``priceUsd``, ``usageUncertain``, ``sources``
+    # (each ``url`` and ``title``) and ``results`` (every page the searches
+    # returned; ``pageAge`` too when the search knows). Show the sources.
     web_search: Optional[Dict[str, Any]] = None
     # With ``show``: the cards the turn chose to show, each ``tool`` and ``data``.
     cards: List[Dict[str, Any]] = field(default_factory=list)
-    # With ``show=["file"]``: the content of each file made (``format``,
-    # ``title``, then ``columns`` and ``rows``, or ``text``). Your app builds it.
+    # The finished files the model wrote with code: ``title``, ``id``, ``mimeType``
+    # and ``sizeBytes``. Read one with ``download_file(id)``.
     files: List[Dict[str, Any]] = field(default_factory=list)
     # Set when the answer was written at a limit, so it may be less complete;
     # ``reason`` says which.
@@ -830,15 +828,17 @@ class TarotCard:
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> 'TarotCard':
+        # A drawn card sits under "card", and "isReversed" beside it says which way up it fell.
+        card = data.get("card") if isinstance(data.get("card"), dict) else data
         return cls(
-            name=data.get("name", ""),
-            arcana=data.get("arcana", ""),
-            suit=data.get("suit"),
-            number=data.get("number"),
-            orientation=data.get("orientation", "upright"),
-            meaning=data.get("meaning", ""),
-            keywords=data.get("keywords", []),
-            image_url=data.get("imageUrl"),
+            name=card.get("name", ""),
+            arcana=card.get("arcana", ""),
+            suit=card.get("suit"),
+            number=card.get("number"),
+            orientation="reversed" if data.get("isReversed") else data.get("orientation", "upright"),
+            meaning=data.get("meaning") or data.get("interpretation", ""),
+            keywords=card.get("keywords", []),
+            image_url=card.get("imageUrl"),
         )
 
 
@@ -853,12 +853,14 @@ class TarotReading:
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> 'TarotReading':
+        reading = data.get("reading") if isinstance(data.get("reading"), dict) else data
+        spread = reading.get("spread", "")
         return cls(
-            spread=data.get("spread", ""),
-            question=data.get("question"),
-            cards=[TarotCard.from_dict(c) for c in data.get("cards", [])],
-            interpretation=data.get("interpretation", ""),
-            theme=data.get("theme"),
+            spread=spread.get("id", "") if isinstance(spread, dict) else spread,
+            question=reading.get("question"),
+            cards=[TarotCard.from_dict(c) for c in reading.get("cards", [])],
+            interpretation=reading.get("interpretation") or reading.get("summary", ""),
+            theme=reading.get("theme"),
         )
 
 
@@ -1266,13 +1268,19 @@ class PastLifeResult:
 
 @dataclass
 class DailyBundle:
-    """Daily bundle combining multiple daily insights."""
+    """The day's horoscopes, panchang and tithi forecast.
+
+    The API sends no ``tarot_card``, ``mantra``, ``crystal`` or ``date``: those stay empty.
+    """
     horoscope: Dict[str, Any] = field(default_factory=dict)
     panchang: Dict[str, Any] = field(default_factory=dict)
     tarot_card: Optional[TarotCard] = None
     mantra: Optional[Dict[str, str]] = None
     crystal: Optional[Dict[str, Any]] = None
     date: str = ""
+    horoscopes: List[Dict[str, Any]] = field(default_factory=list)
+    tithi_forecast: Dict[str, Any] = field(default_factory=dict)
+    weekday: str = ""
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> 'DailyBundle':
@@ -1284,6 +1292,9 @@ class DailyBundle:
             mantra=data.get("mantra"),
             crystal=data.get("crystal"),
             date=data.get("date", ""),
+            horoscopes=data.get("horoscopes", []),
+            tithi_forecast=data.get("tithiForecast", {}),
+            weekday=data.get("weekday", ""),
         )
 
 

@@ -9,7 +9,7 @@ module stays one class.
 from __future__ import annotations
 
 import json
-from typing import TYPE_CHECKING, Any, Dict, Optional
+from typing import TYPE_CHECKING, Any, Dict, List, Optional
 
 VOICE_CALL_PATH = "/api/v1/voice/call"
 VOICE_PERSONA_HEADER = "x-vedika-voice-persona"
@@ -25,10 +25,14 @@ def voice_call_body(
     voice: Optional[str] = None,
     model: Optional[str] = None,
     speed: Optional[float] = None,
+    stability: Optional[float] = None,
+    volume: Optional[float] = None,
+    variables: Optional[Dict[str, str]] = None,
+    show: Optional[List[str]] = None,
 ) -> Dict[str, Any]:
     """The JSON body of a live voice call link request: camelCase keys, unset fields left out.
 
-    The API refuses any field it does not know, so only these nine are ever sent.
+    The API refuses any field it does not know, so only these are ever sent.
     """
     fields = {
         "tier": tier,
@@ -40,6 +44,10 @@ def voice_call_body(
         "voice": voice,
         "model": model,
         "speed": speed,
+        "stability": stability,
+        "volume": volume,
+        "variables": variables,
+        "show": show,
     }
     return {name: value for name, value in fields.items() if value is not None}
 
@@ -100,6 +108,10 @@ class VoiceCallMixin:
         voice: Optional[str] = None,
         model: Optional[str] = None,
         speed: Optional[float] = None,
+        stability: Optional[float] = None,
+        volume: Optional[float] = None,
+        variables: Optional[Dict[str, str]] = None,
+        show: Optional[List[str]] = None,
     ) -> Dict[str, Any]:
         """
         Make a live voice call link.
@@ -120,12 +132,20 @@ class VoiceCallMixin:
             voice: Voice id from ``GET /api/v1/voice/voices``; it names its tier
             model: Speech model id from ``GET /api/v1/voice/models``
             speed: 0.7 to 1.2, 1 is the usual pace; only for a model that offers it
+            stability: 0 to 1, lower is livelier and higher is steadier; only for a model that
+                offers it
+            volume: 0.5 to 2, 1 is the usual loudness; only for a model that offers it
+            variables: Your own text for the ``{{name}}`` places of the agent, by name. Needs
+                ``agent``
+            show: What your app can draw beside an answer: ``"chart"``, ``"card"`` or both. The
+                AI draws one when it helps, and the browser client hands it to ``onShown``
 
         Returns:
             The link: ``url``, ``token``, ``room``, ``expiresAt`` and ``tier``. Treat the token
             as a credential and do not log it.
         """
         body = voice_call_body(
-            tier, language, conversation_id, birth, ttl_seconds, agent, voice, model, speed
+            tier, language, conversation_id, birth, ttl_seconds, agent, voice, model, speed,
+            stability, volume, variables, show,
         )
         return self._request("POST", VOICE_CALL_PATH, data=body)

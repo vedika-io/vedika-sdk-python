@@ -6,10 +6,13 @@ for made-up births. Drawings are left out and long lists are cut.
 
 import copy
 import json
+import re
+import typing
 from pathlib import Path
 
 import pytest
 
+from vedika import _vastu_types
 from vedika.client import VedikaClient
 from vedika.models import BirthDetails
 
@@ -225,3 +228,42 @@ def test_dashas(client):
     dashas = client.get_dashas(BIRTH)
     assert dashas.current_dasha == "Saturn"
     assert dashas.mahadashas[0].start_date and dashas.antardashas
+
+
+def test_tarot_card_of_the_day(client):
+    reply = client.answer("tarot-card-of-the-day")
+    card = client.tarot.card_of_the_day()
+    drawn = reply["data"]["cardOfTheDay"]
+    assert card.name == drawn["card"]["name"]
+    assert card.arcana == drawn["card"]["arcana"]
+    assert card.orientation == ("reversed" if drawn["isReversed"] else "upright")
+    assert card.meaning == drawn["meaning"]
+    assert card.keywords == drawn["card"]["keywords"]
+
+
+def test_tarot_draw(client):
+    reply = client.answer("tarot-draw")
+    reading = client.tarot.draw("three-card")
+    drawn = reply["data"]["reading"]
+    assert reading.spread == "three-card"
+    assert [c.name for c in reading.cards] == [c["card"]["name"] for c in drawn["cards"]]
+    assert [c.orientation for c in reading.cards] == [
+        "reversed" if c["isReversed"] else "upright" for c in drawn["cards"]
+    ]
+    assert reading.cards[0].meaning == drawn["cards"][0]["interpretation"]
+    assert reading.interpretation == drawn["summary"]
+
+
+def test_daily_bundle(client):
+    reply = client.answer("daily-bundle")
+    bundle = client.daily.bundle()
+    data = reply["data"]
+    assert bundle.weekday == data["weekday"]
+    assert bundle.tithi_forecast == data["tithiForecast"]
+    assert [h["sign"] for h in bundle.horoscopes] == [h["sign"] for h in data["horoscopes"]]
+
+
+def test_the_listing_help_names_the_input_sources_the_server_takes():
+    taken = set(typing.get_args(typing.get_type_hints(_vastu_types.VastuAssessmentBadgeEligibility)["inputSource"]))
+    said = set(re.findall(r'"([a-z]+(?:-[a-z]+)?)"', VedikaClient.vastu_listing_assessment.__doc__.split("ceiling")[0]))
+    assert said == taken

@@ -27,6 +27,18 @@ STATUS = {
 }
 
 
+def test_a_home_may_go_as_a_plan_in_every_call_that_judges_one():
+    from vedika import _vastu_types as shapes
+
+    home = {"rooms", "plotPolygon", "doorXY"}
+    takes = [t for name, t in vars(shapes).items() if name.startswith("Vastu") and name.endswith("Request")
+             and "plan" in getattr(t, "__optional_keys__", ())]
+    assert len(takes) == 26
+    for shape in takes:
+        assert not home & shape.__required_keys__, shape.__name__
+    assert "plans" in shapes.VastuJobsRequest.__optional_keys__
+
+
 @contextmanager
 def serve(answer):
     """Local server recording every request; `answer(method, path, index)` returns (status, body)."""
@@ -69,10 +81,10 @@ def header(request, name):
 
 
 def test_inventory_has_all_147_paths_with_right_verbs():
-    assert len(VedikaClient.VASTU_OPERATIONS) == 147
-    assert len(set(VedikaClient.VASTU_OPERATIONS)) == 147
+    assert len(VedikaClient.VASTU_OPERATIONS) == 148
+    assert len(set(VedikaClient.VASTU_OPERATIONS)) == 148
     contracts = VedikaClient.VASTU_OPERATION_CONTRACTS
-    assert len(contracts) == 147
+    assert len(contracts) == 148
     assert [contracts[k]["method"] for k in ("jobs", "jobs/{id}", "jobs/{id}/results", "jobs/{id}/cancel")] == [
         "POST", "GET", "GET", "POST"]
     assert VastuOperation.JOBS.value == "jobs"

@@ -41,6 +41,12 @@ def test_sends_the_report_and_reuses_it_by_conversation():
         client.ask_vastu_report("And then?", conversation_id="conv_1", speed="fast")
         with pytest.raises(ValueError):
             client.ask_vastu_report("No context")
+        # The home itself: its plan, or a saved home by its id. One home for one question.
+        plan = {"rooms": [{"name": "kitchen", "zone": "SW"}]}
+        client.ask_vastu_report("What first?", plan=plan)
+        client.ask_vastu_report("What first?", property_id="prop_1")
+        with pytest.raises(ValueError, match="exactly one"):
+            client.ask_vastu_report("What first?", plan=plan, property_id="prop_1")
     finally:
         server.shutdown()
 
@@ -50,4 +56,5 @@ def test_sends_the_report_and_reuses_it_by_conversation():
     assert bodies[0] == ("/api/v1/astrology/query",
                          {"question": "What first?", "vastuContext": {"report": report}})
     assert bodies[1][1] == {"question": "And then?", "conversationId": "conv_1", "speed": "fast"}
-    assert len(bodies) == 2
+    # test-change-ok: two more questions are sent, and all four are checked
+    assert [body["vastuContext"] for _, body in bodies[2:]] == [{"plan": plan}, {"propertyId": "prop_1"}]

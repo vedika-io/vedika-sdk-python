@@ -229,6 +229,7 @@ class VastuOperation(str, Enum):
     PLAN_IMPORT_IFC = "plan/import-ifc"
     PLAN_IMPORT_IMAGE = "plan/import-image"
     PLAN_IMPORT_PDF = "plan/import-pdf"
+    PLAN_INSTANT_REPORT = "plan/instant-report"
     PLAN_UPLOAD = "plan/upload"
     PLOT_EXTENSIONS_CUTS = "plot/extensions-cuts"
     PLOT_ORIENTATION = "plot/orientation"
@@ -384,6 +385,7 @@ _VASTU_OPERATION_CONTRACTS = {
     "plan/import-ifc": {"method": "POST", "requestSchema": "VastuPlanImportIfcRequest", "responseSchema": "VastuPlanImportIfcResponse", "auth": "apiKey", "errors": (400, 401, 402, 405, 415, 500, 503)},
     "plan/import-image": {"method": "POST", "requestSchema": "VastuPlanImportImageRequest", "responseSchema": "VastuPlanImportImageResponse", "auth": "apiKey", "errors": (400, 401, 402, 405, 413, 415, 422, 500, 503)},
     "plan/import-pdf": {"method": "POST", "requestSchema": "VastuPlanImportPdfRequest", "responseSchema": "VastuPlanImportPdfResponse", "auth": "apiKey", "errors": (400, 401, 402, 405, 413, 415, 422, 500, 503)},
+    "plan/instant-report": {"method": "POST", "requestSchema": "VastuPlanInstantReportRequest", "responseSchema": "VastuPlanInstantReportResponse", "auth": "apiKey", "errors": (400, 401, 402, 403, 405, 413, 415, 422, 500, 502, 503)},
     "plan/upload": {"method": "POST", "requestSchema": "VastuPlanUploadRequest", "responseSchema": "VastuPlanUploadResponse", "auth": "apiKey", "errors": (400, 401, 402, 405, 415, 500)},
     "plot/extensions-cuts": {"method": "POST", "requestSchema": "VastuPlotExtensionsCutsRequest", "responseSchema": "VastuPlotExtensionsCutsResponse", "auth": "apiKey", "errors": (400, 401, 402, 405, 415, 500)},
     "plot/orientation": {"method": "POST", "requestSchema": "VastuPlotOrientationRequest", "responseSchema": "VastuPlotOrientationResponse", "auth": "apiKey", "errors": (400, 401, 402, 405, 415, 500)},
@@ -461,11 +463,11 @@ def _vastu_job_id(job_id):
 
 
 def _is_vastu_get_path(path):
-    """True for the Vastu paths the server answers over GET."""
-    if path.startswith("reference/") or path == "direction/declination":
-        return True
-    match = _VASTU_JOB_PATH.match(path)
-    return bool(match) and match.group(2) in (None, "/results")
+    """True for the Vastu paths the server answers over GET, as the operation contracts say."""
+    job = _VASTU_JOB_PATH.match(path)
+    if job:
+        path = "jobs/{id}" + (job.group(2) or "")
+    return _VASTU_OPERATION_CONTRACTS.get(path, {}).get("method", "POST") != "POST"
 
 
 def _offset_from_datetime(dt):
@@ -535,6 +537,16 @@ class _VedikaSession(requests.Session):
     the client turns it into a ``VedikaAPIError``. No second request is made.
     """
 
+    def __init__(self):
+        super().__init__()
+        # With no auth of its own, requests reads ~/.netrc for the host and puts
+        # that login over the Authorization header this client set.
+        self.auth = self._headers_as_set
+
+    @staticmethod
+    def _headers_as_set(request):
+        return request
+
     def send(self, request, **kwargs):
         kwargs["allow_redirects"] = False
         return super().send(request, **kwargs)
@@ -553,7 +565,7 @@ def _refuse_redirect(response):
 _IDEMPOTENCY_HEADER_NAMES = ("idempotency-key", "x-idempotency-key", "x-request-id")
 _NO_IDEMPOTENCY = {"Idempotency-Key": None, "X-Idempotency-Key": None, "X-Request-Id": None}
 _RETRY_SAFE_METHODS = frozenset(["GET", "HEAD", "OPTIONS", "DELETE", "PUT"])
-_RETRYABLE_SERVER_STATUSES = frozenset([500, 502, 503, 504])
+_RETRYABLE_SERVER_STATUSES = frozenset([500, 502, 503, 504, 529])
 # A retry key that can travel in a header: visible ASCII only.
 _HEADER_KEY = re.compile(r"[\x21-\x7e]+")
 
@@ -604,16 +616,18 @@ def _error_code(body):
     code = body.get("code")
     error = body.get("error")
     if not isinstance(code, str) and isinstance(error, dict):
-        code = error.get("code")
+        code = error.get("code") or error.get("type")
     return code if isinstance(code, str) and code else None
 
 
 def _retry_after_seconds(response, body):
-    """Seconds to wait from the 429/503 body ``retryAfter`` or the Retry-After header."""
+    """Seconds to wait from the 429/503/529 body ``retryAfter`` / ``retryAfterSeconds`` or Retry-After header."""
     value = _number(body.get("retryAfter"))
     if value is None:
         error = body.get("error")
         value = _number(error.get("retryAfter")) if isinstance(error, dict) else None
+    if value is None:
+        value = _number(body.get("retryAfterSeconds"))
     if value is None:
         value = _number(response.headers.get("Retry-After"))
     return value
@@ -900,7 +914,7 @@ class VedikaClient(_QuestionMixin, VoiceCallMixin):
                 return backoff
             return wait if wait <= self.max_retry_wait else None
         if status in _RETRYABLE_SERVER_STATUSES and retry_safe:
-            wait = _number(response.headers.get("Retry-After"))
+            wait = _retry_after_seconds(response, _error_body(response)) if status == 529 else _number(response.headers.get("Retry-After"))
             return min(self.max_retry_wait, wait) if wait is not None else backoff
         return None
 
@@ -928,7 +942,8 @@ class VedikaClient(_QuestionMixin, VoiceCallMixin):
         idempotency_key: Optional[str] = None,
         files: Optional[Dict[str, Any]] = None,
         timeout: Optional[float] = None,
-    ) -> Dict[str, Any]:
+        raw: bool = False,
+    ) -> Any:
         """Make HTTP request to the API.
 
         Idempotency: every call carries an ``Idempotency-Key`` (the caller's,
@@ -945,6 +960,7 @@ class VedikaClient(_QuestionMixin, VoiceCallMixin):
         batch = path in (
             "/v2/vastu/assessments/batch", "/v2/astrology/vastu/assessments/batch",
             "/v2/vastu/jobs", "/v2/astrology/vastu/jobs",
+            "/v2/vastu/plan/instant-report", "/v2/astrology/vastu/plan/instant-report",
         )
         if (batch or idempotency_key is not None) and (
             not isinstance(idempotency_key, str) or not idempotency_key.strip()
@@ -1013,7 +1029,7 @@ class VedikaClient(_QuestionMixin, VoiceCallMixin):
 
             _refuse_redirect(response)
             if response.status_code < 400:
-                return response.json()
+                return response.content if raw else response.json()
 
             delay = self._retry_delay(response, attempt, retry_safe)
             if delay is None:
@@ -1053,6 +1069,8 @@ class VedikaClient(_QuestionMixin, VoiceCallMixin):
         report: Optional[Dict[str, Any]] = None,
         *,
         report_ref: Optional[Dict[str, str]] = None,
+        plan: Optional[Dict[str, Any]] = None,
+        property_id: Optional[str] = None,
         conversation_id: Optional[str] = None,
         language: Optional[str] = None,
         speed: Optional[str] = None,
@@ -1063,23 +1081,25 @@ class VedikaClient(_QuestionMixin, VoiceCallMixin):
         seed: Optional[int] = None,
     ) -> QuestionResponse:
         """
-        Ask a question about a Vastu report you already hold.
+        Ask a question about a Vastu report you already hold, or about a home.
 
-        Pass either ``report`` (the report body) or ``report_ref`` (an uploaded
+        Pass one of ``report`` (the report body), ``report_ref`` (an uploaded
         report PDF: ``{"type": "upload", "id": upload["uploadId"]}`` from
-        ``upload_vastu_report``), never both.
+        ``upload_vastu_report``), ``plan`` (the home itself, as the ``plan`` a
+        Vastu call returned; it is checked before the answer) or
+        ``property_id`` (a home you saved, with its plan in ``data.plan``).
 
         Pass the body returned by plan/analyze, plan/report, plan/generate,
         audit or score endpoints (up to 64 KB; drop ``svg``). Birth details are
         not needed. On a follow-up, pass ``conversation_id`` and omit
         ``report``; the conversation's saved report is reused.
 
-        ``speed`` is "standard" (default), "fast", "eco" or "pro-ultra". The
-        answer-length controls are the same as on ``ask_question``: ``version``
-        ("2.5" or "2"; standard speed only), ``detail`` ("brief", "standard" or
-        "detailed"), ``max_tokens`` (sent as ``maxTokens``), ``stop`` (one string
-        or a list of 1 to 4) and ``seed``. Each is sent only when you set it; the
-        API refuses an unsupported control before billing.
+        The answer-length controls are the same as on ``ask_question``:
+        ``detail`` ("brief", "standard" or "detailed"), ``max_tokens`` (sent as
+        ``maxTokens``) and ``stop`` (one string or a list, 8,192 bytes together). Leave
+        ``speed``, ``version`` and ``seed`` out: they belong to levels that are
+        retired. Each is sent only when you set it; the API refuses an
+        unsupported control before billing.
 
         Returns:
             QuestionResponse whose ``vastu_context`` lists the report rows the
@@ -1091,8 +1111,9 @@ class VedikaClient(_QuestionMixin, VoiceCallMixin):
             >>> client.ask_vastu_report("And the kitchen?",
             ...                         conversation_id=first.conversation_id)
         """
-        if report is not None and report_ref is not None:
-            raise ValueError("ask_vastu_report takes exactly one of report or report_ref, not both")
+        about = [given for given in (report, report_ref, plan, property_id) if given is not None]
+        if len(about) > 1:
+            raise ValueError("ask_vastu_report takes exactly one of report, report_ref, plan or property_id")
         if report_ref is not None and not (
             isinstance(report_ref, Mapping)
             and report_ref.get("type") == "upload"
@@ -1100,8 +1121,10 @@ class VedikaClient(_QuestionMixin, VoiceCallMixin):
             and _VASTU_UPLOAD_ID.match(report_ref["id"])
         ):
             raise ValueError('report_ref must be {"type": "upload", "id": "vup_..."} from upload_vastu_report')
-        if report is None and report_ref is None and not conversation_id:
-            raise ValueError("ask_vastu_report needs a report, a report_ref or a conversation_id that already holds one")
+        if not about and not conversation_id:
+            raise ValueError(
+                "ask_vastu_report needs a report, a report_ref, a plan, a property_id or a conversation_id that already holds one"
+            )
         data: Dict[str, Any] = {"question": question}
         if language or self.language:
             data["language"] = language or self.language
@@ -1109,6 +1132,10 @@ class VedikaClient(_QuestionMixin, VoiceCallMixin):
             data["vastuContext"] = {"report": report}
         if report_ref is not None:
             data["vastuContext"] = {"reportRef": {"type": report_ref["type"], "id": report_ref["id"]}}
+        if plan is not None:
+            data["vastuContext"] = {"plan": plan}
+        if property_id is not None:
+            data["vastuContext"] = {"propertyId": property_id}
         if conversation_id is not None:
             data["conversationId"] = conversation_id
         data.update(_generation_controls(speed, version, detail, max_tokens, stop, seed))
@@ -1301,7 +1328,7 @@ class VedikaClient(_QuestionMixin, VoiceCallMixin):
         """
         data = {
             "name": name,
-            "birthDate": birth_date
+            "dateOfBirth": birth_date
         }
 
         result = _v2_payload(self._request("POST", "/v2/astrology/numerology/complete", data=data))
@@ -1322,10 +1349,19 @@ class VedikaClient(_QuestionMixin, VoiceCallMixin):
     def vastu_plan_import_pdf(self, params: _shapes.VastuPlanImportPdfRequest, *, idempotency_key: Optional[str] = None) -> _shapes.VastuPlanImportPdfResponse:
         return cast("VastuPlanImportPdfResponse", self.vastu("plan/import-pdf", dict(params), idempotency_key=idempotency_key))
 
+    def vastu_plan_instant_report(self, params: _shapes.VastuPlanInstantReportRequest, *, idempotency_key: str) -> _shapes.VastuPlanInstantReportResponse:
+        """A plan file in, the finished Vastu report out.
+
+        The reading and the report are each charged at their own price. Keep ``idempotency_key``
+        with the request: sent again with the same key, it returns the same result without a
+        second charge. Give the client a ``timeout`` of at least 120 seconds.
+        """
+        return cast("VastuPlanInstantReportResponse", self.vastu("plan/instant-report", dict(params), idempotency_key=idempotency_key))
+
     def vastu(self, op: str, params: Dict[str, Any], *, idempotency_key: Optional[str] = None) -> Dict[str, Any]:
         """Any Vastu operation by its path suffix under `/v2/astrology/vastu/`.
 
-        Generic escape hatch for the long tail of the 82-operation surface.
+        Generic escape hatch for the long tail of the 149 operations.
         Vastu takes a BUILDING (plot polygon, rooms, compass zone), never a
         birth chart.
 
@@ -1343,11 +1379,8 @@ class VedikaClient(_QuestionMixin, VoiceCallMixin):
             if not job:
                 raise ValueError("Job paths are jobs/{job_id}, jobs/{job_id}/results and jobs/{job_id}/cancel")
             _vastu_job_id(job.group(1))
-        # reference/* tables (11, incl. gate-obstructions) are GET-only
-        # (POST -> 405); direction/declination is a GET+POST dual whose
-        # verified path is GET-with-query; jobs/{id} and jobs/{id}/results are
-        # GET. Everything else is POST. Matches the public API's GET and
-        # dual routes and its job routes.
+        # The method comes from the operation contracts: GET routes (and the one
+        # that takes both) go as GET with a query, everything else as POST.
         if _is_vastu_get_path(path):
             return self._request(
                 "GET", f"/v2/astrology/vastu/{_path_segment('op', path, route=True)}", params=params, idempotency_key=idempotency_key
@@ -2155,11 +2188,11 @@ class VedikaClient(_QuestionMixin, VoiceCallMixin):
         ``ar/scan-quality`` into one buyer-facing verdict with a badge.
 
         Args:
-            params: Must include ``inputSource`` ("seller-typed" |
-                "plan-derived" | "ar-measured") -- it decides the badge and
+            params: Must include ``inputSource`` ("seller-supplied" |
+                "plan-derived" | "measured") -- it decides the badge and
                 confidence ceiling and is never inferred. Only
-                "plan-derived" and "ar-measured" listings can ever carry an
-                assessed badge; "seller-typed" input is scored but never
+                "plan-derived" and "measured" listings can ever carry an
+                assessed badge; "seller-supplied" input is scored but never
                 badge-eligible. Also takes ``rooms``, ``plot``, etc. like
                 ``vastu_audit``.
 
@@ -2422,10 +2455,11 @@ class VedikaClient(_QuestionMixin, VoiceCallMixin):
         """Get numerology via V2 endpoint.
 
         Args:
-            type: complete, life-path, destiny, personality, soul-urge, personal-year, or compatibility
-            name: Full name (required for destiny/personality/soul-urge/complete)
-            birth_date: YYYY-MM-DD (required for life-path/personal-year/complete)
-            system: pythagorean or chaldean (default pythagorean)
+            type: complete, life-path, destiny, personality, soul-urge, personal-year, chaldean/name or
+                chaldean/life-path
+            name: Full name (required for destiny/personality/soul-urge/complete/chaldean/name)
+            birth_date: YYYY-MM-DD (required for life-path/personal-year/complete/chaldean/life-path)
+            system: pythagorean, the only value these take. The Chaldean numbers are types of their own.
             year: For personal-year calculation
         """
         data = {}
@@ -2879,7 +2913,7 @@ class VedikaClient(_QuestionMixin, VoiceCallMixin):
         def card_of_the_day(self) -> TarotCard:
             """Get a single card of the day."""
             _r = _v2_payload(self._c._request("GET", "/v2/tarot/card-of-the-day"))
-            _o = TarotCard.from_dict(_r)
+            _o = TarotCard.from_dict(_r.get("cardOfTheDay") or _r)
             try: _o.raw = _r
             except Exception: pass
             return _o
@@ -3040,8 +3074,8 @@ class VedikaClient(_QuestionMixin, VoiceCallMixin):
             """Unified match analysis (Vedic + KP combined).
 
             Args:
-                person1: dict with datetime, latitude, longitude, timezone
-                person2: dict with datetime, latitude, longitude, timezone
+                person1: the groom, scored as the man: dict with datetime, latitude, longitude, timezone
+                person2: the bride, scored as the woman: dict with datetime, latitude, longitude, timezone
             """
             # Server-version tolerance (3.0.6): unwrap the v2 envelope like every other
             # v2 domain (this path previously parsed the raw envelope, which on an
@@ -3050,7 +3084,7 @@ class VedikaClient(_QuestionMixin, VoiceCallMixin):
             # TOTAL may differ by engine (value divergence, not shape); kootas /
             # doshaAnalysis are passthrough dicts so any server version parses cleanly.
             _r = _v2_payload(self._c._request("POST", "/v2/matrimony/unified-match",
-                                              data={"person1": person1, "person2": person2}))
+                                              data={"male": person1, "female": person2}))
             _o = MatchResult.from_dict(_r)
             _o.raw = _r
             return _o
@@ -3063,7 +3097,7 @@ class VedikaClient(_QuestionMixin, VoiceCallMixin):
                 person2: dict with datetime, latitude, longitude, timezone
             """
             _r = _v2_list(self._c._request("POST", "/v2/matrimony/dosha-cancellation",
-                                           data={"person1": person1, "person2": person2}))
+                                           data={"male": person1, "female": person2}))
             _o = DoshaMatchResult.from_dict(_r)
             _o.raw = _r
             return _o
@@ -3113,7 +3147,7 @@ class VedikaClient(_QuestionMixin, VoiceCallMixin):
             self._c = client
 
         def bundle(self) -> DailyBundle:
-            """Get comprehensive daily bundle (horoscope + panchang + tarot + mantra)."""
+            """Get the daily bundle: horoscopes, panchang and the tithi forecast."""
             _r = _v2_payload(self._c._request("GET", "/v2/daily/bundle"))
             _o = DailyBundle.from_dict(_r)
             try: _o.raw = _r

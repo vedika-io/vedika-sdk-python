@@ -361,3 +361,71 @@ def test_version_is_the_same_everywhere():
     assert setup_version == vedika.__version__ == changelog_version
     client = VedikaClient(api_key="vk_test_x")
     assert client.session.headers["User-Agent"] == f"vedika-python-sdk/{setup_version}"
+
+
+# ---- OpenAPI 529, nested ModelError/Error, and canonical wire payloads ------------
+
+def test_529_model_error_retries_when_retry_safe_and_extracts_error_type(sleeps):
+    body = {"type": "error", "error": {"type": "overloaded_error", "message": "The model is busy"}}
+
+    def answer(index, request):
+        if index == 0:
+            return (529, body, {"Retry-After": "2"})
+        return (200, OK)
+
+    with serve(answer) as (seen, client):
+        result = client(max_retries=2).request("GET", "/v1/models")
+    assert result == OK
+    assert len(seen) == 2
+    assert sleeps == [2.0]
+
+    with serve(lambda i, r: (529, body)) as (seen_exhausted, client):
+        with pytest.raises(VedikaAPIError) as error:
+            client(max_retries=0).request("POST", "/v1/messages", json={})
+    assert len(seen_exhausted) == 1
+    assert error.value.status_code == 529
+    assert error.value.code == "overloaded_error"
+    assert error.value.message == "The model is busy"
+
+
+def test_nested_error_and_retry_after_seconds_are_parsed(sleeps):
+    daily_body = {
+        "success": False,
+        "error": {"code": "DAILY_LIMIT_EXCEEDED", "message": "Daily cap reached"},
+        "retryAfterSeconds": 45,
+    }
+    with serve(lambda i, r: (429, daily_body)) as (seen, client):
+        with pytest.raises(DailyLimitError) as error:
+            client(max_retries=3).get_panchang()
+    assert len(seen) == 1 and sleeps == []
+    assert error.value.code == "DAILY_LIMIT_EXCEEDED"
+    assert error.value.message == "Daily cap reached"
+    assert error.value.retry_after == 45
+
+    def retry_answer(index, request):
+        if index == 0:
+            return (
+                429,
+                {
+                    "type": "error",
+                    "error": {"type": "rate_limit_error", "message": "Slow down"},
+                    "retryAfterSeconds": 3,
+                },
+            )
+        return (200, OK)
+
+    with serve(retry_answer) as (seen_retry, client):
+        client(max_retries=2).get_panchang()
+    assert len(seen_retry) == 2
+    assert sleeps == [3.0]
+
+
+def test_numerology_and_matrimony_send_openapi_required_fields():
+    with serve(lambda i, r: (200, OK)) as (seen, client):
+        c = client()
+        c.get_numerology("Asha Rao", "1990-06-15")
+        c.matrimony.unified_match(BIRTH, BIRTH)
+        c.matrimony.dosha_cancellation(BIRTH, BIRTH)
+    assert seen[0]["body"] == {"name": "Asha Rao", "dateOfBirth": "1990-06-15"}
+    assert seen[1]["body"] == {"male": BIRTH, "female": BIRTH}
+    assert seen[2]["body"] == {"male": BIRTH, "female": BIRTH}
