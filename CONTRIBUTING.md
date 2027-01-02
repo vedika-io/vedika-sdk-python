@@ -81,9 +81,9 @@ pre-commit install
 vedika-sdk-python/
 ├── vedika/              # Main package
 │   ├── __init__.py      # Package exports
-│   ├── client.py        # VedikaClient class
-│   ├── _vastu_types.py  # Generated Vastu request/response TypedDicts (loaded on first use)
-│   ├── models.py        # Data models
+│   ├── client.py        # VedikaClient class (its calls are in _client/, one file per subject)
+│   ├── _vastu_types/    # Vastu request/response TypedDicts, one file per subject (loaded on first use)
+│   ├── models.py        # Data models (their code is in _models/, one file per subject)
 │   └── exceptions.py    # Custom exceptions
 ├── tests/               # Test suite
 ├── examples/            # Example scripts
@@ -203,10 +203,10 @@ pytest
 pytest --cov=vedika --cov-report=html
 
 # Run specific test file
-pytest tests/test_client.py
+pytest tests/test_reading_replies.py
 
 # Run specific test
-pytest tests/test_client.py::test_ask_question
+pytest tests/test_reading_replies.py::test_birth_chart
 ```
 
 ### Writing Tests
@@ -231,9 +231,11 @@ def test_client_requires_api_key():
         VedikaClient(api_key=None)
 
 
-def test_ask_question_success(mock_api_response):
+def test_ask_question_success(monkeypatch):
     """Test successful question query."""
-    client = VedikaClient(api_key="vk_test_key")
+    client = VedikaClient(api_key="local-test-only")
+    # No call leaves the machine: the answer comes from here.
+    monkeypatch.setattr(client, "_request", lambda *_, **__: {"success": True, "response": "A steady month."})
     response = client.ask_question(
         question="Test question",
         birth_details={
@@ -243,8 +245,7 @@ def test_ask_question_success(mock_api_response):
         }
     )
 
-    assert response.answer is not None
-    assert response.confidence > 0
+    assert response.answer == "A steady month."
 ```
 
 ## Documentation

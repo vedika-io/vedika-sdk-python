@@ -4,7 +4,7 @@ import socketserver
 
 import pytest
 
-import vedika.client as client_module
+import vedika._client.transport as transport
 
 # The tests' local servers: `shutdown()` waits for `serve_forever` to look up, by default every half
 # second, so every test with a server ended with that wait.
@@ -36,5 +36,5 @@ def quick_server_stop():
 def sleeps(monkeypatch):
     """The waits `VedikaClient` asked for, in order. Nothing actually sleeps."""
     fake = _FakeTime()
-    monkeypatch.setattr(client_module, "time", fake)
+    monkeypatch.setattr(transport, "time", fake)
     return fake.sleeps

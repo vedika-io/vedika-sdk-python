@@ -177,7 +177,7 @@ pip install --upgrade vedika-sdk requests
 ### Data Privacy
 
 - **Birth details are sensitive**: Treat birth information (date, time, location) as PII
-- **No data retention**: Vedika API does not store queries unless explicitly enabled
+- **Questions are stored**: the API keeps questions, answers and the birth details in them, and uses them to train our own models by default. An owner or admin of the account can turn training off in the dashboard, under Settings, Privacy. Accounts with a signed zero-retention agreement are different. Read the [privacy policy](https://vedika.io/privacy) before you send other people's details
 - **GDPR compliant**: The API is GDPR compliant for EU users
 
 ### API Key Scopes
@@ -192,14 +192,7 @@ pip install --upgrade vedika-sdk requests
 
 - **TLS 1.2+**: All API requests use TLS 1.2 or higher
 - **Certificate validation**: The SDK validates SSL certificates
-- **No proxy support**: Direct connections only for security
-
-## Security Audit History
-
-| Date       | Type          | Findings | Status   |
-|------------|---------------|----------|----------|
-| 2025-10-15 | Code Review   | None     | Passed   |
-| 2025-10-01 | Dependency    | None     | Passed   |
+- **Proxy**: the SDK uses the proxy named in the environment (`HTTPS_PROXY`), and honours `NO_PROXY`. A call to a loopback address never goes through it
 
 ## Contact
 
@@ -211,4 +204,4 @@ For security concerns or questions:
 
 ---
 
-**Last updated**: November 2025
+**Last updated**: January 2027

@@ -9,7 +9,9 @@ module stays one class.
 from __future__ import annotations
 
 import json
-from typing import TYPE_CHECKING, Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional
+
+from ._client.transport import _ClientBase
 
 VOICE_CALL_PATH = "/api/v1/voice/call"
 VOICE_PERSONA_HEADER = "x-vedika-voice-persona"
@@ -52,6 +54,48 @@ def voice_call_body(
     return {name: value for name, value in fields.items() if value is not None}
 
 
+def voice_agent_body(
+    identity: str,
+    name: Optional[str] = None,
+    tone_directives: Optional[List[str]] = None,
+    voice: Optional[str] = None,
+    model: Optional[str] = None,
+    speed: Optional[float] = None,
+    stability: Optional[float] = None,
+    volume: Optional[float] = None,
+    first_words: Optional[str] = None,
+    finish_first_words: Optional[bool] = None,
+    patient: Optional[bool] = None,
+    hang_up_after_seconds: Optional[int] = None,
+    pronunciations: Optional[List[Any]] = None,
+    variables: Optional[Dict[str, str]] = None,
+    enabled: Optional[bool] = None,
+    max_call_seconds: Optional[int] = None,
+    finish_answers: Optional[bool] = None,
+) -> Dict[str, Any]:
+    """The JSON body of a saved agent: camelCase keys, unset settings left out."""
+    fields = {
+        "identity": identity,
+        "name": name,
+        "toneDirectives": tone_directives,
+        "voice": voice,
+        "model": model,
+        "speed": speed,
+        "stability": stability,
+        "volume": volume,
+        "firstWords": first_words,
+        "finishFirstWords": finish_first_words,
+        "patient": patient,
+        "hangUpAfterSeconds": hang_up_after_seconds,
+        "pronunciations": pronunciations,
+        "variables": variables,
+        "enabled": enabled,
+        "maxCallSeconds": max_call_seconds,
+        "finishAnswers": finish_answers,
+    }
+    return {key: value for key, value in fields.items() if value is not None}
+
+
 def voice_form_data(
     tier: Optional[str] = None,
     birth_details: Optional[Dict[str, Any]] = None,
@@ -88,14 +132,8 @@ def voice_headers(persona: Optional[str] = None) -> Dict[str, Any]:
     return headers
 
 
-class VoiceCallMixin:
+class VoiceCallMixin(_ClientBase):
     """The live voice call link method of ``VedikaClient``."""
-
-    if TYPE_CHECKING:
-
-        def _request(
-            self, method: str, endpoint: str, data: Optional[Dict[str, Any]] = None
-        ) -> Dict[str, Any]: ...
 
     def create_voice_call(
         self,

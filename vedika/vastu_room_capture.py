@@ -10,17 +10,11 @@ refused, and a merge never goes out without the caller's retained idempotency ke
 from __future__ import annotations
 
 import re
-from typing import TYPE_CHECKING, Any, Mapping, Optional, cast
+from typing import Any, Mapping, Optional, cast
 
-from .client import VastuOperation
+from ._client.vastu_contracts import VastuOperation
+from ._lazy_shapes import _shapes
 from .exceptions import ValidationError
-
-if TYPE_CHECKING:
-    from . import _vastu_types as _shapes
-else:
-    # At run time `_shapes.VastuX` builds the generated shapes when it is first read, so they do not
-    # load when `import vedika` runs, and typing.get_type_hints on these helpers still gets the classes.
-    from .client import _shapes
 
 ROOM_CAPTURE_SCHEMA = "vedika.roomCapture/1"
 _KEY_RE = re.compile(r"^[\x21-\x7e]{1,256}$")

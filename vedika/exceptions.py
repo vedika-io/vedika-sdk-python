@@ -260,7 +260,7 @@ class TimeoutError(VedikaAPIError):
         >>> # Increase timeout for complex queries
         >>> client = VedikaClient(
         ...     api_key="vk_live_...",
-        ...     timeout=120  # 2 minutes
+        ...     timeout=660  # 11 minutes
         ... )
         >>>
         >>> try:

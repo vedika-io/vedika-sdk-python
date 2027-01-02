@@ -11,6 +11,7 @@ from typing import Any, Dict, Iterator, List, Optional, Union
 import requests
 
 from ._answer_tools import answer_tool_fields, run_tool_calls
+from ._client.transport import _ClientBase
 from ._question_files import encode_question_files
 from ._sse import iter_sse_data, iter_sse_events
 from ._stream import QuestionStream, ask_user_reply_text, guard_stream, read_response_meta
@@ -53,7 +54,7 @@ def _question_body(question, birth_details, language, *, images=None, attachment
     return data
 
 
-class _QuestionMixin:
+class _QuestionMixin(_ClientBase):
     """The question methods of ``VedikaClient``."""
 
     def ask_question(

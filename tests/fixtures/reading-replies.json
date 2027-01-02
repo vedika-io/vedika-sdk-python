@@ -646,13 +646,13 @@
        "Financial decisions"
       ],
       "choghadiya": {
-       "bestFor": "Surgical procedures, competitive activities, and confronting challenges",
+       "bestFor": "Competitive activities and confronting challenges",
        "element": "Fire",
        "id": 6,
        "lord": "Mars",
        "meaning": "Disease - Mars-ruled period",
        "name": "Rog",
-       "summary": "Rog Choghadiya is governed by Mars and carries aggressive, fiery energy. While generally inauspicious, this period can be used for activities requiring courage, aggression, or dealing with long-standing health issues. Avoid starting new ventures.",
+       "summary": "Rog Choghadiya is governed by Mars and carries aggressive, fiery energy. While generally inauspicious, this period can be used for activities requiring courage or aggression. Avoid starting new ventures.",
        "vpiType": "bad"
       },
       "duration": 77.51875,
@@ -661,7 +661,6 @@
       "id": 3,
       "isDay": true,
       "recommendations": [
-       "Medical treatments for chronic diseases",
        "Activities requiring aggression",
        "Defeating enemies"
       ],
@@ -1008,13 +1007,13 @@
        "Financial decisions"
       ],
       "choghadiya": {
-       "bestFor": "Surgical procedures, competitive activities, and confronting challenges",
+       "bestFor": "Competitive activities and confronting challenges",
        "element": "Fire",
        "id": 6,
        "lord": "Mars",
        "meaning": "Disease - Mars-ruled period",
        "name": "Rog",
-       "summary": "Rog Choghadiya is governed by Mars and carries aggressive, fiery energy. While generally inauspicious, this period can be used for activities requiring courage, aggression, or dealing with long-standing health issues. Avoid starting new ventures.",
+       "summary": "Rog Choghadiya is governed by Mars and carries aggressive, fiery energy. While generally inauspicious, this period can be used for activities requiring courage or aggression. Avoid starting new ventures.",
        "vpiType": "bad"
       },
       "duration": 102.52916666666667,
@@ -1023,7 +1022,6 @@
       "id": 6,
       "isDay": false,
       "recommendations": [
-       "Medical treatments for chronic diseases",
        "Activities requiring aggression",
        "Defeating enemies"
       ],
@@ -4172,6 +4170,53 @@
     "summary": "Ashtami tithi runs until 12:33 on 31 December 2026, then Navami begins. Ashtami is powerfu"
    },
    "weekday": "Wednesday"
+  }
+ },
+ "dasha_current_all": {
+  "success": true,
+  "data": {
+   "ashtottari": {
+    "endDate": "2030-11-09",
+    "lord": "Venus",
+    "planet": "Venus",
+    "startDate": "2009-11-09",
+    "vedicName": "Shukra"
+   },
+   "vimshottari": {
+    "antarDasha": {
+     "endDate": "2028-06-29",
+     "lord": "Jupiter",
+     "planet": "Jupiter",
+     "startDate": "2025-12-17"
+    },
+    "endDate": "2028-06-29",
+    "end_date": "2028-06-29",
+    "lord": "Saturn",
+    "planet": "Saturn",
+    "pratyantarDasha": {
+     "endDate": "2027-01-22",
+     "lord": "Mercury",
+     "planet": "Mercury",
+     "startDate": "2026-09-12"
+    },
+    "startDate": "2009-06-29",
+    "start_date": "2009-06-29",
+    "vedic_name": "Shani"
+   },
+   "yogini": {
+    "durationYears": 4.0,
+    "endDate": "2030-12-17",
+    "lord": "Mars",
+    "percentComplete": 1.09,
+    "ruler": "Mars",
+    "startDate": "2026-12-17",
+    "yogini": "Bhramari"
+   }
+  },
+  "meta": {
+   "source": "vedika-ephemeris",
+   "engine": "vedika-intelligence",
+   "version": "2.1.0"
   }
  }
 }
