@@ -1,6 +1,32 @@
 # Changelog
 
-## [Unreleased]
+## [4.5.0] - 2027-01-02
+
+### Added
+
+- An agent that says everything to the end, for a noisy place or a loudspeaker (`finish_answers`).
+- Past calls: list them with their filters, read one with its words and delete one (`list_voice_calls`, `get_voice_call`, `delete_voice_call`).
+- Saved voice agents: list, read, create, change and delete them (`list_voice_agents`, `get_voice_agent`, `create_voice_agent`, `update_voice_agent`, `delete_voice_agent`).
+- The voices and speech models a call can speak with (`list_voices`, `list_voice_models`).
+- Set a voice agent up from code: its documents (`add_voice_agent_document` and the calls beside it), your own system (`set_voice_agent_tools`) and your own AI (`set_voice_agent_own_ai`).
+- The longest call of an agent (`max_call_seconds`) and the limits of its website button (`set_voice_agent_website_limits`).
+- `VastuOperation.PLOT_AYADI`: for a length and a width, the old sums a builder asks for (gain, loss, star, sign, weekday and lunar day), what each says, and the nearest sizes that hold every rule it can judge.
+- What the charge of a past call is made of: the answers, hearing the caller and the voice (`chargedParts`).
+
+### Changed
+
+- A call waits up to 11 minutes for its answer by default (it was 2), because an answer that is not streamed can take several minutes at high `effort`. Set `timeout` to wait less.
+- Saving a new voice agent or document carries no retry key and is not sent again after a timeout or a server error.
+- The client, the Vastu shapes and the reply models are kept in smaller files, one per subject. Every import you use today keeps working.
+
+### Deprecated
+
+- `include_daily_context` on a voice question. The server reads the field and nothing uses it: the AI agent that answers looks up today's panchang itself when a question needs it. It is still accepted and sent.
+
+### Fixed
+
+- The README's samples for Chinese astrology, I Ching, Human Design, mantras, deities, dashas and health print fields the replies have. They printed empty values.
+- `SECURITY.md` says what the API stores, and that the SDK uses the proxy named in the environment.
 
 ## [4.4.0] - 2026-12-30
 
@@ -261,7 +287,6 @@
 ### Fixed
 - Redirects are no longer followed. A 307 or 308 used to resend the private request body and the retained `Idempotency-Key` to the redirect target (only the auth headers were stripped). Every request path (ordinary, streaming and voice) now refuses any 3xx with `VedikaAPIError` and sends no second request, matching the Android and Swift SDKs.
 
-
 ## [3.0.11] - 2026-09-24
 
 ### Fixed
@@ -297,7 +322,6 @@ This is the first PyPI release since 3.0.5. It includes everything listed for 3.
 - **Compatibility change:** Python 3.10 or later is now required so the SDK can use urllib3 2.7.0 or later, which includes current redirect and decompression fixes. Requests 2.33.0 or later includes credential and archive-helper fixes. Python 3.8 and 3.9 are no longer supported. Both HTTP dependencies are capped below 3.0 pending major-version compatibility testing.
 - Package preparation scripts build local artifacts without changing Git or publishing.
 - **Behaviour change (Vastu API, 2026-09-17):** score `verdict` strings now describe agreement with the scored placement rules instead of giving building advice. The top-level `verified` field is now `false` on `room/*`, `placement/borewell`, `placement/well`, placement and specialized results when the guidance is later convention; use `placementVerified` and the per-field source labels for verse-backed parts. `reference/mandala/9-zone` labels every row `convention`, and remedies carry `remedyClassification` and `remedySource`. If your code shows `verdict` text or checks `verified`, review it for this change.
-
 
 All notable changes to the Vedika Python SDK will be documented in this file.
 

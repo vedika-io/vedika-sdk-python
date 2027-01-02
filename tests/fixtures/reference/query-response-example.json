@@ -26,9 +26,14 @@
     "served": "live"
   },
   "birthChart": {
-    "ascendant": "Cancer",
+    "ascendant": {
+      "sign": "Cancer",
+      "degree": 2.4
+    },
     "moonSign": "Sagittarius",
-    "sunSign": "Taurus"
+    "sunSign": "Taurus",
+    "nakshatra": "Uttara Ashadha",
+    "tithi": "Krishna Panchami"
   },
   "followUps": [
     "Which months this year are most favourable for a job change?",

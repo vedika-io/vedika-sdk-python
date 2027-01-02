@@ -1,7 +1,7 @@
 """vedika/client.py held about a thousand generated Vastu TypedDict classes, built on every import.
 
 Building them took a large share of `import vedika`. The shapes now live in
-vedika/_vastu_types.py and are loaded on first use. These tests pin what must not change:
+the package vedika/_vastu_types and are loaded on first use. These tests pin what must not change:
 the module's public surface, the import path of every shape, and the type hints of every method.
 """
 import subprocess
@@ -12,6 +12,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 GOLDEN = (ROOT / "tests" / "fixtures" / "client_module_names.txt").read_text().split()
+CLIENT_FILES = [ROOT / "vedika" / "client.py", ROOT / "vedika" / "vastu_room_capture.py", *sorted((ROOT / "vedika" / "_client").glob("*.py"))]
 SHAPES = [n for n in GOLDEN if n.lstrip("_").startswith("Vastu") and n != "VastuOperation"]
 
 
@@ -32,15 +33,27 @@ def test_dir_of_vedika_client_is_identical_to_the_pre_split_module():
 def test_importing_vedika_does_not_build_the_generated_shapes():
     out = _python(
         "import sys, vedika, vedika.client as c\n"
-        "built = sorted(n for n in vars(c) if n.lstrip('_').startswith('Vastu') and n != 'VastuOperation')\n"
+        "built = sorted(n for n in set(vars(c)) - c._PLUMBING if n.lstrip('_').startswith('Vastu') and n != 'VastuOperation')\n"
         "print(len(built), 'vedika._vastu_types' in sys.modules)"
     )
     assert out == "0 False"
 
 
-def test_client_module_holds_the_client_not_the_generated_shapes():
-    lines = (ROOT / "vedika" / "client.py").read_text().count("\n")
-    assert lines < 3500, f"vedika/client.py is {lines} lines; generated shapes belong in _vastu_types.py"
+def test_the_client_stands_in_one_file_per_subject():
+    # The generated shapes are in _vastu_types; the calls of the client are in _client.
+    lines = {f.name: f.read_text().count("\n") for f in CLIENT_FILES}
+    assert len(lines) > 10, lines
+    assert {name: n for name, n in lines.items() if n > 600} == {}
+
+
+def test_every_family_object_opens():
+    from vedika import VedikaClient
+
+    client = VedikaClient(api_key="vk_test_x")
+    families = [n for k in VedikaClient.__mro__ for n, v in vars(k).items() if isinstance(v, property)]
+    assert len(families) >= 12, families
+    assert all(getattr(client, name)._c is client for name in families)
+    assert client.chinese.feng_shui._c is client
 
 
 def test_every_shape_resolves_to_the_object_in_the_types_module():
@@ -102,13 +115,14 @@ _FRESH = (
 def test_type_hints_of_every_client_method_resolve_in_a_fresh_process_with_no_namespace():
     out = _python(
         _FRESH
-        + "fns = [f for f in vars(c.VedikaClient).values() if callable(f) and not isinstance(f, type)]\n"
+        + "own = [k for k in c.VedikaClient.__mro__ if k is not object]\n"
+        "fns = [f for k in own for f in vars(k).values() if callable(f) and not isinstance(f, type)]\n"
         "hinted = [typing.get_type_hints(f) for f in fns]\n"
         "get = typing.get_type_hints(c.VedikaClient.vastu_properties_collaboration_get)\n"
         "assert get['params'] is c.VastuPropertiesCollaborationGetRequest, get\n"
         "assert get['return'] is c.VastuPropertiesCollaborationGetResponse, get\n"
         "def shaped(hints):\n"
-        "    return any(getattr(v, '__module__', '') == 'vedika._vastu_types' for v in hints.values())\n"
+        "    return any(getattr(v, '__module__', '').startswith('vedika._vastu_types.') for v in hints.values())\n"
         "print(len(fns), sum(1 for h in hinted if shaped(h)))"
     )
     # Every method resolved (no exception above); this checks the loop really covered the Vastu methods.
@@ -159,15 +173,37 @@ def test_type_hints_of_every_shape_resolve_in_a_fresh_process_with_no_namespace(
     assert out == "True"
 
 
-def test_the_sync_script_region_markers_live_in_the_types_module():
-    text = (ROOT / "vedika" / "_vastu_types.py").read_text()
-    for marker in (
-        "# BEGIN GENERATED VASTU RESPONSE DATA",
-        "class VastuArScanQualityData",
-        "class VastuBilling",
-    ):
-        assert marker in text, marker
-    assert "from .client" not in text and "import client" not in text
+def test_the_sync_script_region_marker_lives_in_its_own_file_and_no_shape_file_reads_the_client():
+    folder = ROOT / "vedika" / "_vastu_types"
+    data = (folder / "response_data.py").read_text()
+    for marker in ("# BEGIN GENERATED VASTU RESPONSE DATA", "class VastuArScanQualityData"):
+        assert marker in data, marker
+    files = sorted(folder.glob("*.py"))
+    assert len(files) > 5, files
+    for file in files:
+        text = file.read_text()
+        assert "from .client" not in text and "from ..client" not in text and "import client" not in text, file.name
+
+
+def test_every_shape_file_is_on_the_list_the_package_exports():
+    out = _python(
+        "import pkgutil\n"
+        "from vedika import _vastu_types as t\n"
+        "listed = sorted(f.__name__.rsplit('.', 1)[1] for f in t._FILES)\n"
+        "print(listed == sorted(m.name for m in pkgutil.iter_modules(t.__path__)))"
+    )
+    assert out == "True"
+
+
+def test_the_models_module_lists_every_model_it_hands_on():
+    out = _python(
+        "import vedika.models as m\n"
+        "from vedika._models import charts, questions, results\n"
+        "own = {n for f in (charts, questions, results) for n, v in vars(f).items()\n"
+        "       if not n.startswith('_') and getattr(v, '__module__', '') == f.__name__}\n"
+        "print(len(own), own ^ set(m.__all__), [n for n in m.__all__ if not hasattr(m, n)])"
+    )
+    assert out == "41 set() []"
 
 
 def test_a_cast_in_the_client_never_needs_a_lazy_shape_at_call_time():
@@ -175,8 +211,9 @@ def test_a_cast_in_the_client_never_needs_a_lazy_shape_at_call_time():
     # a global lookup inside a function, so every cast target must be a string.
     import re
 
-    source = (ROOT / "vedika" / "client.py").read_text()
-    loose = re.findall(r"cast\(\s*(?:Mapping\[str, )?(Vastu\w+)", source)
+    source = "\n".join(f.read_text() for f in CLIENT_FILES)
+    assert 'cast("_shapes.Vastu' in source
+    loose = re.findall(r"cast\(\s*(?:Mapping\[str, )?((?:_shapes\.)?Vastu\w+)", source)
     assert loose == []
 
 
@@ -200,16 +237,16 @@ def test_every_annotation_names_a_shape_through_the_lazy_handle():
     import io
     import tokenize
 
-    shapes = set(SHAPES)
-    for module in ("client.py", "vastu_room_capture.py"):
-        source = (ROOT / "vedika" / module).read_text(encoding="utf-8")
+    shapes = set(SHAPES) - {"VastuJsonValue"}  # defined without the shapes, in _lazy_shapes.py
+    for module in CLIENT_FILES:
+        source = module.read_text(encoding="utf-8")
         bare, last = [], ""
         for token in tokenize.generate_tokens(io.StringIO(source).readline):
             if token.type == tokenize.NAME and token.string in shapes and last != ".":
                 bare.append((token.start[0], token.string))
             if token.type not in (tokenize.NL, tokenize.NEWLINE, tokenize.COMMENT, tokenize.INDENT, tokenize.DEDENT):
                 last = token.string
-        assert bare == [], f"{module}: write these as _shapes.<name>: {bare[:5]}"
+        assert bare == [], f"{module.name}: write these as _shapes.<name>: {bare[:5]}"
 
 
 def test_the_changelog_states_the_run_time_differences_of_the_lazy_shapes():

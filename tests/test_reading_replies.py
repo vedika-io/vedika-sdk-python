@@ -1,7 +1,8 @@
 """Every reading method fills its typed fields from the reply the API really sends.
 
 ``fixtures/reading-replies.json`` holds replies recorded from the live API on 25 December 2026
-for made-up births. Drawings are left out and long lists are cut.
+for made-up births, and ``dasha_current_all`` on 2 January 2027. Drawings are left out and long
+lists are cut.
 """
 
 import copy
@@ -267,3 +268,31 @@ def test_the_listing_help_names_the_input_sources_the_server_takes():
     taken = set(typing.get_args(typing.get_type_hints(_vastu_types.VastuAssessmentBadgeEligibility)["inputSource"]))
     said = set(re.findall(r'"([a-z]+(?:-[a-z]+)?)"', VedikaClient.vastu_listing_assessment.__doc__.split("ceiling")[0]))
     assert said == taken
+
+
+def test_every_field_the_readme_prints_from_a_reading_is_in_the_reply(client):
+    """A README sample that prints a field no reply has shows an empty value, after a paid call."""
+    readme = (Path(__file__).parents[1] / "README.md").read_text(encoding="utf-8")
+    readings = {
+        "zodiac": ("zodiac_animal", lambda: client.chinese.zodiac_animal(1990)),
+        "bazi": ("bazi", lambda: client.chinese.bazi(BIRTH)),
+        "kua": ("kua", lambda: client.chinese.feng_shui.kua_number(1990, "male")),
+        "hexagram": ("iching_cast", lambda: client.iching.cast("Should I move?")),
+        "graph": ("body_graph", lambda: client.human_design.chart(BIRTH)),
+        "hd_type": ("hd_type", lambda: client.human_design.type(BIRTH)),
+        "dosha": ("dosha_cancellation", lambda: client.matrimony.dosha_cancellation(BIRTH, BIRTH)),
+        "mantra": ("mantra", lambda: client.spiritual.mantra(BIRTH)),
+        "deity": ("deity", lambda: client.spiritual.deity(BIRTH)),
+        "past_life": ("past_life", lambda: client.spiritual.past_life(BIRTH)),
+        "all_dasha": ("dasha_current_all", lambda: client.dasha.current_all(BIRTH)),
+        "health": ("health", lambda: client.health.analysis(BIRTH)),
+        "career": ("career", lambda: client.career.analysis(BIRTH)),
+    }
+    unsent = []
+    for name, (fixture, call) in readings.items():
+        client.answer(fixture)
+        reading = call()
+        printed = set(re.findall(rf"[{{( ]{name}\.(\w+)", "\n".join(re.findall(r"print\(.*", readme))))
+        assert printed, name
+        unsent += [f"{name}.{field}" for field in sorted(printed) if getattr(reading, field) in ("", None, [], {})]
+    assert unsent == []

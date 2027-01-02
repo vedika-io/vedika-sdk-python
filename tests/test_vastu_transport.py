@@ -38,8 +38,8 @@ POST_OPS = ["score/overall", "placement/borewell", "entrance/pada", "plan/analyz
 
 def test_typed_inventory_exposes_every_mounted_logical_operation_once():
     operations = VedikaClient.VASTU_OPERATIONS
-    assert len(operations) == 148
-    assert len(set(operations)) == 148
+    assert len(operations) == 149
+    assert len(set(operations)) == 149
     assert {
         "reference/gate-obstructions",
         "entrance/obstruction-check",
@@ -89,7 +89,7 @@ def test_assessments_types_match_canonical_request_and_optional_billing_response
 
 def test_each_operation_exposes_generated_contract_metadata():
     contracts = VedikaClient.VASTU_OPERATION_CONTRACTS
-    assert len(contracts) == 148
+    assert len(contracts) == 149
     for operation, contract in contracts.items():
         assert contract["method"] in {"GET", "POST", "GET_OR_POST"}
         assert contract["requestSchema"] is None or contract["requestSchema"].startswith("Vastu")
@@ -429,7 +429,7 @@ def test_vastu_listing_assessment_posts_to_assessments():
 ])
 def test_credential_first_hop_rejected_before_session_creation(base_url):
     from unittest.mock import patch
-    with patch("vedika.client._VedikaSession") as session:
+    with patch("vedika._client.transport._VedikaSession") as session:
         for allow_insecure_http in (False, True):
             with pytest.raises(ValueError) as error:
                 VedikaClient(api_key="vk_test", base_url=base_url, allow_insecure_http=allow_insecure_http)

@@ -203,11 +203,11 @@ spreads = client.tarot.spreads()
 # Chinese zodiac animal
 zodiac = client.chinese.zodiac_animal(1995)
 print(f"{zodiac.animal} ({zodiac.year_element})")
-print(f"Compatible: {', '.join(zodiac.compatible)}")
+print(f"Polarity: {zodiac.polarity}")
 
 # BaZi (Four Pillars) chart
 bazi = client.chinese.bazi(birth_info)
-print(f"Day Master: {bazi.day_master} ({bazi.day_master_strength})")
+print(f"Day Master: {bazi.day_master}, day pillar {bazi.day_pillar['hanzi']}")
 
 # Feng Shui Kua number
 kua = client.chinese.feng_shui.kua_number(1990, "male")
@@ -219,7 +219,7 @@ print(f"Kua: {kua.kua_number}, Group: {kua.group}")
 ```python
 # Cast a hexagram with a question
 hexagram = client.iching.cast("Should I change careers?")
-print(f"{hexagram.english_name}: {hexagram.interpretation}")
+print(f"{hexagram.english_name}: {hexagram.judgment}")
 
 # Daily hexagram
 daily = client.iching.daily()
@@ -247,7 +247,7 @@ print(f"Authority: {graph.authority}, Profile: {graph.profile}")
 
 # Quick type lookup
 hd_type = client.human_design.type(birth_info)
-print(f"{hd_type.type}: {hd_type.description}")
+print(f"{hd_type.type}: {hd_type.strategy}")
 ```
 
 ### 💍 Matrimony (Advanced Matching)
@@ -269,11 +269,11 @@ print(f"Cancelled: {dosha.cancelled}")
 ```python
 # Personalized mantra
 mantra = client.spiritual.mantra(birth_info)
-print(f"{mantra.transliteration} - chant {mantra.repetitions}x")
+print(f"{mantra.mantra} - chant {mantra.repetitions}x")
 
 # Recommended deity
 deity = client.spiritual.deity(birth_info)
-print(f"Worship {deity.deity} on {deity.auspicious_day}")
+print(f"Worship {deity.deity}: {deity.reason}")
 
 # Past life indicators
 past_life = client.spiritual.past_life(birth_info)
@@ -303,7 +303,7 @@ chara = client.dasha.chara(birth_info)
 
 # All dasha systems at once
 all_dasha = client.dasha.current_all(birth_info)
-print(f"Recommended system: {all_dasha.recommended}")
+print(f"Vimshottari: {all_dasha.vimshottari['planet']} until {all_dasha.vimshottari['endDate']}")
 ```
 
 ### 🏥 Health & Career Astrology
@@ -311,16 +311,16 @@ print(f"Recommended system: {all_dasha.recommended}")
 ```python
 # Health analysis
 health = client.health.analysis(birth_info)
-print(f"Ayurvedic dosha: {health.ayurvedic_dosha}")
+print(f"Watch: {', '.join(v['area'] for v in health.vulnerable_areas)}")
 
 # Career analysis
 career = client.career.analysis(birth_info)
 print(f"Best fields: {', '.join(career.suitable_fields)}")
 ```
 
-### 🏠 Vastu Shastra (149 operations)
+### 🏠 Vastu Shastra (150 operations)
 
-Vastu takes a building: a plot polygon, room list, and compass zone. All 149 operations use `/v2/astrology/vastu/`. Python returns the full API envelope; read its `data` field for the result.
+Vastu takes a building: a plot polygon, room list, and compass zone. All 150 operations use `/v2/astrology/vastu/`. Python returns the full API envelope; read its `data` field for the result.
 
 ```python
 from vedika.client import VastuOperation
@@ -429,7 +429,7 @@ client.palmistry.delete_reading(reading_id)  # free
 ```
 
 - **Photos**: pass bytes, a path (`str` or `pathlib.Path`), an open binary file, a `data:` URI or `{"base64": "..."}`. JPEG, PNG, WebP and GIF up to 5 MB each for palm readings (a Pro Ultra question takes up to 600 photos, 10 MB each as base64, in a 25 MB request). The SDK does the base64 encoding.
-- **Timeout**: palm calls are slow, so they wait up to 180 seconds by default (or the client `timeout`, if that is longer). Pass `timeout=` (seconds) to change it for one call.
+- **Timeout**: palm calls are slow, so they wait the client `timeout`, and never less than 180 seconds. Pass `timeout=` (seconds) to change it for one call.
 - **Retries**: every palm call carries a retry key (made for you, or pass `idempotency_key=`), so a resend after a dropped connection or a 5xx is never charged twice.
 - **Errors**: a photo that is not a palm, or too unclear, raises `ValidationError` (422, not charged) with `code` `PALM_NOT_DETECTED` or `PALM_IMAGE_UNCLEAR`; `e.retake_tips` has tips for a better photo. A bad language is a 400 `INVALID_LANG_PARAM`, an oversized request a 413 `PAYLOAD_TOO_LARGE`, an unknown, expired or foreign id a 404 `PALM_READING_NOT_FOUND` (all `VedikaAPIError` with `status_code` and `code`; the codes are in `PalmErrorCode`). A 429 is a `RateLimitError`.
 - **Billing**: the charge is on each result, for example `reading.billing`. `reading.raw` holds the whole response data.
@@ -530,6 +530,47 @@ model offers them it takes `stability` (0 to 1) and `volume` (0.5 to 2). `variab
 [Every field](https://vedika.io/developers/voice/call-link.html#request).
 
 `ask_voice()` takes `persona` to pick the voice of a spoken answer.
+
+### Past calls and saved agents
+
+Save an agent, name it on a call link, and read the calls it answered. These requests are free.
+A read-only key cannot use the calls and agents, and saving an agent needs the Business,
+Enterprise or Flagship plan.
+
+```python
+agent = client.create_voice_agent(
+    name="Front desk",
+    identity="You are a patient family astrologer. You listen first.",
+)["agent"]
+link = client.create_voice_call(agent=agent["id"])
+
+# Later, after the call has ended. Calls are kept for 30 days.
+page = client.list_voice_calls(agent_id=agent["id"], limit=20)
+for past in page["calls"]:
+    for turn in client.get_voice_call(past["id"])["turns"]:
+        print(turn["question"], "->", turn["answer"])
+# page["nextCursor"]: pass it as cursor, with the same filters, until it is None.
+```
+
+Also: `delete_voice_call`, `list_voice_agents`, `get_voice_agent`, `update_voice_agent` (send
+every setting; one left out goes back to its usual value), `delete_voice_agent`, `list_voices`
+and `list_voice_models`. The shapes are in `vedika.voice_types`.
+[Past calls](https://vedika.io/developers/voice/past-calls.html) and
+[agents](https://vedika.io/developers/voice/agents.html).
+
+A full setup from code: make an agent, give it a document, make a call link.
+
+```python
+agent = client.create_voice_agent(name="Front desk", identity="You help callers book a visit.")["agent"]
+client.add_voice_agent_document(agent["id"], name="Price list", text="A puja booking costs 501 rupees.")
+link = client.create_voice_call(agent=agent["id"])
+```
+
+Also for an agent: `list_voice_agent_documents`, `get_voice_agent_document`,
+`update_voice_agent_document`, `delete_voice_agent_document`, `set_voice_agent_tools`,
+`turn_off_voice_agent_tools`, `set_voice_agent_own_ai`, `turn_off_voice_agent_own_ai` and
+`set_voice_agent_website_limits`. The signing `secret` of your system or your AI comes only with
+the first save: keep it, and do not log it.
 
 ### Models
 
@@ -985,7 +1026,7 @@ To call a local stub instead, pass `base_url=` to `VedikaClient`.
 ```python
 client = VedikaClient(
     api_key="vk_live_...",
-    timeout=120,  # Request timeout in seconds
+    timeout=660,  # Request timeout in seconds (the default, 11 minutes)
     max_retries=3,  # Retries for 429 rate limits and for calls that are safe to resend
     max_retry_wait=60,  # Longest pause between retries, in seconds
     cache_enabled=True,  # No effect; caching is automatic
@@ -1109,11 +1150,7 @@ except InsufficientCreditsError as e:
 
 ### "Request Timeout"
 
-For complex queries, increase timeout:
-
-```python
-client = VedikaClient(api_key="...", timeout=180)  # 3 minutes
-```
+A call waits 11 minutes by default, because an answer that is not streamed can take several minutes at high `effort`. If you set a shorter `timeout`, leave it off for such questions, or use `stream_question`, which shows the words as they come.
 
 ### "Rate Limit Exceeded"
 

@@ -1,0 +1,59 @@
+"""Vastu: every response in one union."""
+
+from __future__ import annotations
+
+from typing import Union
+
+from .capture import (  # noqa: F401
+    VastuArAnchorRecommendationsResponse, VastuArAttestationChallengeResponse, VastuArDeityIconsResponse,
+    VastuArHeatmapRasterResponse, VastuArRoomCaptureResponse, VastuArScanQualityResponse,
+    VastuArTrueNorthCalibrateResponse, VastuArYantraMeshesResponse, VastuArZoneTexturesResponse,
+    VastuScansDeleteResponse, VastuScansListResponse, VastuScansRetrieveResponse, VastuScansSaveResponse,
+    VastuScansTimelapseResponse,
+)
+from .plans import (  # noqa: F401
+    VastuPlanAnalyzeResponse, VastuPlanExportDxfResponse, VastuPlanFromRequirementsResponse,
+    VastuPlanGenerateResponse, VastuPlanImportDxfResponse, VastuPlanImportIfcResponse, VastuPlanOptimizeResponse,
+    VastuPlanReportResponse, VastuPlanUploadResponse, VastuPlotAyadiResponse, VastuPlotExtensionsCutsResponse,
+    VastuPlotOrientationResponse, VastuPlotRatioResponse, VastuPlotRoadOrientationResponse, VastuPlotShapeResponse,
+    VastuPlotSlopeResponse,
+)
+from .jobs import VastuAssessmentsBatchResponse, VastuAssessmentsResponse, VastuJobsResponse
+from .rooms import (  # noqa: F401
+    VastuPlacementBalconyResponse, VastuPlacementBorewellResponse, VastuPlacementGardenResponse,
+    VastuPlacementGeneratorElectricalResponse, VastuPlacementMainGateResponse, VastuPlacementOverheadTankResponse,
+    VastuPlacementSepticTankResponse, VastuPlacementTreeResponse, VastuPlacementWellResponse,
+    VastuPlacementWindowResponse, VastuRoomBedroomResponse, VastuRoomDiningResponse, VastuRoomKitchenResponse,
+    VastuRoomLivingResponse, VastuRoomPoojaResponse, VastuRoomStaircaseResponse, VastuRoomStoreResponse,
+    VastuRoomStudyResponse, VastuRoomToiletResponse, VastuRoomWaterStorageResponse,
+)
+from .checks import (  # noqa: F401
+    VastuAuditFloorPlanDetailedResponse, VastuAuditFloorPlanResponse, VastuAuditSingleRoomResponse,
+    VastuCompareBeforeAfterRemedyResponse, VastuCompoundWallAnalysisResponse, VastuDirectionAuspiciousFacingResponse,
+    VastuDirectionCorrectResponse, VastuDirectionDeclinationResponse, VastuDirectionSunPathResponse,
+    VastuDirectionZoneFromBearingResponse, VastuElementsBalanceSuggestResponse, VastuElementsDistributionResponse,
+    VastuEntranceObstructionCheckResponse, VastuEntrancePadaResponse, VastuEntranceRecommendResponse,
+    VastuFloorLevelAnalysisResponse, VastuFusionChartResponse, VastuMandalaProject81PadaResponse,
+    VastuMandalaProject9ZoneResponse, VastuMandalaProjectBrahmasthanResponse, VastuMultiStoreyFloorRulesResponse,
+)
+from .scores import (  # noqa: F401
+    VastuReferenceColorsByZoneResponse, VastuReferenceDefectsCatalogResponse, VastuReferenceDirections16Response,
+    VastuReferenceDirections32Response, VastuReferenceDirections8Response, VastuReferenceGateObstructionsResponse,
+    VastuReferenceMandala45DevatasResponse, VastuReferenceMandala64PadaResponse, VastuReferenceMandala9ZoneResponse,
+    VastuReferenceMaterialsByZoneResponse, VastuReferenceRemediesCatalogResponse, VastuScoreComplianceIndexResponse,
+    VastuScoreOverallResponse, VastuScoreZoneWiseResponse, VastuSpecializedCommercialResponse,
+    VastuSpecializedEducationalResponse, VastuSpecializedFactoryResponse, VastuSpecializedHospitalResponse,
+    VastuSpecializedResidentialResponse, VastuSpecializedRestaurantResponse, VastuSpecializedTempleResponse,
+    VastuTimingBhumiPujanResponse, VastuTimingConstructionStartResponse, VastuTimingGrihapraveshResponse,
+    VastuTimingVastuShantiResponse,
+)
+from .portfolio import (  # noqa: F401
+    VastuDrawingSheetResponse, VastuMerchantCatalogDeleteResponse, VastuMerchantCatalogGetResponse,
+    VastuMerchantCatalogUploadResponse, VastuMerchantRemediesResponse, VastuRemediationReassessResponse,
+    VastuRemediationTasksDeleteResponse, VastuRemediationTasksListResponse, VastuRemediationTasksUpsertResponse,
+)
+
+
+VastuAnyResponse = Union[VastuDrawingSheetResponse, VastuRemediationTasksUpsertResponse, VastuRemediationTasksListResponse, VastuRemediationTasksDeleteResponse, VastuRemediationReassessResponse, VastuMerchantCatalogUploadResponse, VastuMerchantCatalogGetResponse, VastuMerchantCatalogDeleteResponse, VastuMerchantRemediesResponse, VastuPlanImportDxfResponse, VastuPlanExportDxfResponse, VastuPlanImportIfcResponse, VastuJobsResponse, VastuScansTimelapseResponse, VastuScansDeleteResponse, VastuArAttestationChallengeResponse, VastuScansListResponse, VastuScansRetrieveResponse, VastuScansSaveResponse, VastuArDeityIconsResponse, VastuArRoomCaptureResponse, VastuArYantraMeshesResponse, VastuArZoneTexturesResponse, VastuArAnchorRecommendationsResponse, VastuArHeatmapRasterResponse, VastuAssessmentsBatchResponse, VastuArScanQualityResponse, VastuArTrueNorthCalibrateResponse, VastuAssessmentsResponse, VastuAuditFloorPlanResponse, VastuAuditFloorPlanDetailedResponse, VastuAuditSingleRoomResponse, VastuCompareBeforeAfterRemedyResponse, VastuCompoundWallAnalysisResponse, VastuDirectionAuspiciousFacingResponse, VastuDirectionCorrectResponse, VastuDirectionDeclinationResponse, VastuDirectionSunPathResponse, VastuDirectionZoneFromBearingResponse, VastuElementsBalanceSuggestResponse, VastuElementsDistributionResponse, VastuEntranceObstructionCheckResponse, VastuEntrancePadaResponse, VastuEntranceRecommendResponse, VastuFloorLevelAnalysisResponse, VastuFusionChartResponse, VastuMandalaProject81PadaResponse, VastuMandalaProject9ZoneResponse, VastuMandalaProjectBrahmasthanResponse, VastuMultiStoreyFloorRulesResponse, VastuPlacementBalconyResponse, VastuPlacementBorewellResponse, VastuPlacementGardenResponse, VastuPlacementGeneratorElectricalResponse, VastuPlacementMainGateResponse, VastuPlacementOverheadTankResponse, VastuPlacementSepticTankResponse, VastuPlacementTreeResponse, VastuPlacementWellResponse, VastuPlacementWindowResponse, VastuPlanAnalyzeResponse, VastuPlanFromRequirementsResponse, VastuPlanGenerateResponse, VastuPlanOptimizeResponse, VastuPlanReportResponse, VastuPlanUploadResponse, VastuPlotExtensionsCutsResponse, VastuPlotOrientationResponse, VastuPlotAyadiResponse, VastuPlotRatioResponse, VastuPlotRoadOrientationResponse, VastuPlotShapeResponse, VastuPlotSlopeResponse, VastuReferenceColorsByZoneResponse, VastuReferenceDefectsCatalogResponse, VastuReferenceDirections16Response, VastuReferenceDirections32Response, VastuReferenceDirections8Response, VastuReferenceGateObstructionsResponse, VastuReferenceMandala45DevatasResponse, VastuReferenceMandala64PadaResponse, VastuReferenceMandala9ZoneResponse, VastuReferenceMaterialsByZoneResponse, VastuReferenceRemediesCatalogResponse, VastuRoomBedroomResponse, VastuRoomDiningResponse, VastuRoomKitchenResponse, VastuRoomLivingResponse, VastuRoomPoojaResponse, VastuRoomStaircaseResponse, VastuRoomStoreResponse, VastuRoomStudyResponse, VastuRoomToiletResponse, VastuRoomWaterStorageResponse, VastuScoreComplianceIndexResponse, VastuScoreOverallResponse, VastuScoreZoneWiseResponse, VastuSpecializedCommercialResponse, VastuSpecializedEducationalResponse, VastuSpecializedFactoryResponse, VastuSpecializedHospitalResponse, VastuSpecializedResidentialResponse, VastuSpecializedRestaurantResponse, VastuSpecializedTempleResponse, VastuTimingBhumiPujanResponse, VastuTimingConstructionStartResponse, VastuTimingGrihapraveshResponse, VastuTimingVastuShantiResponse]
+
+VastuResponse = VastuAnyResponse
